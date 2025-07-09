@@ -1,26 +1,24 @@
-# 🎓 Waldorf Colleges & Universities Management System v3.1
+# 🎓 Waldorf Colleges & Universities Management System v3.2
 
 A **comprehensive, production-ready web-based management system** for educational institutions built with Flask, SQLite database, and cutting-edge web technologies. Features advanced online banking, real-time payment processing, and modern interactive UI with Bootstrap 5.3+ dark mode support.
 
-## ✨ Latest Updates (v3.1) - **MAJOR UI ENHANCEMENT**
+## ✨ Latest Updates (v3.2) - **MAJOR SYSTEM ENHANCEMENTS**
 
-🎉 **COMPLETE BOOTSTRAP 5.3+ INTEGRATION WITH DYNAMIC DARK MODE!**
-- 🌙 **Dynamic Dark Mode** - Smart theme switching with system preference detection
-- 🎨 **Bootstrap 5.3+ Framework** - Latest stable version with modern components
-- 💫 **Glass Morphism Design** - Beautiful frosted glass effects with backdrop blur
-- 📱 **Enhanced Mobile UX** - Improved responsive design with touch optimization
-- ⚡ **Interactive Components** - Advanced animations and user feedback
-- 🔄 **Theme Persistence** - User theme preferences saved across sessions
-- 🎯 **Showcase Page** - Complete Bootstrap component demonstration
+🎉 **NEW FEATURES AND IMPROVEMENTS**
+- 🔄 **Registrar Table Reset** - New functionality to reset and manage registrar data
+- 🎨 **Enhanced UI Framework** - Improved Bootstrap integration and component showcase
+- 🌙 **Dark Mode Refinements** - Better dark mode implementation with system preferences
+- 📱 **Mobile Responsiveness** - Further improvements to mobile user experience
+- 🔧 **System Stability** - Enhanced error handling and data management
+- 📊 **Student Management** - Improved student record handling and validation
+- 🎯 **UI Showcase** - New demonstration pages for UI components and features
 
-### 🎨 **UI Framework Enhancements**
-- **Bootstrap 5.3+ Integration** - Modern component library with dark mode
-- **Bootstrap Icons 1.11.1** - Comprehensive icon set for better visuals
-- **Glass Morphism Cards** - Beautiful translucent effects with hover states
-- **Enhanced Forms** - Real-time validation with visual feedback
-- **Smart Notifications** - Toast system with auto-positioning
-- **Advanced Modals** - Improved dialog system with backdrop blur
-- **Progress Indicators** - Better loading states and animations
+### 🎨 **UI Framework Updates**
+- **Bootstrap Dark Mode** - Enhanced implementation with better theme switching
+- **Component Showcase** - New pages demonstrating UI capabilities
+- **Improved Forms** - Better validation and user feedback
+- **Enhanced Navigation** - More intuitive menu system
+- **Mobile Optimization** - Better touch interface and responsiveness
 
 ### 💫 **Interactive Features**
 - **Theme Toggle** - Dynamic dark/light mode switching
