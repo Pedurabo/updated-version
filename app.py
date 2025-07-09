@@ -2830,46 +2830,279 @@ if FLASK_AVAILABLE:
 
     @app.route('/student/payment')
     def student_payment_portal():
-        """Student payment portal"""
+        """Student Payment Portal with Online Banking"""
         if not session.get('is_logged_in') or session.get('user_type') != 'student':
-            return jsonify({'error': 'Please log in to access payment portal.'}), 403
+            flash('Please log in to access payment portal.', 'error')
+            return redirect(url_for('home'))
         
         student_id = session.get('student_id')
         current_student = next((s for s in students if s['id'] == student_id), None)
         
         if not current_student:
-            return jsonify({'error': 'Student record not found.'}), 404
+            flash('Student record not found.', 'error')
+            return redirect(url_for('home'))
         
         # Get financial information
-        finances = student_finances.get(student_id, {'balance': 0, 'paid': 0, 'scholarships': [], 'payment_plan': False})
+        finances = student_finances.get(student_id, {
+            'balance': 2450.00,
+            'paid': 12550.00,
+            'payment_plan': False,
+            'due_date': '2025-02-15',
+            'payment_history': []
+        })
         
-        payment_data = {
-            'student': current_student,
-            'account_summary': {
-                'current_balance': finances.get('balance', 0),
-                'total_paid': finances.get('paid', 0),
-                'payment_plan_active': finances.get('payment_plan', False),
-                'due_date': '2025-02-15',
-                'late_fees': 0
-            },
-            'payment_history': [
-                {'date': '2024-12-15', 'amount': 2500.00, 'description': 'Spring Tuition Payment', 'method': 'Credit Card'},
-                {'date': '2024-11-20', 'amount': 1200.00, 'description': 'Housing Payment', 'method': 'Bank Transfer'},
-                {'date': '2024-10-15', 'amount': 800.00, 'description': 'Meal Plan', 'method': 'Cash'}
-            ],
-            'upcoming_charges': [
-                {'due_date': '2025-02-15', 'amount': 2500.00, 'description': 'Spring Semester Tuition'},
-                {'due_date': '2025-02-01', 'amount': 1200.00, 'description': 'Spring Housing'},
-                {'due_date': '2025-02-01', 'amount': 400.00, 'description': 'Meal Plan'}
-            ],
-            'payment_methods': [
-                {'type': 'Credit/Debit Card', 'fee': '2.5%', 'processing_time': 'Immediate'},
-                {'type': 'Bank Transfer (ACH)', 'fee': 'Free', 'processing_time': '3-5 business days'},
-                {'type': 'Check by Mail', 'fee': 'Free', 'processing_time': '7-10 business days'}
-            ]
+        # Payment options
+        payment_methods = [
+            {'id': 'credit_card', 'name': 'Credit/Debit Card', 'icon': '💳', 'processing_fee': 2.5},
+            {'id': 'bank_transfer', 'name': 'Bank Transfer', 'icon': '🏦', 'processing_fee': 0.0},
+            {'id': 'mobile_money', 'name': 'Mobile Money', 'icon': '📱', 'processing_fee': 1.5},
+            {'id': 'cryptocurrency', 'name': 'Cryptocurrency', 'icon': '₿', 'processing_fee': 0.5}
+        ]
+        
+        return render_template('student_payment_portal.html',
+                             student=current_student,
+                             finances=finances,
+                             payment_methods=payment_methods)
+
+    @app.route('/api/student/process_payment', methods=['POST'])
+    def process_student_payment():
+        """Process student payment with real-time validation"""
+        if not session.get('is_logged_in') or session.get('user_type') != 'student':
+            return jsonify({'success': False, 'error': 'Unauthorized'}), 403
+        
+        try:
+            data = request.get_json()
+            student_id = session.get('student_id')
+            
+            # Validate payment data
+            required_fields = ['amount', 'method', 'description']
+            for field in required_fields:
+                if field not in data:
+                    return jsonify({'success': False, 'error': f'Missing {field}'}), 400
+            
+            amount = float(data['amount'])
+            method = data['method']
+            description = data['description']
+            
+            # Validate amount
+            if amount <= 0:
+                return jsonify({'success': False, 'error': 'Invalid amount'}), 400
+            
+            # Get student finances
+            finances = student_finances.get(student_id, {'balance': 0, 'paid': 0, 'payment_history': []})
+            
+            # Check if payment amount doesn't exceed balance
+            if amount > finances.get('balance', 0):
+                return jsonify({'success': False, 'error': 'Payment amount exceeds balance'}), 400
+            
+            # Generate transaction ID
+            from datetime import datetime
+            import random
+            transaction_id = f"TXN{datetime.now().strftime('%Y%m%d')}{random.randint(1000, 9999)}"
+            
+            # Process payment based on method
+            payment_result = process_payment_method(method, amount, data)
+            
+            if payment_result['success']:
+                # Update student finances
+                finances['balance'] = finances.get('balance', 0) - amount
+                finances['paid'] = finances.get('paid', 0) + amount
+                
+                # Add to payment history
+                if 'payment_history' not in finances:
+                    finances['payment_history'] = []
+                
+                payment_record = {
+                    'transaction_id': transaction_id,
+                    'date': datetime.now().strftime('%Y-%m-%d %H:%M:%S'),
+                    'amount': amount,
+                    'method': method,
+                    'description': description,
+                    'status': 'completed',
+                    'confirmation_code': payment_result.get('confirmation_code', f"CONF{random.randint(100000, 999999)}")
+                }
+                finances['payment_history'].append(payment_record)
+                student_finances[student_id] = finances
+                
+                # Notify accounting department
+                notify_accounting_payment(student_id, payment_record)
+                
+                return jsonify({
+                    'success': True,
+                    'message': 'Payment processed successfully',
+                    'transaction_id': transaction_id,
+                    'confirmation_code': payment_record['confirmation_code'],
+                    'new_balance': finances['balance'],
+                    'receipt_url': f'/student/receipt/{transaction_id}'
+                })
+            else:
+                return jsonify({
+                    'success': False,
+                    'error': payment_result.get('error', 'Payment processing failed')
+                }), 400
+                
+        except Exception as e:
+            return jsonify({'success': False, 'error': str(e)}), 500
+
+    def process_payment_method(method, amount, payment_data):
+        """Process payment based on selected method"""
+        import time
+        import random
+        
+        # Simulate payment processing delay
+        time.sleep(0.5)
+        
+        if method == 'credit_card':
+            # Validate credit card
+            card_number = payment_data.get('card_number', '')
+            if len(card_number.replace(' ', '')) < 13:
+                return {'success': False, 'error': 'Invalid card number'}
+            
+            # Simulate successful payment
+            return {
+                'success': True,
+                'confirmation_code': f"CC{random.randint(100000, 999999)}",
+                'processing_fee': amount * 0.025
+            }
+            
+        elif method == 'bank_transfer':
+            # Validate bank account
+            account_number = payment_data.get('account_number', '')
+            if len(account_number) < 8:
+                return {'success': False, 'error': 'Invalid account number'}
+            
+            return {
+                'success': True,
+                'confirmation_code': f"BT{random.randint(100000, 999999)}",
+                'processing_fee': 0
+            }
+            
+        elif method == 'mobile_money':
+            # Validate mobile number
+            mobile_number = payment_data.get('mobile_number', '')
+            if len(mobile_number) < 10:
+                return {'success': False, 'error': 'Invalid mobile number'}
+            
+            return {
+                'success': True,
+                'confirmation_code': f"MM{random.randint(100000, 999999)}",
+                'processing_fee': amount * 0.015
+            }
+            
+        elif method == 'cryptocurrency':
+            # Validate wallet address
+            wallet_address = payment_data.get('wallet_address', '')
+            if len(wallet_address) < 20:
+                return {'success': False, 'error': 'Invalid wallet address'}
+            
+            return {
+                'success': True,
+                'confirmation_code': f"CR{random.randint(100000, 999999)}",
+                'processing_fee': amount * 0.005
+            }
+        
+        return {'success': False, 'error': 'Unsupported payment method'}
+
+    def notify_accounting_payment(student_id, payment_record):
+        """Notify accounting department of payment"""
+        # In a real system, this would send email/notification to accounting
+        print(f"🔔 ACCOUNTING NOTIFICATION:")
+        print(f"   Student ID: {student_id}")
+        print(f"   Amount: ${payment_record['amount']:.2f}")
+        print(f"   Method: {payment_record['method']}")
+        print(f"   Transaction ID: {payment_record['transaction_id']}")
+        print(f"   Date: {payment_record['date']}")
+        
+        # Update accounting records (simulate)
+        accounting_notifications.append({
+            'type': 'payment_received',
+            'student_id': student_id,
+            'amount': payment_record['amount'],
+            'transaction_id': payment_record['transaction_id'],
+            'timestamp': payment_record['date'],
+            'status': 'pending_review'
+        })
+
+    @app.route('/student/receipt/<transaction_id>')
+    def student_payment_receipt(transaction_id):
+        """Generate payment receipt"""
+        if not session.get('is_logged_in') or session.get('user_type') != 'student':
+            flash('Please log in to view receipt.', 'error')
+            return redirect(url_for('home'))
+        
+        student_id = session.get('student_id')
+        current_student = next((s for s in students if s['id'] == student_id), None)
+        finances = student_finances.get(student_id, {})
+        
+        # Find payment record
+        payment_record = None
+        for payment in finances.get('payment_history', []):
+            if payment['transaction_id'] == transaction_id:
+                payment_record = payment
+                break
+        
+        if not payment_record:
+            flash('Receipt not found.', 'error')
+            return redirect(url_for('student_payment_portal'))
+        
+        return render_template('student_payment_receipt.html',
+                             student=current_student,
+                             payment=payment_record)
+
+    @app.route('/api/student/payment_history')
+    def student_payment_history():
+        """Get student payment history"""
+        if not session.get('is_logged_in') or session.get('user_type') != 'student':
+            return jsonify({'error': 'Unauthorized'}), 403
+        
+        student_id = session.get('student_id')
+        finances = student_finances.get(student_id, {})
+        payment_history = finances.get('payment_history', [])
+        
+        return jsonify({
+            'success': True,
+            'payments': payment_history,
+            'total_paid': sum(p['amount'] for p in payment_history),
+            'current_balance': finances.get('balance', 0)
+        })
+
+    @app.route('/api/student/financial_summary')
+    def student_financial_summary():
+        """Get comprehensive financial summary"""
+        if not session.get('is_logged_in') or session.get('user_type') != 'student':
+            return jsonify({'error': 'Unauthorized'}), 403
+        
+        student_id = session.get('student_id')
+        finances = student_finances.get(student_id, {})
+        
+        summary = {
+            'account_balance': finances.get('balance', 0),
+            'total_paid': finances.get('paid', 0),
+            'payment_plan_active': finances.get('payment_plan', False),
+            'next_due_date': finances.get('due_date', '2025-02-15'),
+            'recent_payments': finances.get('payment_history', [])[-5:],  # Last 5 payments
+            'payment_methods_used': list(set([p['method'] for p in finances.get('payment_history', [])])),
+            'total_transactions': len(finances.get('payment_history', [])),
+            'last_payment_date': finances.get('payment_history', [{}])[-1].get('date', 'No payments yet') if finances.get('payment_history') else 'No payments yet'
         }
         
-        return jsonify(payment_data)
+        return jsonify({
+            'success': True,
+            'summary': summary
+        })
+
+    # Global variables for payment tracking
+    if 'student_finances' not in globals():
+        student_finances = {
+            'alice123': {'balance': 2450.00, 'paid': 12550.00, 'payment_plan': False, 'due_date': '2025-02-15', 'payment_history': []},
+            'bob456': {'balance': 1800.00, 'paid': 13200.00, 'payment_plan': True, 'due_date': '2025-02-10', 'payment_history': []},
+            'charlie789': {'balance': 3200.00, 'paid': 11800.00, 'payment_plan': False, 'due_date': '2025-02-20', 'payment_history': []},
+            'diana012': {'balance': 950.00, 'paid': 14050.00, 'payment_plan': True, 'due_date': '2025-02-05', 'payment_history': []},
+            'emma345': {'balance': 2750.00, 'paid': 12250.00, 'payment_plan': False, 'due_date': '2025-02-18', 'payment_history': []}
+        }
+    
+    if 'accounting_notifications' not in globals():
+        accounting_notifications = []
 
     @app.route('/student/transcript/request', methods=['GET', 'POST'])
     def student_request_transcript():
@@ -3900,6 +4133,228 @@ if FLASK_AVAILABLE:
         })
 
     # ============= CURRICULUM MANAGEMENT SYSTEM END =============
+
+    if 'accounting_notifications' not in globals():
+        accounting_notifications = []
+
+    # ============= ENHANCED PAYMENT ANALYTICS & TRACKING =============
+    
+    @app.route('/api/analytics/track', methods=['POST'])
+    def track_analytics():
+        """Track user interactions for analytics"""
+        if not session.get('is_logged_in'):
+            return jsonify({'success': False, 'error': 'Unauthorized'}), 403
+        
+        try:
+            data = request.get_json()
+            student_id = session.get('student_id')
+            
+            # Log analytics data (in production, this would go to a proper analytics service)
+            analytics_data = {
+                'student_id': student_id,
+                'action': data.get('action'),
+                'button': data.get('button'),
+                'page': data.get('page'),
+                'timestamp': data.get('timestamp'),
+                'user_agent': request.headers.get('User-Agent', ''),
+                'ip_address': request.remote_addr
+            }
+            
+            print(f"📊 ANALYTICS: {analytics_data}")
+            
+            return jsonify({'success': True, 'message': 'Analytics tracked'})
+            
+        except Exception as e:
+            return jsonify({'success': False, 'error': str(e)}), 500
+
+    @app.route('/api/student/validate_payment', methods=['POST'])
+    def validate_payment_data():
+        """Validate payment data before processing"""
+        if not session.get('is_logged_in') or session.get('user_type') != 'student':
+            return jsonify({'success': False, 'error': 'Unauthorized'}), 403
+        
+        try:
+            data = request.get_json()
+            student_id = session.get('student_id')
+            
+            # Get student finances
+            finances = student_finances.get(student_id, {'balance': 0})
+            
+            # Validate amount
+            amount = float(data.get('amount', 0))
+            if amount <= 0:
+                return jsonify({'success': False, 'error': 'Invalid amount'})
+            
+            if amount > finances.get('balance', 0):
+                return jsonify({'success': False, 'error': 'Amount exceeds balance'})
+            
+            # Validate payment method
+            method = data.get('method')
+            if method not in ['credit_card', 'bank_transfer', 'mobile_money', 'cryptocurrency']:
+                return jsonify({'success': False, 'error': 'Invalid payment method'})
+            
+            # Method-specific validation
+            validation_result = validate_payment_method_data(method, data)
+            
+            return jsonify({
+                'success': validation_result['valid'],
+                'message': validation_result['message'],
+                'processing_fee': calculate_processing_fee(method, amount)
+            })
+            
+        except Exception as e:
+            return jsonify({'success': False, 'error': str(e)}), 500
+
+    def validate_payment_method_data(method, data):
+        """Validate method-specific payment data"""
+        if method == 'credit_card':
+            card_number = data.get('card_number', '').replace(' ', '')
+            if len(card_number) < 13:
+                return {'valid': False, 'message': 'Invalid card number'}
+            
+            expiry = data.get('expiry_date', '')
+            if len(expiry) != 5 or '/' not in expiry:
+                return {'valid': False, 'message': 'Invalid expiry date'}
+            
+            cvv = data.get('cvv', '')
+            if len(cvv) < 3:
+                return {'valid': False, 'message': 'Invalid CVV'}
+                
+        elif method == 'bank_transfer':
+            account = data.get('account_number', '')
+            if len(account) < 8:
+                return {'valid': False, 'message': 'Invalid account number'}
+                
+        elif method == 'mobile_money':
+            mobile = data.get('mobile_number', '').replace('+', '').replace(' ', '').replace('-', '')
+            if len(mobile) < 10:
+                return {'valid': False, 'message': 'Invalid mobile number'}
+                
+        elif method == 'cryptocurrency':
+            wallet = data.get('wallet_address', '')
+            if len(wallet) < 20:
+                return {'valid': False, 'message': 'Invalid wallet address'}
+        
+        return {'valid': True, 'message': 'Valid payment data'}
+
+    def calculate_processing_fee(method, amount):
+        """Calculate processing fee based on payment method"""
+        fee_rates = {
+            'credit_card': 0.025,
+            'bank_transfer': 0.0,
+            'mobile_money': 0.015,
+            'cryptocurrency': 0.005
+        }
+        return amount * fee_rates.get(method, 0)
+
+    @app.route('/api/student/payment_methods')
+    def get_payment_methods():
+        """Get available payment methods with fees"""
+        if not session.get('is_logged_in') or session.get('user_type') != 'student':
+            return jsonify({'error': 'Unauthorized'}), 403
+        
+        payment_methods = [
+            {
+                'id': 'credit_card',
+                'name': 'Credit/Debit Card',
+                'icon': '💳',
+                'processing_fee': 2.5,
+                'description': 'Instant processing with secure encryption',
+                'estimated_time': 'Immediate'
+            },
+            {
+                'id': 'bank_transfer',
+                'name': 'Bank Transfer',
+                'icon': '🏦',
+                'processing_fee': 0.0,
+                'description': 'No fees, secure bank-to-bank transfer',
+                'estimated_time': '1-2 business days'
+            },
+            {
+                'id': 'mobile_money',
+                'name': 'Mobile Money',
+                'icon': '📱',
+                'processing_fee': 1.5,
+                'description': 'Pay using mobile money services',
+                'estimated_time': 'Immediate'
+            },
+            {
+                'id': 'cryptocurrency',
+                'name': 'Cryptocurrency',
+                'icon': '₿',
+                'processing_fee': 0.5,
+                'description': 'Bitcoin, Ethereum, and other cryptocurrencies',
+                'estimated_time': '10-30 minutes'
+            }
+        ]
+        
+        return jsonify({
+            'success': True,
+            'payment_methods': payment_methods
+        })
+
+    @app.route('/api/student/transaction/<transaction_id>')
+    def get_transaction_details(transaction_id):
+        """Get detailed transaction information"""
+        if not session.get('is_logged_in') or session.get('user_type') != 'student':
+            return jsonify({'error': 'Unauthorized'}), 403
+        
+        student_id = session.get('student_id')
+        finances = student_finances.get(student_id, {})
+        
+        # Find transaction
+        transaction = None
+        for payment in finances.get('payment_history', []):
+            if payment['transaction_id'] == transaction_id:
+                transaction = payment
+                break
+        
+        if not transaction:
+            return jsonify({'error': 'Transaction not found'}), 404
+        
+        # Add additional details
+        transaction_details = {
+            **transaction,
+            'student_id': student_id,
+            'receipt_url': f'/student/receipt/{transaction_id}',
+            'can_refund': transaction['status'] == 'completed' and 
+                         (datetime.now() - datetime.strptime(transaction['date'], '%Y-%m-%d %H:%M:%S')).days < 30
+        }
+        
+        return jsonify({
+            'success': True,
+            'transaction': transaction_details
+        })
+
+    @app.route('/api/accounting/notifications')
+    def get_accounting_notifications():
+        """Get pending accounting notifications (for accounting staff)"""
+        if not session.get('is_logged_in') or session.get('user_type') != 'finance':
+            return jsonify({'error': 'Unauthorized'}), 403
+        
+        # Get recent notifications
+        recent_notifications = accounting_notifications[-20:]  # Last 20 notifications
+        
+        return jsonify({
+            'success': True,
+            'notifications': recent_notifications,
+            'total_pending': len([n for n in recent_notifications if n['status'] == 'pending_review']),
+            'total_amount': sum(n['amount'] for n in recent_notifications if n['status'] == 'pending_review')
+        })
+
+    @app.route('/api/accounting/process_notification/<notification_id>', methods=['POST'])
+    def process_accounting_notification(notification_id):
+        """Process an accounting notification"""
+        if not session.get('is_logged_in') or session.get('user_type') != 'finance':
+            return jsonify({'error': 'Unauthorized'}), 403
+        
+        # In a real system, this would update the notification status
+        print(f"🏦 ACCOUNTING: Processing notification {notification_id}")
+        
+        return jsonify({
+            'success': True,
+            'message': f'Notification {notification_id} processed successfully'
+        })
 
 else:
     # Fallback for when Flask is not available

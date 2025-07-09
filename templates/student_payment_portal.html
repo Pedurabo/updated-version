@@ -1,0 +1,1714 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Payment Portal - Waldorf University Online Banking</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%);
+            min-height: 100vh;
+            color: #e2e8f0;
+        }
+
+        .header {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(20px);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+            padding: 15px 0;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .header-container {
+            max-width: 1400px;
+            margin: 0 auto;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0 20px;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .logo-icon {
+            width: 50px;
+            height: 50px;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 24px;
+        }
+
+        .back-btn {
+            background: rgba(255, 255, 255, 0.1);
+            color: #e2e8f0;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            padding: 10px 20px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 0.9rem;
+            transition: all 0.3s ease;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .back-btn:hover {
+            background: rgba(255, 255, 255, 0.2);
+            transform: translateY(-1px);
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 30px 20px;
+        }
+
+        .page-title {
+            text-align: center;
+            margin-bottom: 40px;
+        }
+
+        .page-title h1 {
+            font-size: 2.5rem;
+            font-weight: 800;
+            color: #e2e8f0;
+            margin-bottom: 10px;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .page-title p {
+            color: #a0aec0;
+            font-size: 1.1rem;
+        }
+
+        .payment-grid {
+            display: grid;
+            grid-template-columns: 1fr 400px;
+            gap: 30px;
+            margin-bottom: 40px;
+        }
+
+        .payment-section {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 20px;
+            padding: 30px;
+            height: fit-content;
+        }
+
+        .section-title {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: #e2e8f0;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .financial-overview {
+            margin-bottom: 30px;
+        }
+
+        .balance-card {
+            background: linear-gradient(135deg, rgba(102, 126, 234, 0.2), rgba(118, 75, 162, 0.2));
+            border: 1px solid rgba(102, 126, 234, 0.3);
+            border-radius: 16px;
+            padding: 25px;
+            margin-bottom: 20px;
+            text-align: center;
+        }
+
+        .balance-amount {
+            font-size: 2.5rem;
+            font-weight: 800;
+            color: #ff6b6b;
+            margin-bottom: 5px;
+        }
+
+        .balance-label {
+            color: #a0aec0;
+            font-size: 1rem;
+        }
+
+        .financial-stats {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+        }
+
+        .stat-item {
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 12px;
+            padding: 15px;
+            text-align: center;
+        }
+
+        .stat-value {
+            font-size: 1.2rem;
+            font-weight: 600;
+            color: #4fd1c7;
+            margin-bottom: 5px;
+        }
+
+        .stat-label {
+            color: #a0aec0;
+            font-size: 0.85rem;
+        }
+
+        .payment-methods {
+            display: grid;
+            gap: 15px;
+            margin-bottom: 30px;
+        }
+
+        .payment-method {
+            background: rgba(255, 255, 255, 0.05);
+            border: 2px solid rgba(255, 255, 255, 0.1);
+            border-radius: 16px;
+            padding: 20px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .payment-method:hover {
+            background: rgba(255, 255, 255, 0.1);
+            border-color: rgba(102, 126, 234, 0.5);
+            transform: translateY(-2px);
+        }
+
+        .payment-method.selected {
+            background: rgba(102, 126, 234, 0.2);
+            border-color: rgba(102, 126, 234, 0.8);
+        }
+
+        .method-icon {
+            font-size: 2rem;
+            width: 60px;
+            height: 60px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .method-details h3 {
+            color: #e2e8f0;
+            font-size: 1.1rem;
+            margin-bottom: 5px;
+        }
+
+        .method-details p {
+            color: #a0aec0;
+            font-size: 0.9rem;
+        }
+
+        .processing-fee {
+            margin-left: auto;
+            text-align: right;
+        }
+
+        .fee-label {
+            color: #a0aec0;
+            font-size: 0.8rem;
+        }
+
+        .fee-amount {
+            color: #ffd93d;
+            font-weight: 600;
+        }
+
+        .payment-form {
+            display: none;
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 16px;
+            padding: 25px;
+            margin-top: 20px;
+            animation: slideDown 0.3s ease;
+        }
+
+        .payment-form.active {
+            display: block;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-label {
+            display: block;
+            color: #e2e8f0;
+            font-weight: 600;
+            margin-bottom: 8px;
+        }
+
+        .form-input {
+            width: 100%;
+            background: rgba(255, 255, 255, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: 8px;
+            padding: 12px;
+            color: #e2e8f0;
+            font-size: 1rem;
+            transition: all 0.3s ease;
+        }
+
+        .form-input:focus {
+            outline: none;
+            border-color: rgba(102, 126, 234, 0.8);
+            background: rgba(255, 255, 255, 0.15);
+        }
+
+        .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+        }
+
+        .amount-input {
+            font-size: 1.2rem;
+            font-weight: 600;
+            text-align: center;
+        }
+
+        .payment-summary {
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 12px;
+            padding: 20px;
+            margin: 20px 0;
+        }
+
+        .summary-row {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 10px;
+            color: #a0aec0;
+        }
+
+        .summary-row.total {
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+            padding-top: 10px;
+            margin-top: 15px;
+            font-weight: 600;
+            color: #e2e8f0;
+            font-size: 1.1rem;
+        }
+
+        .btn {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+            border: none;
+            padding: 15px 30px;
+            border-radius: 12px;
+            font-weight: 600;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            width: 100%;
+            margin-top: 10px;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px rgba(102, 126, 234, 0.3);
+        }
+
+        .btn:disabled {
+            background: rgba(255, 255, 255, 0.1);
+            cursor: not-allowed;
+            transform: none;
+            box-shadow: none;
+        }
+
+        .btn-secondary {
+            background: rgba(255, 255, 255, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+
+        .btn-secondary:hover {
+            background: rgba(255, 255, 255, 0.2);
+        }
+
+        .security-info {
+            background: rgba(76, 209, 199, 0.1);
+            border: 1px solid rgba(76, 209, 199, 0.3);
+            border-radius: 12px;
+            padding: 15px;
+            margin-top: 20px;
+        }
+
+        .security-info h4 {
+            color: #4fd1c7;
+            margin-bottom: 8px;
+        }
+
+        .security-info p {
+            color: #a0aec0;
+            font-size: 0.9rem;
+            line-height: 1.4;
+        }
+
+        .payment-history {
+            margin-top: 30px;
+        }
+
+        .history-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 15px;
+        }
+
+        .history-table th {
+            background: rgba(102, 126, 234, 0.2);
+            color: #e2e8f0;
+            padding: 12px;
+            text-align: left;
+            font-weight: 600;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .history-table td {
+            padding: 10px 12px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+            color: #a0aec0;
+        }
+
+        .history-table tbody tr:hover {
+            background: rgba(255, 255, 255, 0.05);
+        }
+
+        .status-badge {
+            padding: 4px 8px;
+            border-radius: 20px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            text-transform: uppercase;
+        }
+
+        .status-completed {
+            background: rgba(76, 209, 199, 0.2);
+            color: #4fd1c7;
+        }
+
+        .status-pending {
+            background: rgba(255, 217, 61, 0.2);
+            color: #ffd93d;
+        }
+
+        .loading-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.8);
+            display: none;
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+        }
+
+        .loading-spinner {
+            width: 50px;
+            height: 50px;
+            border: 3px solid rgba(255, 255, 255, 0.3);
+            border-top: 3px solid #667eea;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+
+        .success-modal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.8);
+            display: none;
+            justify-content: center;
+            align-items: center;
+            z-index: 1001;
+        }
+
+        .modal-content {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: 20px;
+            padding: 40px;
+            text-align: center;
+            max-width: 500px;
+            margin: 20px;
+        }
+
+        .success-icon {
+            font-size: 4rem;
+            color: #4fd1c7;
+            margin-bottom: 20px;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        @keyframes slideDown {
+            from {
+                opacity: 0;
+                transform: translateY(-20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* Responsive Design */
+        @media (max-width: 768px) {
+            .payment-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .financial-stats {
+                grid-template-columns: 1fr;
+            }
+            
+            .form-row {
+                grid-template-columns: 1fr;
+            }
+            
+            .page-title h1 {
+                font-size: 2rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Header -->
+    <header class="header">
+        <div class="header-container">
+            <div class="logo">
+                <div class="logo-icon">💳</div>
+                <div>
+                    <h1 style="color: #e2e8f0; font-size: 1.5rem; margin: 0;">Payment Portal</h1>
+                    <p style="color: #a0aec0; font-size: 0.9rem; margin: 0;">Waldorf University Online Banking</p>
+                </div>
+            </div>
+            <a href="/student_dashboard" class="back-btn">
+                ← Back to Dashboard
+            </a>
+        </div>
+    </header>
+
+    <div class="container">
+        <!-- Page Title -->
+        <div class="page-title">
+            <h1>Secure Payment Portal</h1>
+            <p>Make payments safely with our advanced online banking system</p>
+        </div>
+
+        <!-- Payment Grid -->
+        <div class="payment-grid">
+            <!-- Payment Methods & Form -->
+            <div class="payment-section">
+                <div class="section-title">
+                    <span>💰</span> Select Payment Method
+                </div>
+                
+                <!-- Payment Methods -->
+                <div class="payment-methods">
+                    {% for method in payment_methods %}
+                    <div class="payment-method" onclick="selectPaymentMethod('{{ method.id }}', '{{ method.name }}', {{ method.processing_fee }})">
+                        <div class="method-icon">{{ method.icon }}</div>
+                        <div class="method-details">
+                            <h3>{{ method.name }}</h3>
+                            <p>Fast and secure payment processing</p>
+                        </div>
+                        <div class="processing-fee">
+                            <div class="fee-label">Processing Fee</div>
+                            <div class="fee-amount">{{ method.processing_fee }}%</div>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+
+                <!-- Payment Forms -->
+                <div id="credit_card_form" class="payment-form">
+                    <h4 style="color: #e2e8f0; margin-bottom: 15px;">Credit/Debit Card Information</h4>
+                    <div class="form-group">
+                        <label class="form-label">Card Number</label>
+                        <input type="text" id="card_number" class="form-input" placeholder="1234 5678 9012 3456" maxlength="19">
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label class="form-label">Expiry Date</label>
+                            <input type="text" id="expiry_date" class="form-input" placeholder="MM/YY" maxlength="5">
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">CVV</label>
+                            <input type="text" id="cvv" class="form-input" placeholder="123" maxlength="4">
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Cardholder Name</label>
+                        <input type="text" id="cardholder_name" class="form-input" placeholder="John Doe">
+                    </div>
+                </div>
+
+                <div id="bank_transfer_form" class="payment-form">
+                    <h4 style="color: #e2e8f0; margin-bottom: 15px;">Bank Transfer Information</h4>
+                    <div class="form-group">
+                        <label class="form-label">Bank Name</label>
+                        <input type="text" id="bank_name" class="form-input" placeholder="Enter bank name">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Account Number</label>
+                        <input type="text" id="account_number" class="form-input" placeholder="1234567890">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Routing Number</label>
+                        <input type="text" id="routing_number" class="form-input" placeholder="021000021">
+                    </div>
+                </div>
+
+                <div id="mobile_money_form" class="payment-form">
+                    <h4 style="color: #e2e8f0; margin-bottom: 15px;">Mobile Money Information</h4>
+                    <div class="form-group">
+                        <label class="form-label">Mobile Provider</label>
+                        <select id="mobile_provider" class="form-input">
+                            <option value="">Select Provider</option>
+                            <option value="mtn">MTN Mobile Money</option>
+                            <option value="airtel">Airtel Money</option>
+                            <option value="mpesa">M-Pesa</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Mobile Number</label>
+                        <input type="tel" id="mobile_number" class="form-input" placeholder="+256 700 123 456">
+                    </div>
+                </div>
+
+                <div id="cryptocurrency_form" class="payment-form">
+                    <h4 style="color: #e2e8f0; margin-bottom: 15px;">Cryptocurrency Payment</h4>
+                    <div class="form-group">
+                        <label class="form-label">Cryptocurrency</label>
+                        <select id="crypto_type" class="form-input">
+                            <option value="">Select Currency</option>
+                            <option value="bitcoin">Bitcoin (BTC)</option>
+                            <option value="ethereum">Ethereum (ETH)</option>
+                            <option value="usdt">Tether (USDT)</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Wallet Address</label>
+                        <input type="text" id="wallet_address" class="form-input" placeholder="Enter your wallet address">
+                    </div>
+                </div>
+
+                <!-- Amount & Summary -->
+                <div id="payment_amount_section" style="display: none;">
+                    <div class="form-group">
+                        <label class="form-label">Payment Amount (USD)</label>
+                        <input type="number" id="payment_amount" class="form-input amount-input" placeholder="0.00" min="1" max="{{ finances.balance }}" step="0.01">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label class="form-label">Payment Description</label>
+                        <select id="payment_description" class="form-input">
+                            <option value="tuition">Tuition Payment</option>
+                            <option value="housing">Housing Payment</option>
+                            <option value="meal_plan">Meal Plan</option>
+                            <option value="fees">Miscellaneous Fees</option>
+                            <option value="partial">Partial Payment</option>
+                        </select>
+                    </div>
+
+                    <div class="payment-summary">
+                        <div class="summary-row">
+                            <span>Payment Amount:</span>
+                            <span id="summary_amount">$0.00</span>
+                        </div>
+                        <div class="summary-row">
+                            <span>Processing Fee:</span>
+                            <span id="summary_fee">$0.00</span>
+                        </div>
+                        <div class="summary-row total">
+                            <span>Total Amount:</span>
+                            <span id="summary_total">$0.00</span>
+                        </div>
+                    </div>
+
+                    <button class="btn" onclick="processPayment()" id="process_payment_btn" disabled>
+                        🔐 Process Secure Payment
+                    </button>
+                </div>
+
+                <!-- Security Information -->
+                <div class="security-info">
+                    <h4>🔒 Security & Privacy</h4>
+                    <p>Your payment information is protected with 256-bit SSL encryption. We never store your complete payment details on our servers. All transactions are processed through certified payment gateways.</p>
+                </div>
+            </div>
+
+            <!-- Financial Overview -->
+            <div class="payment-section">
+                <div class="section-title">
+                    <span>📊</span> Account Overview
+                </div>
+                
+                <div class="financial-overview">
+                    <div class="balance-card">
+                        <div class="balance-amount">${{ "%.2f"|format(finances.balance) }}</div>
+                        <div class="balance-label">Outstanding Balance</div>
+                    </div>
+                    
+                    <div class="financial-stats">
+                        <div class="stat-item">
+                            <div class="stat-value">${{ "%.2f"|format(finances.paid) }}</div>
+                            <div class="stat-label">Total Paid</div>
+                        </div>
+                        <div class="stat-item">
+                            <div class="stat-value">{{ finances.due_date }}</div>
+                            <div class="stat-label">Next Due Date</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Quick Payment Buttons -->
+                <div style="margin: 20px 0;">
+                    <h4 style="color: #e2e8f0; margin-bottom: 15px;">Quick Payment Options</h4>
+                    <button class="btn btn-secondary" onclick="setQuickAmount({{ finances.balance }})">
+                        Pay Full Balance (${{ "%.2f"|format(finances.balance) }})
+                    </button>
+                    <button class="btn btn-secondary" onclick="setQuickAmount({{ finances.balance / 2 }})">
+                        Pay Half (${{ "%.2f"|format(finances.balance / 2) }})
+                    </button>
+                    <button class="btn btn-secondary" onclick="setQuickAmount(500)">
+                        Pay $500
+                    </button>
+                </div>
+
+                <!-- Recent Payment History -->
+                <div class="payment-history">
+                    <h4 style="color: #e2e8f0; margin-bottom: 15px;">Recent Payments</h4>
+                    <div id="payment_history_list">
+                        <p style="color: #a0aec0; text-align: center; padding: 20px;">
+                            Loading payment history...
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Loading Overlay -->
+    <div class="loading-overlay" id="loading_overlay">
+        <div class="loading-spinner"></div>
+    </div>
+
+    <!-- Success Modal -->
+    <div class="success-modal" id="success_modal">
+        <div class="modal-content">
+            <div class="success-icon">✅</div>
+            <h2 style="color: #e2e8f0; margin-bottom: 15px;">Payment Successful!</h2>
+            <p style="color: #a0aec0; margin-bottom: 20px;" id="success_message">
+                Your payment has been processed successfully.
+            </p>
+            <button class="btn" onclick="closeSuccessModal()">Continue</button>
+        </div>
+    </div>
+
+    <script>
+        let selectedMethod = null;
+        let selectedMethodName = '';
+        let processingFeeRate = 0;
+        let studentBalance = {{ finances.balance }};
+
+        // Load payment history on page load
+        document.addEventListener('DOMContentLoaded', function() {
+            initializePaymentPortal();
+            loadPaymentHistory();
+            setupEventListeners();
+            showWelcomeMessage();
+        });
+
+        function initializePaymentPortal() {
+            // Initialize tooltips and help text
+            addTooltips();
+            
+            // Setup real-time balance updates
+            setInterval(updateFinancialDisplay, 30000); // Update every 30 seconds
+            
+            // Add keyboard shortcuts
+            document.addEventListener('keydown', handleKeyboardShortcuts);
+            
+            // Setup form auto-save
+            setupAutoSave();
+        }
+
+        function showWelcomeMessage() {
+            setTimeout(() => {
+                showNotification('🔐 Welcome to Secure Payment Portal - Your financial data is protected', 'info');
+            }, 1000);
+        }
+
+        function setupEventListeners() {
+            // Enhanced payment method selection
+            document.querySelectorAll('.payment-method').forEach(method => {
+                method.addEventListener('mouseenter', function() {
+                    this.style.transform = 'translateY(-3px) scale(1.02)';
+                    this.style.boxShadow = '0 15px 30px rgba(102, 126, 234, 0.4)';
+                });
+                
+                method.addEventListener('mouseleave', function() {
+                    if (!this.classList.contains('selected')) {
+                        this.style.transform = 'translateY(0) scale(1)';
+                        this.style.boxShadow = 'none';
+                    }
+                });
+                
+                method.addEventListener('click', function() {
+                    const methodId = this.onclick.toString().match(/'([^']+)'/)[1];
+                    const methodName = this.onclick.toString().match(/'([^']+)', '([^']+)'/)[2];
+                    const feeRate = parseFloat(this.onclick.toString().match(/([0-9.]+)\)/)[1]);
+                    selectPaymentMethod(methodId, methodName, feeRate);
+                });
+            });
+
+            // Enhanced quick payment buttons
+            document.querySelectorAll('.btn-secondary').forEach(btn => {
+                btn.addEventListener('click', function() {
+                    addButtonClickEffect(this);
+                    const amount = this.onclick ? this.onclick.toString().match(/([0-9.]+)\)/)?.[1] : null;
+                    if (amount) {
+                        setQuickAmount(parseFloat(amount));
+                        showNotification(`💰 Quick amount $${amount} selected`, 'success');
+                    }
+                });
+            });
+
+            // Real-time form validation
+            setupRealTimeValidation();
+        }
+
+        function selectPaymentMethod(methodId, methodName, feeRate) {
+            // Visual feedback
+            showNotification(`🎯 ${methodName} selected`, 'info');
+            
+            // Remove previous selection with animation
+            document.querySelectorAll('.payment-method').forEach(method => {
+                method.classList.remove('selected');
+                method.style.transform = 'translateY(0) scale(1)';
+                method.style.boxShadow = 'none';
+            });
+            
+            // Select current method with enhanced animation
+            const selectedElement = event.currentTarget;
+            selectedElement.classList.add('selected');
+            selectedElement.style.transform = 'translateY(-3px) scale(1.02)';
+            selectedElement.style.boxShadow = '0 15px 30px rgba(102, 126, 234, 0.6)';
+            
+            // Hide all forms with fade effect
+            document.querySelectorAll('.payment-form').forEach(form => {
+                form.style.opacity = '0';
+                setTimeout(() => {
+                    form.classList.remove('active');
+                }, 200);
+            });
+            
+            // Show selected form with fade in
+            setTimeout(() => {
+                const form = document.getElementById(methodId + '_form');
+                if (form) {
+                    form.classList.add('active');
+                    form.style.opacity = '1';
+                    form.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+                }
+            }, 300);
+            
+            // Show amount section with slide down
+            const amountSection = document.getElementById('payment_amount_section');
+            amountSection.style.display = 'block';
+            amountSection.style.opacity = '0';
+            amountSection.style.transform = 'translateY(-20px)';
+            
+            setTimeout(() => {
+                amountSection.style.transition = 'all 0.3s ease';
+                amountSection.style.opacity = '1';
+                amountSection.style.transform = 'translateY(0)';
+            }, 400);
+            
+            selectedMethod = methodId;
+            selectedMethodName = methodName;
+            processingFeeRate = feeRate / 100;
+            
+            updatePaymentSummary();
+            focusFirstInput(methodId);
+        }
+
+        function focusFirstInput(methodId) {
+            setTimeout(() => {
+                const form = document.getElementById(methodId + '_form');
+                if (form) {
+                    const firstInput = form.querySelector('.form-input');
+                    if (firstInput) {
+                        firstInput.focus();
+                    }
+                }
+            }, 500);
+        }
+
+        function setQuickAmount(amount) {
+            if (!selectedMethod) {
+                showNotification('⚠️ Please select a payment method first', 'warning');
+                return;
+            }
+            
+            const amountInput = document.getElementById('payment_amount');
+            amountInput.value = amount.toFixed(2);
+            
+            // Animate the amount input
+            amountInput.style.transform = 'scale(1.1)';
+            amountInput.style.backgroundColor = 'rgba(76, 209, 199, 0.2)';
+            
+            setTimeout(() => {
+                amountInput.style.transform = 'scale(1)';
+                amountInput.style.backgroundColor = '';
+            }, 300);
+            
+            updatePaymentSummary();
+            validateAmount(amount);
+        }
+
+        function validateAmount(amount) {
+            if (amount > studentBalance) {
+                showNotification('⚠️ Amount exceeds your current balance', 'warning');
+                return false;
+            }
+            if (amount < 1) {
+                showNotification('⚠️ Minimum payment amount is $1.00', 'warning');
+                return false;
+            }
+            return true;
+        }
+
+        function updatePaymentSummary() {
+            const amount = parseFloat(document.getElementById('payment_amount').value) || 0;
+            const fee = amount * processingFeeRate;
+            const total = amount + fee;
+            
+            // Animate summary updates
+            animateValueChange('summary_amount', '$' + amount.toFixed(2));
+            animateValueChange('summary_fee', '$' + fee.toFixed(2));
+            animateValueChange('summary_total', '$' + total.toFixed(2));
+            
+            // Update button state with animation
+            const paymentBtn = document.getElementById('process_payment_btn');
+            const isValid = selectedMethod && amount > 0 && amount <= studentBalance;
+            
+            if (isValid !== !paymentBtn.disabled) {
+                paymentBtn.disabled = !isValid;
+                
+                if (isValid) {
+                    paymentBtn.style.transform = 'scale(1.05)';
+                    paymentBtn.style.background = 'linear-gradient(135deg, #4fd1c7, #667eea)';
+                    setTimeout(() => {
+                        paymentBtn.style.transform = 'scale(1)';
+                    }, 200);
+                } else {
+                    paymentBtn.style.background = 'rgba(255, 255, 255, 0.1)';
+                }
+            }
+        }
+
+        function animateValueChange(elementId, newValue) {
+            const element = document.getElementById(elementId);
+            element.style.transform = 'scale(1.1)';
+            element.style.color = '#4fd1c7';
+            
+            setTimeout(() => {
+                element.textContent = newValue;
+                element.style.transform = 'scale(1)';
+                element.style.color = '';
+            }, 150);
+        }
+
+        function setupRealTimeValidation() {
+            // Payment amount validation
+            const amountInput = document.getElementById('payment_amount');
+            amountInput.addEventListener('input', function() {
+                updatePaymentSummary();
+                validateAmountInput(this);
+            });
+
+            amountInput.addEventListener('blur', function() {
+                const amount = parseFloat(this.value);
+                if (amount && !validateAmount(amount)) {
+                    this.style.borderColor = '#ff6b6b';
+                    this.style.backgroundColor = 'rgba(255, 107, 107, 0.1)';
+                } else {
+                    this.style.borderColor = '';
+                    this.style.backgroundColor = '';
+                }
+            });
+
+            // Card number formatting and validation
+            const cardInput = document.getElementById('card_number');
+            cardInput.addEventListener('input', function(e) {
+                formatCardNumber(e);
+                validateCardNumber(this);
+            });
+
+            // Expiry date formatting
+            const expiryInput = document.getElementById('expiry_date');
+            expiryInput.addEventListener('input', function(e) {
+                formatExpiryDate(e);
+                validateExpiryDate(this);
+            });
+
+            // CVV validation
+            const cvvInput = document.getElementById('cvv');
+            cvvInput.addEventListener('input', function() {
+                validateCVV(this);
+            });
+
+            // Real-time validation for other payment methods
+            setupBankTransferValidation();
+            setupMobileMoneyValidation();
+            setupCryptocurrencyValidation();
+        }
+
+        function validateAmountInput(input) {
+            const amount = parseFloat(input.value);
+            clearTimeout(input.validationTimeout);
+            
+            input.validationTimeout = setTimeout(() => {
+                if (amount > studentBalance) {
+                    showFieldError(input, 'Amount exceeds balance');
+                } else if (amount < 1 && amount > 0) {
+                    showFieldError(input, 'Minimum amount is $1.00');
+                } else {
+                    clearFieldError(input);
+                }
+            }, 500);
+        }
+
+        function formatCardNumber(e) {
+            let value = e.target.value.replace(/\s/g, '').replace(/[^0-9]/gi, '');
+            let formattedValue = value.match(/.{1,4}/g)?.join(' ') || '';
+            if (formattedValue !== e.target.value) {
+                e.target.value = formattedValue;
+            }
+        }
+
+        function validateCardNumber(input) {
+            const cardNumber = input.value.replace(/\s/g, '');
+            if (cardNumber.length > 0) {
+                if (cardNumber.length < 13) {
+                    showFieldError(input, 'Card number too short');
+                } else if (!isValidLuhn(cardNumber)) {
+                    showFieldError(input, 'Invalid card number');
+                } else {
+                    clearFieldError(input);
+                    detectCardType(cardNumber);
+                }
+            }
+        }
+
+        function isValidLuhn(cardNumber) {
+            let sum = 0;
+            let alternate = false;
+            for (let i = cardNumber.length - 1; i >= 0; i--) {
+                let n = parseInt(cardNumber.charAt(i), 10);
+                if (alternate) {
+                    n *= 2;
+                    if (n > 9) n = (n % 10) + 1;
+                }
+                sum += n;
+                alternate = !alternate;
+            }
+            return (sum % 10) === 0;
+        }
+
+        function detectCardType(cardNumber) {
+            const firstDigit = cardNumber.charAt(0);
+            const firstTwo = cardNumber.substring(0, 2);
+            
+            let cardType = '';
+            if (firstDigit === '4') cardType = 'Visa';
+            else if (firstTwo >= '51' && firstTwo <= '55') cardType = 'MasterCard';
+            else if (firstTwo === '34' || firstTwo === '37') cardType = 'American Express';
+            
+            if (cardType) {
+                showNotification(`💳 ${cardType} detected`, 'info');
+            }
+        }
+
+        function formatExpiryDate(e) {
+            let value = e.target.value.replace(/\D/g, '');
+            if (value.length >= 2) {
+                value = value.substring(0, 2) + '/' + value.substring(2, 4);
+            }
+            e.target.value = value;
+        }
+
+        function validateExpiryDate(input) {
+            const expiry = input.value;
+            if (expiry.length === 5) {
+                const [month, year] = expiry.split('/');
+                const currentDate = new Date();
+                const expiryDate = new Date(2000 + parseInt(year), parseInt(month) - 1);
+                
+                if (parseInt(month) < 1 || parseInt(month) > 12) {
+                    showFieldError(input, 'Invalid month');
+                } else if (expiryDate < currentDate) {
+                    showFieldError(input, 'Card expired');
+                } else {
+                    clearFieldError(input);
+                }
+            }
+        }
+
+        function validateCVV(input) {
+            const cvv = input.value;
+            if (cvv.length > 0 && (cvv.length < 3 || cvv.length > 4)) {
+                showFieldError(input, 'Invalid CVV');
+            } else {
+                clearFieldError(input);
+            }
+        }
+
+        function setupBankTransferValidation() {
+            const accountInput = document.getElementById('account_number');
+            accountInput?.addEventListener('input', function() {
+                if (this.value.length > 0 && this.value.length < 8) {
+                    showFieldError(this, 'Account number too short');
+                } else {
+                    clearFieldError(this);
+                }
+            });
+        }
+
+        function setupMobileMoneyValidation() {
+            const mobileInput = document.getElementById('mobile_number');
+            mobileInput?.addEventListener('input', function() {
+                const phone = this.value.replace(/\D/g, '');
+                if (phone.length > 0 && phone.length < 10) {
+                    showFieldError(this, 'Invalid phone number');
+                } else {
+                    clearFieldError(this);
+                }
+            });
+        }
+
+        function setupCryptocurrencyValidation() {
+            const walletInput = document.getElementById('wallet_address');
+            walletInput?.addEventListener('input', function() {
+                if (this.value.length > 0 && this.value.length < 20) {
+                    showFieldError(this, 'Invalid wallet address');
+                } else {
+                    clearFieldError(this);
+                }
+            });
+        }
+
+        function showFieldError(input, message) {
+            input.style.borderColor = '#ff6b6b';
+            input.style.backgroundColor = 'rgba(255, 107, 107, 0.1)';
+            
+            // Remove existing error message
+            const existingError = input.parentNode.querySelector('.field-error');
+            if (existingError) existingError.remove();
+            
+            // Add error message
+            const errorDiv = document.createElement('div');
+            errorDiv.className = 'field-error';
+            errorDiv.style.cssText = `
+                color: #ff6b6b;
+                font-size: 0.8rem;
+                margin-top: 5px;
+                animation: fadeIn 0.3s ease;
+            `;
+            errorDiv.textContent = message;
+            input.parentNode.appendChild(errorDiv);
+        }
+
+        function clearFieldError(input) {
+            input.style.borderColor = '';
+            input.style.backgroundColor = '';
+            const errorDiv = input.parentNode.querySelector('.field-error');
+            if (errorDiv) errorDiv.remove();
+        }
+
+        async function processPayment() {
+            if (!selectedMethod || !validatePaymentForm()) {
+                return;
+            }
+
+            const amount = parseFloat(document.getElementById('payment_amount').value);
+            const description = document.getElementById('payment_description').value;
+            
+            // Enhanced loading with progress
+            showPaymentProgress();
+            
+            // Prepare payment data
+            const paymentData = {
+                amount: amount,
+                method: selectedMethod,
+                description: description
+            };
+            
+            // Add method-specific data
+            addMethodSpecificData(paymentData);
+
+            try {
+                const response = await fetch('/api/student/process_payment', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify(paymentData)
+                });
+
+                const result = await response.json();
+                
+                // Hide loading
+                hidePaymentProgress();
+
+                if (result.success) {
+                    showPaymentSuccess(result);
+                    updateStudentBalance(result.new_balance);
+                    loadPaymentHistory();
+                } else {
+                    showPaymentError(result.error);
+                }
+            } catch (error) {
+                hidePaymentProgress();
+                showPaymentError('Network error: ' + error.message);
+            }
+        }
+
+        function addMethodSpecificData(paymentData) {
+            if (selectedMethod === 'credit_card') {
+                paymentData.card_number = document.getElementById('card_number').value;
+                paymentData.expiry_date = document.getElementById('expiry_date').value;
+                paymentData.cvv = document.getElementById('cvv').value;
+                paymentData.cardholder_name = document.getElementById('cardholder_name').value;
+            } else if (selectedMethod === 'bank_transfer') {
+                paymentData.bank_name = document.getElementById('bank_name').value;
+                paymentData.account_number = document.getElementById('account_number').value;
+                paymentData.routing_number = document.getElementById('routing_number').value;
+            } else if (selectedMethod === 'mobile_money') {
+                paymentData.mobile_provider = document.getElementById('mobile_provider').value;
+                paymentData.mobile_number = document.getElementById('mobile_number').value;
+            } else if (selectedMethod === 'cryptocurrency') {
+                paymentData.crypto_type = document.getElementById('crypto_type').value;
+                paymentData.wallet_address = document.getElementById('wallet_address').value;
+            }
+        }
+
+        function showPaymentProgress() {
+            const overlay = document.getElementById('loading_overlay');
+            overlay.style.display = 'flex';
+            
+            // Add progress messages
+            const messages = [
+                'Validating payment information...',
+                'Connecting to secure payment gateway...',
+                'Processing transaction...',
+                'Confirming payment...'
+            ];
+            
+            let messageIndex = 0;
+            const progressText = document.createElement('div');
+            progressText.style.cssText = `
+                color: #e2e8f0;
+                margin-top: 20px;
+                text-align: center;
+                font-weight: 500;
+            `;
+            progressText.textContent = messages[messageIndex];
+            overlay.appendChild(progressText);
+            
+            const progressInterval = setInterval(() => {
+                messageIndex = (messageIndex + 1) % messages.length;
+                progressText.textContent = messages[messageIndex];
+            }, 1000);
+            
+            overlay.progressInterval = progressInterval;
+            overlay.progressText = progressText;
+        }
+
+        function hidePaymentProgress() {
+            const overlay = document.getElementById('loading_overlay');
+            overlay.style.display = 'none';
+            
+            if (overlay.progressInterval) {
+                clearInterval(overlay.progressInterval);
+            }
+            if (overlay.progressText) {
+                overlay.removeChild(overlay.progressText);
+            }
+        }
+
+        function showPaymentSuccess(result) {
+            const modal = document.getElementById('success_modal');
+            const messageEl = document.getElementById('success_message');
+            
+            messageEl.innerHTML = `
+                <div style="text-align: left; margin: 20px 0;">
+                    <strong>🎉 Payment Successful!</strong><br><br>
+                    <strong>Transaction ID:</strong> ${result.transaction_id}<br>
+                    <strong>Confirmation Code:</strong> ${result.confirmation_code}<br>
+                    <strong>Amount Paid:</strong> $${parseFloat(document.getElementById('payment_amount').value).toFixed(2)}<br>
+                    <strong>New Balance:</strong> $${result.new_balance.toFixed(2)}<br>
+                    <strong>Payment Method:</strong> ${selectedMethodName}
+                </div>
+                <div style="background: rgba(76, 209, 199, 0.1); padding: 15px; border-radius: 8px; margin: 15px 0;">
+                    📧 A receipt has been sent to your email address.<br>
+                    💼 Accounting department has been notified automatically.
+                </div>
+            `;
+            
+            modal.style.display = 'flex';
+            
+            // Add confetti animation
+            createConfetti();
+            
+            // Auto-close after 10 seconds
+            setTimeout(() => {
+                if (modal.style.display === 'flex') {
+                    closeSuccessModal();
+                }
+            }, 10000);
+        }
+
+        function showPaymentError(error) {
+            showNotification(`❌ Payment Failed: ${error}`, 'error');
+            
+            // Shake the payment button
+            const btn = document.getElementById('process_payment_btn');
+            btn.style.animation = 'shake 0.5s ease-in-out';
+            setTimeout(() => {
+                btn.style.animation = '';
+            }, 500);
+        }
+
+        function updateStudentBalance(newBalance) {
+            studentBalance = newBalance;
+            const balanceEl = document.querySelector('.balance-amount');
+            if (balanceEl) {
+                balanceEl.style.transform = 'scale(1.1)';
+                balanceEl.style.color = '#4fd1c7';
+                setTimeout(() => {
+                    balanceEl.textContent = '$' + newBalance.toFixed(2);
+                    balanceEl.style.transform = 'scale(1)';
+                    balanceEl.style.color = '';
+                }, 200);
+            }
+        }
+
+        function validatePaymentForm() {
+            const amount = parseFloat(document.getElementById('payment_amount').value);
+            
+            if (!amount || amount <= 0) {
+                showNotification('⚠️ Please enter a valid payment amount', 'warning');
+                return false;
+            }
+            
+            if (amount > studentBalance) {
+                showNotification('⚠️ Payment amount exceeds your balance', 'warning');
+                return false;
+            }
+            
+            // Method-specific validation
+            if (selectedMethod === 'credit_card') {
+                return validateCreditCardForm();
+            } else if (selectedMethod === 'bank_transfer') {
+                return validateBankTransferForm();
+            } else if (selectedMethod === 'mobile_money') {
+                return validateMobileMoneyForm();
+            } else if (selectedMethod === 'cryptocurrency') {
+                return validateCryptocurrencyForm();
+            }
+            
+            return true;
+        }
+
+        function validateCreditCardForm() {
+            const cardNumber = document.getElementById('card_number').value.replace(/\s/g, '');
+            const expiryDate = document.getElementById('expiry_date').value;
+            const cvv = document.getElementById('cvv').value;
+            const name = document.getElementById('cardholder_name').value;
+            
+            if (cardNumber.length < 13) {
+                showNotification('⚠️ Please enter a valid card number', 'warning');
+                return false;
+            }
+            if (expiryDate.length !== 5) {
+                showNotification('⚠️ Please enter a valid expiry date', 'warning');
+                return false;
+            }
+            if (cvv.length < 3) {
+                showNotification('⚠️ Please enter a valid CVV', 'warning');
+                return false;
+            }
+            if (!name.trim()) {
+                showNotification('⚠️ Please enter cardholder name', 'warning');
+                return false;
+            }
+            return true;
+        }
+
+        function validateBankTransferForm() {
+            const bankName = document.getElementById('bank_name').value;
+            const accountNumber = document.getElementById('account_number').value;
+            const routingNumber = document.getElementById('routing_number').value;
+            
+            if (!bankName.trim()) {
+                showNotification('⚠️ Please enter bank name', 'warning');
+                return false;
+            }
+            if (accountNumber.length < 8) {
+                showNotification('⚠️ Please enter a valid account number', 'warning');
+                return false;
+            }
+            if (routingNumber.length < 9) {
+                showNotification('⚠️ Please enter a valid routing number', 'warning');
+                return false;
+            }
+            return true;
+        }
+
+        function validateMobileMoneyForm() {
+            const provider = document.getElementById('mobile_provider').value;
+            const mobile = document.getElementById('mobile_number').value;
+            
+            if (!provider) {
+                showNotification('⚠️ Please select mobile provider', 'warning');
+                return false;
+            }
+            if (mobile.replace(/\D/g, '').length < 10) {
+                showNotification('⚠️ Please enter a valid mobile number', 'warning');
+                return false;
+            }
+            return true;
+        }
+
+        function validateCryptocurrencyForm() {
+            const cryptoType = document.getElementById('crypto_type').value;
+            const walletAddress = document.getElementById('wallet_address').value;
+            
+            if (!cryptoType) {
+                showNotification('⚠️ Please select cryptocurrency type', 'warning');
+                return false;
+            }
+            if (walletAddress.length < 20) {
+                showNotification('⚠️ Please enter a valid wallet address', 'warning');
+                return false;
+            }
+            return true;
+        }
+
+        function resetPaymentForm() {
+            // Clear all form inputs with animation
+            document.querySelectorAll('.form-input').forEach(input => {
+                input.style.opacity = '0.5';
+                setTimeout(() => {
+                    input.value = '';
+                    input.style.opacity = '1';
+                    clearFieldError(input);
+                }, 100);
+            });
+            
+            // Reset selections
+            document.querySelectorAll('.payment-method').forEach(method => {
+                method.classList.remove('selected');
+                method.style.transform = 'translateY(0) scale(1)';
+                method.style.boxShadow = 'none';
+            });
+            
+            // Hide forms
+            document.querySelectorAll('.payment-form').forEach(form => {
+                form.classList.remove('active');
+            });
+            
+            document.getElementById('payment_amount_section').style.display = 'none';
+            
+            selectedMethod = null;
+            selectedMethodName = '';
+            processingFeeRate = 0;
+            
+            showNotification('🔄 Form reset successfully', 'info');
+        }
+
+        async function loadPaymentHistory() {
+            try {
+                const response = await fetch('/api/student/payment_history');
+                const result = await response.json();
+                
+                if (result.success && result.payments.length > 0) {
+                    displayPaymentHistory(result.payments);
+                } else {
+                    showEmptyPaymentHistory();
+                }
+            } catch (error) {
+                console.error('Error loading payment history:', error);
+                showNotification('⚠️ Could not load payment history', 'warning');
+            }
+        }
+
+        function displayPaymentHistory(payments) {
+            const historyHtml = payments.slice(-5).reverse().map(payment => `
+                <div style="background: rgba(255, 255, 255, 0.05); border-radius: 8px; padding: 15px; margin-bottom: 10px; cursor: pointer; transition: all 0.3s ease;" 
+                     onmouseenter="this.style.background='rgba(255, 255, 255, 0.1)'" 
+                     onmouseleave="this.style.background='rgba(255, 255, 255, 0.05)'"
+                     onclick="showPaymentDetails('${payment.transaction_id}')">
+                    <div style="display: flex; justify-content: space-between; margin-bottom: 5px;">
+                        <span style="color: #e2e8f0; font-weight: 600;">$${payment.amount.toFixed(2)}</span>
+                        <span class="status-badge status-${payment.status}">${payment.status}</span>
+                    </div>
+                    <div style="color: #a0aec0; font-size: 0.9rem;">
+                        ${payment.description.replace('_', ' ').toUpperCase()} • ${payment.method.replace('_', ' ').toUpperCase()}<br>
+                        ${payment.date}
+                    </div>
+                </div>
+            `).join('');
+            
+            document.getElementById('payment_history_list').innerHTML = historyHtml;
+        }
+
+        function showEmptyPaymentHistory() {
+            document.getElementById('payment_history_list').innerHTML = `
+                <div style="text-align: center; padding: 40px; color: #a0aec0;">
+                    <div style="font-size: 3rem; margin-bottom: 15px;">📝</div>
+                    <p>No payment history available.</p>
+                    <p style="font-size: 0.9rem; margin-top: 10px;">Your payments will appear here after processing.</p>
+                </div>
+            `;
+        }
+
+        function showPaymentDetails(transactionId) {
+            showNotification(`📄 Opening details for transaction ${transactionId}`, 'info');
+            // In a real application, this would open a detailed view
+        }
+
+        function closeSuccessModal() {
+            const modal = document.getElementById('success_modal');
+            modal.style.opacity = '0';
+            setTimeout(() => {
+                modal.style.display = 'none';
+                modal.style.opacity = '1';
+            }, 300);
+        }
+
+        function showNotification(message, type = 'info') {
+            const colors = {
+                'info': 'rgba(102, 126, 234, 0.2)',
+                'success': 'rgba(76, 209, 199, 0.2)',
+                'warning': 'rgba(255, 217, 61, 0.2)',
+                'error': 'rgba(255, 107, 107, 0.2)'
+            };
+            
+            const notification = document.createElement('div');
+            notification.style.cssText = `
+                position: fixed;
+                top: 20px;
+                right: 20px;
+                background: ${colors[type]};
+                backdrop-filter: blur(20px);
+                border: 1px solid rgba(255, 255, 255, 0.2);
+                border-radius: 12px;
+                padding: 15px 20px;
+                color: #e2e8f0;
+                font-weight: 500;
+                z-index: 1000;
+                transform: translateX(400px);
+                transition: transform 0.3s ease;
+                cursor: pointer;
+                max-width: 350px;
+                box-shadow: 0 10px 25px rgba(0,0,0,0.2);
+            `;
+            notification.textContent = message;
+            document.body.appendChild(notification);
+
+            // Click to dismiss
+            notification.addEventListener('click', function() {
+                this.style.transform = 'translateX(400px)';
+                setTimeout(() => {
+                    if (document.body.contains(this)) {
+                        document.body.removeChild(this);
+                    }
+                }, 300);
+            });
+
+            setTimeout(() => {
+                notification.style.transform = 'translateX(0)';
+            }, 100);
+
+            setTimeout(() => {
+                notification.style.transform = 'translateX(400px)';
+                setTimeout(() => {
+                    if (document.body.contains(notification)) {
+                        document.body.removeChild(notification);
+                    }
+                }, 300);
+            }, type === 'error' ? 8000 : 5000);
+        }
+
+        function addButtonClickEffect(button) {
+            button.style.transform = 'scale(0.95)';
+            setTimeout(() => {
+                button.style.transform = 'scale(1)';
+            }, 150);
+        }
+
+        function handleKeyboardShortcuts(e) {
+            if (e.ctrlKey || e.metaKey) {
+                switch(e.key) {
+                    case 'r':
+                        e.preventDefault();
+                        resetPaymentForm();
+                        break;
+                    case 'p':
+                        e.preventDefault();
+                        if (selectedMethod && !document.getElementById('process_payment_btn').disabled) {
+                            processPayment();
+                        }
+                        break;
+                    case 'h':
+                        e.preventDefault();
+                        loadPaymentHistory();
+                        break;
+                }
+            }
+        }
+
+        function setupAutoSave() {
+            // Auto-save form data to prevent loss
+            const formInputs = document.querySelectorAll('.form-input');
+            formInputs.forEach(input => {
+                input.addEventListener('input', function() {
+                    const key = `payment_form_${this.id}`;
+                    localStorage.setItem(key, this.value);
+                });
+            });
+            
+            // Restore saved data
+            formInputs.forEach(input => {
+                const key = `payment_form_${input.id}`;
+                const savedValue = localStorage.getItem(key);
+                if (savedValue) {
+                    input.value = savedValue;
+                }
+            });
+        }
+
+        function addTooltips() {
+            // Add helpful tooltips
+            const tooltips = {
+                'card_number': 'Enter your 13-19 digit card number',
+                'cvv': 'Security code on the back of your card',
+                'expiry_date': 'MM/YY format',
+                'payment_amount': 'Enter amount between $1 and your current balance'
+            };
+            
+            Object.entries(tooltips).forEach(([id, text]) => {
+                const element = document.getElementById(id);
+                if (element) {
+                    element.title = text;
+                }
+            });
+        }
+
+        function updateFinancialDisplay() {
+            // Fetch updated financial information
+            fetch('/api/student/financial_summary')
+                .then(response => response.json())
+                .then(data => {
+                    if (data.success) {
+                        studentBalance = data.summary.account_balance;
+                        updatePaymentSummary();
+                    }
+                })
+                .catch(error => console.log('Error updating financial data:', error));
+        }
+
+        function createConfetti() {
+            const colors = ['#667eea', '#764ba2', '#4fd1c7', '#ffd93d'];
+            for (let i = 0; i < 50; i++) {
+                setTimeout(() => {
+                    const confetti = document.createElement('div');
+                    confetti.style.cssText = `
+                        position: fixed;
+                        width: 10px;
+                        height: 10px;
+                        background: ${colors[Math.floor(Math.random() * colors.length)]};
+                        left: ${Math.random() * window.innerWidth}px;
+                        top: -10px;
+                        z-index: 1001;
+                        border-radius: 50%;
+                        animation: fall 3s linear forwards;
+                    `;
+                    document.body.appendChild(confetti);
+                    
+                    setTimeout(() => {
+                        if (document.body.contains(confetti)) {
+                            document.body.removeChild(confetti);
+                        }
+                    }, 3000);
+                }, i * 100);
+            }
+        }
+
+        // Add CSS animations
+        const style = document.createElement('style');
+        style.textContent = `
+            @keyframes fall {
+                to {
+                    transform: translateY(${window.innerHeight + 10}px) rotate(360deg);
+                }
+            }
+            
+            @keyframes shake {
+                0%, 100% { transform: translateX(0); }
+                25% { transform: translateX(-5px); }
+                75% { transform: translateX(5px); }
+            }
+            
+            @keyframes fadeIn {
+                from { opacity: 0; transform: translateY(-10px); }
+                to { opacity: 1; transform: translateY(0); }
+            }
+        `;
+        document.head.appendChild(style);
+    </script>
+</body>
+</html> 

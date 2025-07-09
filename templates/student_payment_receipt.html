@@ -1,0 +1,460 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Payment Receipt - Waldorf University</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%);
+            min-height: 100vh;
+            color: #e2e8f0;
+            padding: 20px;
+        }
+
+        .receipt-container {
+            max-width: 800px;
+            margin: 0 auto;
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 20px;
+            overflow: hidden;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.3);
+        }
+
+        .receipt-header {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            padding: 30px;
+            text-align: center;
+        }
+
+        .receipt-header h1 {
+            color: white;
+            font-size: 2rem;
+            margin-bottom: 10px;
+        }
+
+        .receipt-header p {
+            color: rgba(255, 255, 255, 0.9);
+            font-size: 1.1rem;
+        }
+
+        .receipt-body {
+            padding: 40px;
+        }
+
+        .receipt-section {
+            margin-bottom: 30px;
+            padding: 20px;
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 12px;
+        }
+
+        .section-title {
+            color: #667eea;
+            font-size: 1.2rem;
+            font-weight: 700;
+            margin-bottom: 15px;
+            border-bottom: 1px solid rgba(102, 126, 234, 0.3);
+            padding-bottom: 8px;
+        }
+
+        .info-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+
+        .info-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 10px 0;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .info-label {
+            color: #a0aec0;
+            font-weight: 500;
+        }
+
+        .info-value {
+            color: #e2e8f0;
+            font-weight: 600;
+        }
+
+        .amount-highlight {
+            background: linear-gradient(135deg, rgba(76, 209, 199, 0.2), rgba(102, 126, 234, 0.2));
+            border: 1px solid rgba(76, 209, 199, 0.3);
+            border-radius: 12px;
+            padding: 20px;
+            text-align: center;
+            margin: 20px 0;
+        }
+
+        .amount-highlight .amount {
+            font-size: 2.5rem;
+            font-weight: 800;
+            color: #4fd1c7;
+            margin-bottom: 5px;
+        }
+
+        .amount-highlight .label {
+            color: #a0aec0;
+            font-size: 1rem;
+        }
+
+        .status-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            padding: 8px 16px;
+            border-radius: 20px;
+            font-size: 0.9rem;
+            font-weight: 600;
+            text-transform: uppercase;
+        }
+
+        .status-completed {
+            background: rgba(76, 209, 199, 0.2);
+            color: #4fd1c7;
+            border: 1px solid rgba(76, 209, 199, 0.3);
+        }
+
+        .security-notice {
+            background: rgba(255, 217, 61, 0.1);
+            border: 1px solid rgba(255, 217, 61, 0.3);
+            border-radius: 12px;
+            padding: 20px;
+            margin: 20px 0;
+        }
+
+        .security-notice h4 {
+            color: #ffd93d;
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .security-notice p {
+            color: #a0aec0;
+            line-height: 1.5;
+        }
+
+        .action-buttons {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin-top: 30px;
+        }
+
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            padding: 12px 24px;
+            border: none;
+            border-radius: 12px;
+            font-weight: 600;
+            font-size: 0.9rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-decoration: none;
+            color: white;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px rgba(102, 126, 234, 0.3);
+        }
+
+        .btn-secondary {
+            background: rgba(255, 255, 255, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            color: #e2e8f0;
+        }
+
+        .btn-secondary:hover {
+            background: rgba(255, 255, 255, 0.2);
+            transform: translateY(-1px);
+        }
+
+        .qr-code {
+            display: flex;
+            justify-content: center;
+            margin: 20px 0;
+        }
+
+        .qr-placeholder {
+            width: 120px;
+            height: 120px;
+            background: rgba(255, 255, 255, 0.1);
+            border: 2px dashed rgba(255, 255, 255, 0.3);
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #a0aec0;
+            font-size: 0.9rem;
+            text-align: center;
+        }
+
+        .receipt-footer {
+            background: rgba(255, 255, 255, 0.05);
+            padding: 20px;
+            text-align: center;
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .footer-text {
+            color: #a0aec0;
+            font-size: 0.9rem;
+            line-height: 1.5;
+        }
+
+        /* Print Styles */
+        @media print {
+            body {
+                background: white;
+                color: black;
+            }
+            
+            .receipt-container {
+                background: white;
+                box-shadow: none;
+                border: 1px solid #ccc;
+            }
+            
+            .receipt-header {
+                background: #667eea;
+            }
+            
+            .btn {
+                display: none;
+            }
+        }
+
+        /* Responsive Design */
+        @media (max-width: 768px) {
+            .info-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .action-buttons {
+                grid-template-columns: 1fr;
+            }
+            
+            .receipt-body {
+                padding: 20px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="receipt-container">
+        <!-- Receipt Header -->
+        <div class="receipt-header">
+            <h1>🧾 Payment Receipt</h1>
+            <p>Waldorf University - Financial Services</p>
+        </div>
+
+        <!-- Receipt Body -->
+        <div class="receipt-body">
+            <!-- Transaction Summary -->
+            <div class="receipt-section">
+                <div class="section-title">📋 Transaction Summary</div>
+                
+                <div class="amount-highlight">
+                    <div class="amount">${{ "%.2f"|format(payment.amount) }}</div>
+                    <div class="label">Payment Amount</div>
+                </div>
+
+                <div class="info-grid">
+                    <div>
+                        <div class="info-item">
+                            <span class="info-label">Transaction ID:</span>
+                            <span class="info-value">{{ payment.transaction_id }}</span>
+                        </div>
+                        <div class="info-item">
+                            <span class="info-label">Confirmation Code:</span>
+                            <span class="info-value">{{ payment.confirmation_code }}</span>
+                        </div>
+                        <div class="info-item">
+                            <span class="info-label">Payment Method:</span>
+                            <span class="info-value">{{ payment.method.replace('_', ' ').title() }}</span>
+                        </div>
+                    </div>
+                    <div>
+                        <div class="info-item">
+                            <span class="info-label">Date & Time:</span>
+                            <span class="info-value">{{ payment.date }}</span>
+                        </div>
+                        <div class="info-item">
+                            <span class="info-label">Description:</span>
+                            <span class="info-value">{{ payment.description.replace('_', ' ').title() }}</span>
+                        </div>
+                        <div class="info-item">
+                            <span class="info-label">Status:</span>
+                            <span class="status-badge status-{{ payment.status }}">
+                                ✅ {{ payment.status.title() }}
+                            </span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Student Information -->
+            <div class="receipt-section">
+                <div class="section-title">👨‍🎓 Student Information</div>
+                
+                <div class="info-grid">
+                    <div>
+                        <div class="info-item">
+                            <span class="info-label">Student Name:</span>
+                            <span class="info-value">{{ student.name }}</span>
+                        </div>
+                        <div class="info-item">
+                            <span class="info-label">Student ID:</span>
+                            <span class="info-value">{{ student.id }}</span>
+                        </div>
+                    </div>
+                    <div>
+                        <div class="info-item">
+                            <span class="info-label">Major:</span>
+                            <span class="info-value">{{ student.major }}</span>
+                        </div>
+                        <div class="info-item">
+                            <span class="info-label">Academic Year:</span>
+                            <span class="info-value">Year {{ student.year }}</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- QR Code for Verification -->
+            <div class="receipt-section">
+                <div class="section-title">📱 Digital Verification</div>
+                <div class="qr-code">
+                    <div class="qr-placeholder">
+                        QR Code<br>
+                        {{ payment.transaction_id }}
+                    </div>
+                </div>
+                <p style="text-align: center; color: #a0aec0; font-size: 0.9rem;">
+                    Scan this QR code to verify this transaction online
+                </p>
+            </div>
+
+            <!-- Security Notice -->
+            <div class="security-notice">
+                <h4>🔒 Important Security Information</h4>
+                <p>
+                    This receipt contains sensitive financial information. Please keep it secure and do not share 
+                    your transaction details with unauthorized individuals. If you have any questions about this 
+                    transaction, contact Financial Services immediately.
+                </p>
+            </div>
+
+            <!-- Action Buttons -->
+            <div class="action-buttons">
+                <button class="btn btn-primary" onclick="window.print()">
+                    🖨️ Print Receipt
+                </button>
+                <a href="/student/payment" class="btn btn-secondary">
+                    💳 Make Another Payment
+                </a>
+                <a href="/student_dashboard" class="btn btn-secondary">
+                    🏠 Back to Dashboard
+                </a>
+                <button class="btn btn-secondary" onclick="downloadReceipt()">
+                    📄 Download PDF
+                </button>
+            </div>
+        </div>
+
+        <!-- Receipt Footer -->
+        <div class="receipt-footer">
+            <div class="footer-text">
+                <strong>Waldorf University - Financial Services</strong><br>
+                123 University Avenue, Education City, State 12345<br>
+                Phone: (555) 123-4567 | Email: finance@waldorf.edu<br>
+                <br>
+                <em>This is an official receipt for your payment. Please retain for your records.</em><br>
+                Generated on {{ payment.date }} | Receipt #{{ payment.transaction_id }}
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function downloadReceipt() {
+            // In a real application, this would generate and download a PDF
+            alert('PDF download functionality would be implemented here.\n\nFor now, please use the Print option to save as PDF.');
+        }
+
+        // Add some visual feedback when buttons are clicked
+        document.querySelectorAll('.btn').forEach(button => {
+            button.addEventListener('click', function() {
+                this.style.transform = 'scale(0.95)';
+                setTimeout(() => {
+                    this.style.transform = '';
+                }, 150);
+            });
+        });
+
+        // Add print detection
+        window.addEventListener('beforeprint', function() {
+            document.title = 'Receipt_{{ payment.transaction_id }}_{{ payment.date.split(" ")[0] }}';
+        });
+
+        // Show success message on load
+        document.addEventListener('DOMContentLoaded', function() {
+            setTimeout(() => {
+                const successMessage = document.createElement('div');
+                successMessage.style.cssText = `
+                    position: fixed;
+                    top: 20px;
+                    right: 20px;
+                    background: rgba(76, 209, 199, 0.2);
+                    border: 1px solid rgba(76, 209, 199, 0.5);
+                    border-radius: 12px;
+                    padding: 15px 20px;
+                    color: #4fd1c7;
+                    font-weight: 600;
+                    z-index: 1000;
+                    transform: translateX(400px);
+                    transition: transform 0.3s ease;
+                `;
+                successMessage.innerHTML = '✅ Receipt generated successfully!';
+                document.body.appendChild(successMessage);
+
+                setTimeout(() => {
+                    successMessage.style.transform = 'translateX(0)';
+                }, 100);
+
+                setTimeout(() => {
+                    successMessage.style.transform = 'translateX(400px)';
+                    setTimeout(() => {
+                        if (document.body.contains(successMessage)) {
+                            document.body.removeChild(successMessage);
+                        }
+                    }, 300);
+                }, 4000);
+            }, 500);
+        });
+    </script>
+</body>
+</html> 
