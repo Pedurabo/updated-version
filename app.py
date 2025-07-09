@@ -293,7 +293,7 @@ if FLASK_AVAILABLE:
         # Get financial information
         finances = student_finances.get(student_id, {'balance': 0, 'paid': 0, 'scholarships': [], 'payment_plan': False})
         
-        return render_template('student_home.html', 
+        return render_template('student_dashboard.html', 
                              student=current_student,
                              courses=student_courses,
                              finances=finances,
@@ -305,6 +305,142 @@ if FLASK_AVAILABLE:
         session.clear()
         flash('You have been logged out successfully.', 'success')
         return redirect(url_for('home'))
+
+    @app.route('/student/dashboard')
+    def student_dashboard():
+        """Modern Student Dashboard"""
+        if not session.get('is_logged_in') or session.get('user_type') != 'student':
+            flash('Please log in to access the student dashboard.', 'error')
+            return redirect(url_for('home'))
+        
+        student_id = session.get('student_id')
+        if not student_id:
+            flash('Student session invalid. Please log in again.', 'error')
+            return redirect(url_for('home'))
+        
+        current_student = next((s for s in students if s['id'] == student_id), None)
+        
+        if not current_student:
+            flash('Student record not found. Please contact administration.', 'error')
+            return redirect(url_for('home'))
+        
+        # Get student's enrolled courses
+        student_courses = [c for c in courses if student_id in ['WU001', 'WU002', 'WU003', 'WU004', 'WU005']][:4]
+        
+        # Get financial information
+        finances = student_finances.get(student_id, {'balance': 2450, 'paid': 12550, 'scholarships': [], 'payment_plan': False})
+        
+        return render_template('student_dashboard.html', 
+                             student=current_student,
+                             courses=student_courses,
+                             finances=finances,
+                             student_name=session.get('student_name'))
+
+    @app.route('/student/attendance')
+    def student_attendance():
+        """Student Attendance Tracker"""
+        if not session.get('is_logged_in') or session.get('user_type') != 'student':
+            flash('Please log in to access attendance records.', 'error')
+            return redirect(url_for('home'))
+        
+        return render_template('student_attendance.html')
+
+    @app.route('/student/timetable')
+    def student_timetable():
+        """Student Timetable/Schedule"""
+        if not session.get('is_logged_in') or session.get('user_type') != 'student':
+            flash('Please log in to access your timetable.', 'error')
+            return redirect(url_for('home'))
+        
+        return render_template('student_timetable.html')
+
+    @app.route('/student/exams')
+    def student_exams():
+        """Student Exam Schedule"""
+        if not session.get('is_logged_in') or session.get('user_type') != 'student':
+            flash('Please log in to access exam schedules.', 'error')
+            return redirect(url_for('home'))
+        
+        return render_template('student_exams.html')
+
+    @app.route('/student/reports')
+    def student_reports():
+        """Student Academic Reports and Grades"""
+        if not session.get('is_logged_in') or session.get('user_type') != 'student':
+            flash('Please log in to access academic reports.', 'error')
+            return redirect(url_for('home'))
+        
+        return render_template('student_reports.html')
+
+    @app.route('/student/courses')
+    def student_courses():
+        """Student Course Management"""
+        if not session.get('is_logged_in') or session.get('user_type') != 'student':
+            flash('Please log in to access course information.', 'error')
+            return redirect(url_for('home'))
+        
+        student_id = session.get('student_id')
+        if not student_id:
+            flash('Student session invalid. Please log in again.', 'error')
+            return redirect(url_for('home'))
+        
+        student_courses = [c for c in courses if student_id in ['WU001', 'WU002', 'WU003', 'WU004', 'WU005']]
+        
+        return render_template('student_courses.html', courses=student_courses)
+
+    @app.route('/student/schedule')
+    def student_schedule():
+        """Student Schedule View"""
+        if not session.get('is_logged_in') or session.get('user_type') != 'student':
+            flash('Please log in to access your schedule.', 'error')
+            return redirect(url_for('home'))
+        
+        return render_template('student_timetable.html')
+
+    @app.route('/student/library')
+    def student_library():
+        """Student Library Access"""
+        if not session.get('is_logged_in') or session.get('user_type') != 'student':
+            flash('Please log in to access library resources.', 'error')
+            return redirect(url_for('home'))
+        
+        return render_template('student_library.html', library_resources=library_resources)
+
+    @app.route('/student/announcements')
+    def student_announcements():
+        """Student Announcements"""
+        if not session.get('is_logged_in') or session.get('user_type') != 'student':
+            flash('Please log in to access announcements.', 'error')
+            return redirect(url_for('home'))
+        
+        announcements = [
+            {
+                'id': 1,
+                'title': 'Final Exam Schedule Released',
+                'content': 'Check your student portal for final exam dates and locations.',
+                'date': 'Dec 8, 2024',
+                'priority': 'high',
+                'type': 'academic'
+            },
+            {
+                'id': 2,
+                'title': 'Spring Registration Opens',
+                'content': 'Registration for Spring 2025 semester begins December 15th.',
+                'date': 'Dec 5, 2024',
+                'priority': 'medium',
+                'type': 'registration'
+            },
+            {
+                'id': 3,
+                'title': 'Holiday Break Information',
+                'content': 'Campus closes December 20th and reopens January 15th.',
+                'date': 'Dec 3, 2024',
+                'priority': 'low',
+                'type': 'general'
+            }
+        ]
+        
+        return render_template('student_announcements.html', announcements=announcements)
 
     # ============= FACULTY MANAGEMENT SYSTEM =============
     

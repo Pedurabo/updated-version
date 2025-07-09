@@ -1,0 +1,723 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Attendance Tracker - Waldorf University</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%);
+            min-height: 100vh;
+            color: #e2e8f0;
+        }
+
+        .header {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(20px);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+            padding: 15px 0;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .header-container {
+            max-width: 1400px;
+            margin: 0 auto;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0 20px;
+        }
+
+        .back-btn {
+            background: rgba(255, 255, 255, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            color: #e2e8f0;
+            padding: 10px 20px;
+            border-radius: 10px;
+            text-decoration: none;
+            font-weight: 500;
+            transition: all 0.3s ease;
+        }
+
+        .back-btn:hover {
+            background: rgba(255, 255, 255, 0.2);
+            transform: translateY(-2px);
+        }
+
+        .page-title {
+            color: #e2e8f0;
+            font-size: 1.5rem;
+            font-weight: 700;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 30px 20px;
+        }
+
+        .stats-overview {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .stat-card {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 16px;
+            padding: 25px;
+            text-align: center;
+            transition: all 0.3s ease;
+        }
+
+        .stat-card:hover {
+            transform: translateY(-5px);
+            background: rgba(255, 255, 255, 0.15);
+        }
+
+        .stat-number {
+            font-size: 2.5rem;
+            font-weight: 700;
+            margin-bottom: 8px;
+        }
+
+        .stat-label {
+            color: #a0aec0;
+            font-size: 1rem;
+            font-weight: 500;
+        }
+
+        .attendance-rate {
+            color: #4fd1c7;
+        }
+
+        .present-days {
+            color: #68d391;
+        }
+
+        .absent-days {
+            color: #fc8181;
+        }
+
+        .late-days {
+            color: #ffd93d;
+        }
+
+        .content-grid {
+            display: grid;
+            grid-template-columns: 2fr 1fr;
+            gap: 30px;
+            margin-bottom: 30px;
+        }
+
+        .main-content {
+            display: flex;
+            flex-direction: column;
+            gap: 25px;
+        }
+
+        .card {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 20px;
+            overflow: hidden;
+        }
+
+        .card-header {
+            background: linear-gradient(135deg, rgba(102, 126, 234, 0.2), rgba(118, 75, 162, 0.2));
+            padding: 20px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .card-title {
+            font-size: 1.2rem;
+            font-weight: 700;
+            color: #e2e8f0;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .card-content {
+            padding: 25px;
+        }
+
+        .filter-tabs {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+
+        .tab {
+            padding: 8px 16px;
+            background: rgba(255, 255, 255, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: 8px;
+            color: #a0aec0;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-size: 0.9rem;
+        }
+
+        .tab.active, .tab:hover {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+            border-color: transparent;
+        }
+
+        .attendance-record {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 15px;
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 12px;
+            margin-bottom: 10px;
+            transition: all 0.3s ease;
+        }
+
+        .attendance-record:hover {
+            background: rgba(255, 255, 255, 0.1);
+        }
+
+        .record-info {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .record-date {
+            font-weight: 600;
+            color: #e2e8f0;
+            min-width: 100px;
+        }
+
+        .record-course {
+            color: #a0aec0;
+        }
+
+        .status-badge {
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: 600;
+            text-transform: uppercase;
+        }
+
+        .status-present {
+            background: rgba(104, 211, 145, 0.2);
+            color: #68d391;
+            border: 1px solid rgba(104, 211, 145, 0.3);
+        }
+
+        .status-absent {
+            background: rgba(252, 129, 129, 0.2);
+            color: #fc8181;
+            border: 1px solid rgba(252, 129, 129, 0.3);
+        }
+
+        .status-late {
+            background: rgba(255, 217, 61, 0.2);
+            color: #ffd93d;
+            border: 1px solid rgba(255, 217, 61, 0.3);
+        }
+
+        .calendar-view {
+            display: grid;
+            grid-template-columns: repeat(7, 1fr);
+            gap: 5px;
+            margin-top: 20px;
+        }
+
+        .calendar-header {
+            text-align: center;
+            font-weight: 600;
+            color: #a0aec0;
+            padding: 10px;
+            font-size: 0.9rem;
+        }
+
+        .calendar-day {
+            aspect-ratio: 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 8px;
+            font-size: 0.85rem;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            position: relative;
+        }
+
+        .calendar-day:hover {
+            background: rgba(255, 255, 255, 0.1);
+        }
+
+        .calendar-day.has-class {
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .calendar-day.present {
+            background: rgba(104, 211, 145, 0.2);
+            color: #68d391;
+        }
+
+        .calendar-day.absent {
+            background: rgba(252, 129, 129, 0.2);
+            color: #fc8181;
+        }
+
+        .calendar-day.late {
+            background: rgba(255, 217, 61, 0.2);
+            color: #ffd93d;
+        }
+
+        .sidebar {
+            display: flex;
+            flex-direction: column;
+            gap: 25px;
+        }
+
+        .attendance-summary {
+            list-style: none;
+        }
+
+        .summary-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 12px 0;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .summary-item:last-child {
+            border-bottom: none;
+        }
+
+        .summary-course {
+            color: #e2e8f0;
+            font-weight: 500;
+        }
+
+        .summary-percentage {
+            font-weight: 600;
+        }
+
+        .percentage-excellent {
+            color: #68d391;
+        }
+
+        .percentage-good {
+            color: #4fd1c7;
+        }
+
+        .percentage-warning {
+            color: #ffd93d;
+        }
+
+        .percentage-danger {
+            color: #fc8181;
+        }
+
+        .progress-ring {
+            width: 120px;
+            height: 120px;
+            margin: 0 auto 20px;
+        }
+
+        .progress-ring circle {
+            fill: none;
+            stroke-width: 8;
+            stroke-linecap: round;
+        }
+
+        .progress-ring .background {
+            stroke: rgba(255, 255, 255, 0.1);
+        }
+
+        .progress-ring .progress {
+            stroke: #4fd1c7;
+            stroke-dasharray: 0 314;
+            transform: rotate(-90deg);
+            transform-origin: center;
+            transition: stroke-dasharray 0.5s ease;
+        }
+
+        .insights-list {
+            list-style: none;
+        }
+
+        .insight-item {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 15px;
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 12px;
+            margin-bottom: 10px;
+        }
+
+        .insight-icon {
+            font-size: 1.5rem;
+        }
+
+        .insight-text {
+            color: #a0aec0;
+            font-size: 0.9rem;
+            line-height: 1.4;
+        }
+
+        @media (max-width: 1024px) {
+            .content-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .stats-overview {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        @media (max-width: 768px) {
+            .stats-overview {
+                grid-template-columns: 1fr;
+            }
+            
+            .filter-tabs {
+                flex-wrap: wrap;
+            }
+            
+            .attendance-record {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 10px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <header class="header">
+        <div class="header-container">
+            <a href="/student_dashboard" class="back-btn">← Back to Dashboard</a>
+            <h1 class="page-title">📊 Attendance Tracker</h1>
+            <div></div>
+        </div>
+    </header>
+
+    <div class="container">
+        <!-- Stats Overview -->
+        <div class="stats-overview">
+            <div class="stat-card">
+                <div class="stat-number attendance-rate">94%</div>
+                <div class="stat-label">Overall Attendance</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-number present-days">89</div>
+                <div class="stat-label">Present Days</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-number absent-days">4</div>
+                <div class="stat-label">Absent Days</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-number late-days">2</div>
+                <div class="stat-label">Late Arrivals</div>
+            </div>
+        </div>
+
+        <!-- Main Content -->
+        <div class="content-grid">
+            <div class="main-content">
+                <!-- Attendance Records -->
+                <div class="card">
+                    <div class="card-header">
+                        <div class="card-title">
+                            📅 Attendance Records
+                        </div>
+                        <div class="filter-tabs">
+                            <div class="tab active" onclick="filterRecords('all')">All</div>
+                            <div class="tab" onclick="filterRecords('present')">Present</div>
+                            <div class="tab" onclick="filterRecords('absent')">Absent</div>
+                            <div class="tab" onclick="filterRecords('late')">Late</div>
+                        </div>
+                    </div>
+                    <div class="card-content">
+                        <div id="attendanceRecords">
+                            <div class="attendance-record" data-status="present">
+                                <div class="record-info">
+                                    <div class="record-date">Dec 9, 2024</div>
+                                    <div class="record-course">Computer Science 101</div>
+                                </div>
+                                <div class="status-badge status-present">Present</div>
+                            </div>
+                            <div class="attendance-record" data-status="present">
+                                <div class="record-info">
+                                    <div class="record-date">Dec 8, 2024</div>
+                                    <div class="record-course">Mathematics 201</div>
+                                </div>
+                                <div class="status-badge status-present">Present</div>
+                            </div>
+                            <div class="attendance-record" data-status="late">
+                                <div class="record-info">
+                                    <div class="record-date">Dec 7, 2024</div>
+                                    <div class="record-course">Physics 101</div>
+                                </div>
+                                <div class="status-badge status-late">Late</div>
+                            </div>
+                            <div class="attendance-record" data-status="present">
+                                <div class="record-info">
+                                    <div class="record-date">Dec 6, 2024</div>
+                                    <div class="record-course">Computer Science 101</div>
+                                </div>
+                                <div class="status-badge status-present">Present</div>
+                            </div>
+                            <div class="attendance-record" data-status="absent">
+                                <div class="record-info">
+                                    <div class="record-date">Dec 5, 2024</div>
+                                    <div class="record-course">Chemistry 101</div>
+                                </div>
+                                <div class="status-badge status-absent">Absent</div>
+                            </div>
+                            <div class="attendance-record" data-status="present">
+                                <div class="record-info">
+                                    <div class="record-date">Dec 4, 2024</div>
+                                    <div class="record-course">Mathematics 201</div>
+                                </div>
+                                <div class="status-badge status-present">Present</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Calendar View -->
+                <div class="card">
+                    <div class="card-header">
+                        <div class="card-title">
+                            📆 December 2024 Calendar
+                        </div>
+                    </div>
+                    <div class="card-content">
+                        <div class="calendar-view">
+                            <div class="calendar-header">Sun</div>
+                            <div class="calendar-header">Mon</div>
+                            <div class="calendar-header">Tue</div>
+                            <div class="calendar-header">Wed</div>
+                            <div class="calendar-header">Thu</div>
+                            <div class="calendar-header">Fri</div>
+                            <div class="calendar-header">Sat</div>
+                            
+                            <!-- Calendar days (simplified for demo) -->
+                            <div class="calendar-day">1</div>
+                            <div class="calendar-day has-class present">2</div>
+                            <div class="calendar-day has-class present">3</div>
+                            <div class="calendar-day has-class present">4</div>
+                            <div class="calendar-day has-class absent">5</div>
+                            <div class="calendar-day has-class present">6</div>
+                            <div class="calendar-day">7</div>
+                            <div class="calendar-day">8</div>
+                            <div class="calendar-day has-class present">9</div>
+                            <div class="calendar-day has-class present">10</div>
+                            <div class="calendar-day has-class present">11</div>
+                            <div class="calendar-day has-class late">12</div>
+                            <div class="calendar-day has-class present">13</div>
+                            <div class="calendar-day">14</div>
+                            <div class="calendar-day">15</div>
+                            <div class="calendar-day has-class present">16</div>
+                            <div class="calendar-day has-class present">17</div>
+                            <div class="calendar-day has-class present">18</div>
+                            <div class="calendar-day has-class present">19</div>
+                            <div class="calendar-day has-class present">20</div>
+                            <div class="calendar-day">21</div>
+                            <div class="calendar-day">22</div>
+                            <div class="calendar-day">23</div>
+                            <div class="calendar-day">24</div>
+                            <div class="calendar-day">25</div>
+                            <div class="calendar-day">26</div>
+                            <div class="calendar-day">27</div>
+                            <div class="calendar-day">28</div>
+                            <div class="calendar-day">29</div>
+                            <div class="calendar-day">30</div>
+                            <div class="calendar-day">31</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Sidebar -->
+            <div class="sidebar">
+                <!-- Overall Attendance -->
+                <div class="card">
+                    <div class="card-header">
+                        <div class="card-title">
+                            🎯 Overall Progress
+                        </div>
+                    </div>
+                    <div class="card-content">
+                        <svg class="progress-ring" viewBox="0 0 120 120">
+                            <circle class="background" cx="60" cy="60" r="50"/>
+                            <circle class="progress" cx="60" cy="60" r="50" id="progressCircle"/>
+                        </svg>
+                        <div style="text-align: center;">
+                            <div style="font-size: 2rem; font-weight: 700; color: #4fd1c7; margin-bottom: 5px;">94%</div>
+                            <div style="color: #a0aec0;">Attendance Rate</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Course-wise Summary -->
+                <div class="card">
+                    <div class="card-header">
+                        <div class="card-title">
+                            📚 Course Summary
+                        </div>
+                    </div>
+                    <div class="card-content">
+                        <ul class="attendance-summary">
+                            <li class="summary-item">
+                                <div class="summary-course">Computer Science 101</div>
+                                <div class="summary-percentage percentage-excellent">96%</div>
+                            </li>
+                            <li class="summary-item">
+                                <div class="summary-course">Mathematics 201</div>
+                                <div class="summary-percentage percentage-excellent">98%</div>
+                            </li>
+                            <li class="summary-item">
+                                <div class="summary-course">Physics 101</div>
+                                <div class="summary-percentage percentage-good">92%</div>
+                            </li>
+                            <li class="summary-item">
+                                <div class="summary-course">Chemistry 101</div>
+                                <div class="summary-percentage percentage-warning">88%</div>
+                            </li>
+                            <li class="summary-item">
+                                <div class="summary-course">Biology 101</div>
+                                <div class="summary-percentage percentage-excellent">95%</div>
+                            </li>
+                        </ul>
+                    </div>
+                </div>
+
+                <!-- Insights -->
+                <div class="card">
+                    <div class="card-header">
+                        <div class="card-title">
+                            💡 Insights
+                        </div>
+                    </div>
+                    <div class="card-content">
+                        <ul class="insights-list">
+                            <li class="insight-item">
+                                <div class="insight-icon">🎉</div>
+                                <div class="insight-text">Great job! Your attendance is above 90% in all courses.</div>
+                            </li>
+                            <li class="insight-item">
+                                <div class="insight-icon">⚠️</div>
+                                <div class="insight-text">Chemistry 101 attendance is below 90%. Consider attending more regularly.</div>
+                            </li>
+                            <li class="insight-item">
+                                <div class="insight-icon">📈</div>
+                                <div class="insight-text">Your attendance has improved by 5% compared to last month.</div>
+                            </li>
+                            <li class="insight-item">
+                                <div class="insight-icon">🕒</div>
+                                <div class="insight-text">You've been late 2 times this month. Try to arrive earlier.</div>
+                            </li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Initialize progress ring
+        document.addEventListener('DOMContentLoaded', function() {
+            const progressCircle = document.getElementById('progressCircle');
+            const percentage = 94;
+            const circumference = 2 * Math.PI * 50;
+            const offset = circumference - (percentage / 100) * circumference;
+            
+            progressCircle.style.strokeDasharray = circumference;
+            progressCircle.style.strokeDashoffset = offset;
+
+            // Add hover effects to calendar days
+            const calendarDays = document.querySelectorAll('.calendar-day');
+            calendarDays.forEach(day => {
+                day.addEventListener('click', function() {
+                    if (this.classList.contains('has-class')) {
+                        showDayDetails(this.textContent, this.classList);
+                    }
+                });
+            });
+        });
+
+        function filterRecords(status) {
+            const records = document.querySelectorAll('.attendance-record');
+            const tabs = document.querySelectorAll('.tab');
+            
+            // Update active tab
+            tabs.forEach(tab => tab.classList.remove('active'));
+            event.target.classList.add('active');
+            
+            // Filter records
+            records.forEach(record => {
+                if (status === 'all' || record.dataset.status === status) {
+                    record.style.display = 'flex';
+                } else {
+                    record.style.display = 'none';
+                }
+            });
+        }
+
+        function showDayDetails(day, classList) {
+            let status = 'No Class';
+            if (classList.contains('present')) status = 'Present';
+            if (classList.contains('absent')) status = 'Absent';
+            if (classList.contains('late')) status = 'Late';
+            
+            alert(`December ${day}, 2024\nStatus: ${status}`);
+        }
+
+        // Add smooth animations
+        const observerOptions = {
+            threshold: 0.1,
+            rootMargin: '0px 0px -50px 0px'
+        };
+
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.style.opacity = '1';
+                    entry.target.style.transform = 'translateY(0)';
+                }
+            });
+        }, observerOptions);
+
+        document.querySelectorAll('.card, .stat-card').forEach(card => {
+            card.style.opacity = '0';
+            card.style.transform = 'translateY(20px)';
+            card.style.transition = 'opacity 0.6s ease, transform 0.6s ease';
+            observer.observe(card);
+        });
+    </script>
+</body>
+</html> 

@@ -422,7 +422,56 @@ This project is licensed under the **MIT License** - see the LICENSE file for de
 
 ---
 
+## 📧 Developer & Copyright Information
+
+### 👨‍💻 **Developer**
+**Wabulo Joshua**  
+*Full-Stack Developer & Educational Technology Specialist*
+
+### 📬 **Contact Information**
+- **📧 Email:** [joshuawabulo56@gmail.com](mailto:joshuawabulo56@gmail.com)
+- **📱 Phone:** [+256755878945](tel:+256755878945)
+
+### ⚖️ **Copyright & Licensing**
+```
+© 2025 Wabulo Joshua. All Rights Reserved.
+
+This software and all associated documentation, code, designs, and 
+intellectual property are the exclusive property of Wabulo Joshua.
+
+IMPORTANT NOTICE:
+- All copyrights to this project belong exclusively to Wabulo Joshua
+- No part of this software may be reproduced, distributed, or used 
+  without explicit written permission from the copyright holder
+- For licensing inquiries, commercial use, or collaboration opportunities,
+  please contact the developer directly
+```
+
+### 💼 **Professional Services**
+Looking for **quality, valuable work at discounted rates**? 
+
+**Wabulo Joshua** offers:
+- ✅ **Custom Educational Management Systems**
+- ✅ **Web Application Development (Flask, Django, React)**
+- ✅ **Database Design & Integration (SQLite, PostgreSQL, MySQL)**
+- ✅ **Full-Stack Development Solutions**
+- ✅ **System Integration & API Development**
+- ✅ **Educational Technology Consulting**
+
+**🎯 Why Choose Wabulo Joshua?**
+- 💰 **Competitive & Discounted Pricing**
+- 🚀 **Fast Delivery & Professional Results**
+- 🔧 **Modern Tech Stack Expertise**
+- 📚 **Educational Domain Specialization**
+- 🤝 **Dedicated Client Support**
+
+**📞 Ready to Start Your Project?**
+Contact me today for a **FREE consultation** and **discounted development rates**!
+
+---
+
 **🎓 Waldorf Colleges & Universities Management System v2.0**  
 *Professional Database-Driven Educational Management Platform*
 
-> *"Empowering educational institutions with comprehensive, reliable, and scalable management solutions."* 
+> *"Empowering educational institutions with comprehensive, reliable, and scalable management solutions."*  
+> **Designed & Developed by Wabulo Joshua** 

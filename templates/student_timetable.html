@@ -1,0 +1,847 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Timetable - Waldorf University</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%);
+            min-height: 100vh;
+            color: #e2e8f0;
+        }
+
+        .header {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(20px);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+            padding: 15px 0;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .header-container {
+            max-width: 1400px;
+            margin: 0 auto;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0 20px;
+        }
+
+        .back-btn {
+            background: rgba(255, 255, 255, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            color: #e2e8f0;
+            padding: 10px 20px;
+            border-radius: 10px;
+            text-decoration: none;
+            font-weight: 500;
+            transition: all 0.3s ease;
+        }
+
+        .back-btn:hover {
+            background: rgba(255, 255, 255, 0.2);
+            transform: translateY(-2px);
+        }
+
+        .page-title {
+            color: #e2e8f0;
+            font-size: 1.5rem;
+            font-weight: 700;
+        }
+
+        .view-toggle {
+            display: flex;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 12px;
+            padding: 4px;
+        }
+
+        .toggle-btn {
+            padding: 8px 16px;
+            background: transparent;
+            border: none;
+            color: #a0aec0;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-weight: 500;
+        }
+
+        .toggle-btn.active {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 30px 20px;
+        }
+
+        .timetable-controls {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+            flex-wrap: wrap;
+            gap: 20px;
+        }
+
+        .week-navigation {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .nav-btn {
+            background: rgba(255, 255, 255, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            color: #e2e8f0;
+            padding: 10px 15px;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .nav-btn:hover {
+            background: rgba(255, 255, 255, 0.2);
+        }
+
+        .current-week {
+            color: #e2e8f0;
+            font-weight: 600;
+            font-size: 1.1rem;
+        }
+
+        .legend {
+            display: flex;
+            gap: 15px;
+            flex-wrap: wrap;
+        }
+
+        .legend-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 0.9rem;
+        }
+
+        .legend-color {
+            width: 16px;
+            height: 16px;
+            border-radius: 4px;
+        }
+
+        .timetable-grid {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 20px;
+            overflow: hidden;
+            margin-bottom: 30px;
+        }
+
+        .timetable-header {
+            display: grid;
+            grid-template-columns: 80px repeat(7, 1fr);
+            background: linear-gradient(135deg, rgba(102, 126, 234, 0.2), rgba(118, 75, 162, 0.2));
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .time-header {
+            padding: 15px 10px;
+            text-align: center;
+            font-weight: 600;
+            color: #e2e8f0;
+            border-right: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .day-header {
+            padding: 15px;
+            text-align: center;
+            font-weight: 600;
+            color: #e2e8f0;
+            border-right: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .day-header:last-child {
+            border-right: none;
+        }
+
+        .timetable-body {
+            display: grid;
+            grid-template-columns: 80px repeat(7, 1fr);
+        }
+
+        .time-slot {
+            padding: 15px 10px;
+            text-align: center;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+            border-right: 1px solid rgba(255, 255, 255, 0.1);
+            color: #a0aec0;
+            font-size: 0.85rem;
+            font-weight: 500;
+        }
+
+        .day-column {
+            border-right: 1px solid rgba(255, 255, 255, 0.1);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+            min-height: 60px;
+            position: relative;
+        }
+
+        .day-column:last-child {
+            border-right: none;
+        }
+
+        .class-block {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            border-radius: 8px;
+            padding: 8px 12px;
+            margin: 4px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .class-block:hover {
+            transform: scale(1.02);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.3);
+        }
+
+        .class-block.cs {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+        }
+
+        .class-block.math {
+            background: linear-gradient(135deg, #4fd1c7, #56d8a0);
+        }
+
+        .class-block.physics {
+            background: linear-gradient(135deg, #ffd93d, #ff8a00);
+        }
+
+        .class-block.chemistry {
+            background: linear-gradient(135deg, #fc8181, #f093fb);
+        }
+
+        .class-block.biology {
+            background: linear-gradient(135deg, #a8e6cf, #7fcdcd);
+        }
+
+        .class-title {
+            font-size: 0.8rem;
+            font-weight: 600;
+            color: white;
+            margin-bottom: 2px;
+        }
+
+        .class-room {
+            font-size: 0.7rem;
+            color: rgba(255, 255, 255, 0.8);
+        }
+
+        .upcoming-classes {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 20px;
+            padding: 25px;
+            margin-bottom: 30px;
+        }
+
+        .section-title {
+            font-size: 1.2rem;
+            font-weight: 700;
+            color: #e2e8f0;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .upcoming-list {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 15px;
+        }
+
+        .upcoming-class {
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 12px;
+            padding: 15px;
+            transition: all 0.3s ease;
+        }
+
+        .upcoming-class:hover {
+            background: rgba(255, 255, 255, 0.1);
+            transform: translateY(-2px);
+        }
+
+        .upcoming-time {
+            color: #667eea;
+            font-weight: 600;
+            font-size: 0.9rem;
+            margin-bottom: 5px;
+        }
+
+        .upcoming-title {
+            color: #e2e8f0;
+            font-weight: 600;
+            margin-bottom: 5px;
+        }
+
+        .upcoming-details {
+            color: #a0aec0;
+            font-size: 0.85rem;
+        }
+
+        .daily-view {
+            display: none;
+        }
+
+        .daily-view.active {
+            display: block;
+        }
+
+        .today-schedule {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 20px;
+            padding: 25px;
+        }
+
+        .daily-class {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+            padding: 20px;
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 12px;
+            margin-bottom: 15px;
+            transition: all 0.3s ease;
+        }
+
+        .daily-class:hover {
+            background: rgba(255, 255, 255, 0.1);
+            transform: translateY(-2px);
+        }
+
+        .daily-time {
+            min-width: 120px;
+            text-align: center;
+        }
+
+        .daily-time-slot {
+            color: #667eea;
+            font-weight: 700;
+            font-size: 1.1rem;
+            margin-bottom: 2px;
+        }
+
+        .daily-duration {
+            color: #a0aec0;
+            font-size: 0.8rem;
+        }
+
+        .daily-course-info {
+            flex: 1;
+        }
+
+        .daily-course-name {
+            color: #e2e8f0;
+            font-weight: 600;
+            font-size: 1.1rem;
+            margin-bottom: 5px;
+        }
+
+        .daily-course-details {
+            color: #a0aec0;
+            font-size: 0.9rem;
+        }
+
+        .daily-actions {
+            display: flex;
+            gap: 10px;
+        }
+
+        .action-btn {
+            padding: 8px 12px;
+            background: rgba(255, 255, 255, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            color: #e2e8f0;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 0.8rem;
+            transition: all 0.3s ease;
+        }
+
+        .action-btn:hover {
+            background: rgba(255, 255, 255, 0.2);
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.7);
+            z-index: 1000;
+            backdrop-filter: blur(10px);
+        }
+
+        .modal-content {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: 20px;
+            padding: 30px;
+            max-width: 500px;
+            width: 90%;
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .modal-title {
+            color: #e2e8f0;
+            font-size: 1.3rem;
+            font-weight: 700;
+        }
+
+        .close-btn {
+            background: none;
+            border: none;
+            color: #a0aec0;
+            font-size: 1.5rem;
+            cursor: pointer;
+            padding: 5px;
+        }
+
+        .modal-body {
+            color: #a0aec0;
+            line-height: 1.6;
+        }
+
+        .modal-info {
+            margin-bottom: 15px;
+        }
+
+        .modal-label {
+            font-weight: 600;
+            color: #e2e8f0;
+            margin-bottom: 5px;
+        }
+
+        @media (max-width: 1024px) {
+            .timetable-header, .timetable-body {
+                grid-template-columns: 60px repeat(7, 1fr);
+            }
+            
+            .class-title {
+                font-size: 0.7rem;
+            }
+            
+            .class-room {
+                font-size: 0.6rem;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .timetable-controls {
+                flex-direction: column;
+                align-items: stretch;
+            }
+            
+            .week-navigation {
+                justify-content: center;
+            }
+            
+            .legend {
+                justify-content: center;
+            }
+            
+            .daily-class {
+                flex-direction: column;
+                text-align: center;
+            }
+            
+            .daily-actions {
+                justify-content: center;
+            }
+        }
+    </style>
+</head>
+<body>
+    <header class="header">
+        <div class="header-container">
+            <a href="/student_dashboard" class="back-btn">← Back to Dashboard</a>
+            <h1 class="page-title">📅 My Timetable</h1>
+            <div class="view-toggle">
+                <button class="toggle-btn active" onclick="switchView('weekly')">Weekly</button>
+                <button class="toggle-btn" onclick="switchView('daily')">Daily</button>
+            </div>
+        </div>
+    </header>
+
+    <div class="container">
+        <!-- Weekly View -->
+        <div id="weeklyView" class="weekly-view">
+            <!-- Timetable Controls -->
+            <div class="timetable-controls">
+                <div class="week-navigation">
+                    <button class="nav-btn" onclick="previousWeek()">← Previous</button>
+                    <div class="current-week">December 9-15, 2024</div>
+                    <button class="nav-btn" onclick="nextWeek()">Next →</button>
+                </div>
+                <div class="legend">
+                    <div class="legend-item">
+                        <div class="legend-color" style="background: linear-gradient(135deg, #667eea, #764ba2);"></div>
+                        <span>Computer Science</span>
+                    </div>
+                    <div class="legend-item">
+                        <div class="legend-color" style="background: linear-gradient(135deg, #4fd1c7, #56d8a0);"></div>
+                        <span>Mathematics</span>
+                    </div>
+                    <div class="legend-item">
+                        <div class="legend-color" style="background: linear-gradient(135deg, #ffd93d, #ff8a00);"></div>
+                        <span>Physics</span>
+                    </div>
+                    <div class="legend-item">
+                        <div class="legend-color" style="background: linear-gradient(135deg, #fc8181, #f093fb);"></div>
+                        <span>Chemistry</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Timetable Grid -->
+            <div class="timetable-grid">
+                <div class="timetable-header">
+                    <div class="time-header">Time</div>
+                    <div class="day-header">Monday</div>
+                    <div class="day-header">Tuesday</div>
+                    <div class="day-header">Wednesday</div>
+                    <div class="day-header">Thursday</div>
+                    <div class="day-header">Friday</div>
+                    <div class="day-header">Saturday</div>
+                    <div class="day-header">Sunday</div>
+                </div>
+                <div class="timetable-body">
+                    <!-- 8:00 AM -->
+                    <div class="time-slot">8:00 AM</div>
+                    <div class="day-column"></div>
+                    <div class="day-column"></div>
+                    <div class="day-column"></div>
+                    <div class="day-column"></div>
+                    <div class="day-column"></div>
+                    <div class="day-column"></div>
+                    <div class="day-column"></div>
+
+                    <!-- 9:00 AM -->
+                    <div class="time-slot">9:00 AM</div>
+                    <div class="day-column">
+                        <div class="class-block cs" onclick="showClassDetails('Computer Science 101', '9:00-9:50 AM', 'CS-101', 'Dr. Sarah Johnson')">
+                            <div class="class-title">CS 101</div>
+                            <div class="class-room">CS-101</div>
+                        </div>
+                    </div>
+                    <div class="day-column"></div>
+                    <div class="day-column">
+                        <div class="class-block cs" onclick="showClassDetails('Computer Science 101', '9:00-9:50 AM', 'CS-101', 'Dr. Sarah Johnson')">
+                            <div class="class-title">CS 101</div>
+                            <div class="class-room">CS-101</div>
+                        </div>
+                    </div>
+                    <div class="day-column"></div>
+                    <div class="day-column">
+                        <div class="class-block cs" onclick="showClassDetails('Computer Science 101', '9:00-9:50 AM', 'CS-101', 'Dr. Sarah Johnson')">
+                            <div class="class-title">CS 101</div>
+                            <div class="class-room">CS-101</div>
+                        </div>
+                    </div>
+                    <div class="day-column"></div>
+                    <div class="day-column"></div>
+
+                    <!-- 10:00 AM -->
+                    <div class="time-slot">10:00 AM</div>
+                    <div class="day-column"></div>
+                    <div class="day-column">
+                        <div class="class-block math" onclick="showClassDetails('Mathematics 201', '10:00-11:15 AM', 'MATH-102', 'Dr. Michael Brown')">
+                            <div class="class-title">MATH 201</div>
+                            <div class="class-room">MATH-102</div>
+                        </div>
+                    </div>
+                    <div class="day-column"></div>
+                    <div class="day-column">
+                        <div class="class-block math" onclick="showClassDetails('Mathematics 201', '10:00-11:15 AM', 'MATH-102', 'Dr. Michael Brown')">
+                            <div class="class-title">MATH 201</div>
+                            <div class="class-room">MATH-102</div>
+                        </div>
+                    </div>
+                    <div class="day-column"></div>
+                    <div class="day-column"></div>
+                    <div class="day-column"></div>
+
+                    <!-- 11:00 AM -->
+                    <div class="time-slot">11:00 AM</div>
+                    <div class="day-column"></div>
+                    <div class="day-column"></div>
+                    <div class="day-column">
+                        <div class="class-block physics" onclick="showClassDetails('Physics 101', '11:00-11:50 AM', 'PHYS-101', 'Dr. Emily Davis')">
+                            <div class="class-title">PHYS 101</div>
+                            <div class="class-room">PHYS-101</div>
+                        </div>
+                    </div>
+                    <div class="day-column"></div>
+                    <div class="day-column">
+                        <div class="class-block physics" onclick="showClassDetails('Physics 101', '11:00-11:50 AM', 'PHYS-101', 'Dr. Emily Davis')">
+                            <div class="class-title">PHYS 101</div>
+                            <div class="class-room">PHYS-101</div>
+                        </div>
+                    </div>
+                    <div class="day-column"></div>
+                    <div class="day-column"></div>
+
+                    <!-- 12:00 PM -->
+                    <div class="time-slot">12:00 PM</div>
+                    <div class="day-column"></div>
+                    <div class="day-column"></div>
+                    <div class="day-column"></div>
+                    <div class="day-column"></div>
+                    <div class="day-column"></div>
+                    <div class="day-column"></div>
+                    <div class="day-column"></div>
+
+                    <!-- 1:00 PM -->
+                    <div class="time-slot">1:00 PM</div>
+                    <div class="day-column"></div>
+                    <div class="day-column"></div>
+                    <div class="day-column"></div>
+                    <div class="day-column"></div>
+                    <div class="day-column"></div>
+                    <div class="day-column"></div>
+                    <div class="day-column"></div>
+
+                    <!-- 2:00 PM -->
+                    <div class="time-slot">2:00 PM</div>
+                    <div class="day-column">
+                        <div class="class-block chemistry" onclick="showClassDetails('Chemistry 101', '2:00-3:15 PM', 'CHEM-101', 'Prof. Robert Miller')">
+                            <div class="class-title">CHEM 101</div>
+                            <div class="class-room">CHEM-101</div>
+                        </div>
+                    </div>
+                    <div class="day-column"></div>
+                    <div class="day-column">
+                        <div class="class-block chemistry" onclick="showClassDetails('Chemistry 101', '2:00-3:15 PM', 'CHEM-101', 'Prof. Robert Miller')">
+                            <div class="class-title">CHEM 101</div>
+                            <div class="class-room">CHEM-101</div>
+                        </div>
+                    </div>
+                    <div class="day-column"></div>
+                    <div class="day-column"></div>
+                    <div class="day-column"></div>
+                    <div class="day-column"></div>
+
+                    <!-- 3:00 PM -->
+                    <div class="time-slot">3:00 PM</div>
+                    <div class="day-column"></div>
+                    <div class="day-column"></div>
+                    <div class="day-column"></div>
+                    <div class="day-column"></div>
+                    <div class="day-column"></div>
+                    <div class="day-column"></div>
+                    <div class="day-column"></div>
+
+                    <!-- 4:00 PM -->
+                    <div class="time-slot">4:00 PM</div>
+                    <div class="day-column"></div>
+                    <div class="day-column"></div>
+                    <div class="day-column"></div>
+                    <div class="day-column"></div>
+                    <div class="day-column"></div>
+                    <div class="day-column"></div>
+                    <div class="day-column"></div>
+                </div>
+            </div>
+
+            <!-- Upcoming Classes -->
+            <div class="upcoming-classes">
+                <h2 class="section-title">🕒 Upcoming Classes</h2>
+                <div class="upcoming-list">
+                    <div class="upcoming-class">
+                        <div class="upcoming-time">Tomorrow - 9:00 AM</div>
+                        <div class="upcoming-title">Computer Science 101</div>
+                        <div class="upcoming-details">Room CS-101 • Dr. Sarah Johnson</div>
+                    </div>
+                    <div class="upcoming-class">
+                        <div class="upcoming-time">Tomorrow - 10:00 AM</div>
+                        <div class="upcoming-title">Mathematics 201</div>
+                        <div class="upcoming-details">Room MATH-102 • Dr. Michael Brown</div>
+                    </div>
+                    <div class="upcoming-class">
+                        <div class="upcoming-time">Wednesday - 11:00 AM</div>
+                        <div class="upcoming-title">Physics 101</div>
+                        <div class="upcoming-details">Room PHYS-101 • Dr. Emily Davis</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Daily View -->
+        <div id="dailyView" class="daily-view">
+            <div class="today-schedule">
+                <h2 class="section-title">📅 Today's Schedule - Monday, December 9, 2024</h2>
+                
+                <div class="daily-class">
+                    <div class="daily-time">
+                        <div class="daily-time-slot">9:00 AM</div>
+                        <div class="daily-duration">50 minutes</div>
+                    </div>
+                    <div class="daily-course-info">
+                        <div class="daily-course-name">Computer Science 101</div>
+                        <div class="daily-course-details">Introduction to Programming • Dr. Sarah Johnson • Room CS-101</div>
+                    </div>
+                    <div class="daily-actions">
+                        <button class="action-btn">View Materials</button>
+                        <button class="action-btn">Join Online</button>
+                    </div>
+                </div>
+
+                <div class="daily-class">
+                    <div class="daily-time">
+                        <div class="daily-time-slot">2:00 PM</div>
+                        <div class="daily-duration">75 minutes</div>
+                    </div>
+                    <div class="daily-course-info">
+                        <div class="daily-course-name">Chemistry 101</div>
+                        <div class="daily-course-details">General Chemistry Lab • Prof. Robert Miller • Room CHEM-101</div>
+                    </div>
+                    <div class="daily-actions">
+                        <button class="action-btn">Lab Guide</button>
+                        <button class="action-btn">Safety Info</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Class Details Modal -->
+    <div id="classModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 class="modal-title" id="modalTitle">Class Details</h3>
+                <button class="close-btn" onclick="closeModal()">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div class="modal-info">
+                    <div class="modal-label">Time:</div>
+                    <div id="modalTime"></div>
+                </div>
+                <div class="modal-info">
+                    <div class="modal-label">Room:</div>
+                    <div id="modalRoom"></div>
+                </div>
+                <div class="modal-info">
+                    <div class="modal-label">Instructor:</div>
+                    <div id="modalInstructor"></div>
+                </div>
+                <div class="modal-info">
+                    <div class="modal-label">Description:</div>
+                    <div id="modalDescription">This course covers fundamental concepts and practical applications in the subject area.</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let currentView = 'weekly';
+
+        function switchView(view) {
+            const weeklyView = document.getElementById('weeklyView');
+            const dailyView = document.getElementById('dailyView');
+            const toggleBtns = document.querySelectorAll('.toggle-btn');
+
+            toggleBtns.forEach(btn => btn.classList.remove('active'));
+            event.target.classList.add('active');
+
+            if (view === 'weekly') {
+                weeklyView.style.display = 'block';
+                dailyView.style.display = 'none';
+            } else {
+                weeklyView.style.display = 'none';
+                dailyView.style.display = 'block';
+            }
+            currentView = view;
+        }
+
+        function previousWeek() {
+            // In a real application, this would update the week data
+            document.querySelector('.current-week').textContent = 'December 2-8, 2024';
+        }
+
+        function nextWeek() {
+            // In a real application, this would update the week data
+            document.querySelector('.current-week').textContent = 'December 16-22, 2024';
+        }
+
+        function showClassDetails(title, time, room, instructor) {
+            document.getElementById('modalTitle').textContent = title;
+            document.getElementById('modalTime').textContent = time;
+            document.getElementById('modalRoom').textContent = room;
+            document.getElementById('modalInstructor').textContent = instructor;
+            document.getElementById('classModal').style.display = 'block';
+        }
+
+        function closeModal() {
+            document.getElementById('classModal').style.display = 'none';
+        }
+
+        // Close modal when clicking outside
+        window.addEventListener('click', function(event) {
+            const modal = document.getElementById('classModal');
+            if (event.target === modal) {
+                closeModal();
+            }
+        });
+
+        // Initialize animations
+        document.addEventListener('DOMContentLoaded', function() {
+            const classBlocks = document.querySelectorAll('.class-block');
+            classBlocks.forEach((block, index) => {
+                block.style.opacity = '0';
+                block.style.transform = 'scale(0.8)';
+                block.style.transition = 'opacity 0.6s ease, transform 0.6s ease';
+                
+                setTimeout(() => {
+                    block.style.opacity = '1';
+                    block.style.transform = 'scale(1)';
+                }, index * 100);
+            });
+        });
+    </script>
+</body>
+</html> 
