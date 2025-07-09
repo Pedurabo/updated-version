@@ -1,17 +1,35 @@
-# 🎓 Waldorf Colleges & Universities Management System v3.0
+# 🎓 Waldorf Colleges & Universities Management System v3.1
 
-A **comprehensive, production-ready web-based management system** for educational institutions built with Flask, SQLite database, and cutting-edge web technologies. Features advanced online banking, real-time payment processing, and modern interactive UI.
+A **comprehensive, production-ready web-based management system** for educational institutions built with Flask, SQLite database, and cutting-edge web technologies. Features advanced online banking, real-time payment processing, and modern interactive UI with Bootstrap 5.3+ dark mode support.
 
-## ✨ Latest Updates (v3.0) - **MAJOR RELEASE**
+## ✨ Latest Updates (v3.1) - **MAJOR UI ENHANCEMENT**
 
-🎉 **COMPLETE ONLINE BANKING & PAYMENT SYSTEM RELEASE!**
-- 🏦 **Advanced Payment Portal** - Complete online banking with 4 payment methods
-- 💳 **Real-time Payment Processing** - Instant confirmations with secure encryption
-- 🎨 **Modern Interactive UI** - Glass morphism design with advanced animations
-- 📊 **Enhanced Analytics** - Comprehensive user behavior and financial tracking
-- 🔐 **Advanced Security** - 256-bit SSL encryption with CSRF protection
-- 📱 **Mobile-First Design** - Fully responsive with touch-friendly controls
-- ⚡ **Interactive Features** - Real-time validation, keyboard shortcuts, and smart notifications
+🎉 **COMPLETE BOOTSTRAP 5.3+ INTEGRATION WITH DYNAMIC DARK MODE!**
+- 🌙 **Dynamic Dark Mode** - Smart theme switching with system preference detection
+- 🎨 **Bootstrap 5.3+ Framework** - Latest stable version with modern components
+- 💫 **Glass Morphism Design** - Beautiful frosted glass effects with backdrop blur
+- 📱 **Enhanced Mobile UX** - Improved responsive design with touch optimization
+- ⚡ **Interactive Components** - Advanced animations and user feedback
+- 🔄 **Theme Persistence** - User theme preferences saved across sessions
+- 🎯 **Showcase Page** - Complete Bootstrap component demonstration
+
+### 🎨 **UI Framework Enhancements**
+- **Bootstrap 5.3+ Integration** - Modern component library with dark mode
+- **Bootstrap Icons 1.11.1** - Comprehensive icon set for better visuals
+- **Glass Morphism Cards** - Beautiful translucent effects with hover states
+- **Enhanced Forms** - Real-time validation with visual feedback
+- **Smart Notifications** - Toast system with auto-positioning
+- **Advanced Modals** - Improved dialog system with backdrop blur
+- **Progress Indicators** - Better loading states and animations
+
+### 💫 **Interactive Features**
+- **Theme Toggle** - Dynamic dark/light mode switching
+- **Smart Animations** - Smooth transitions and hover effects
+- **Enhanced Buttons** - Ripple effects and loading states
+- **Form Validation** - Real-time feedback with Bootstrap styles
+- **Toast Notifications** - Modern notification system
+- **Responsive Tables** - Better mobile data presentation
+- **Advanced Navigation** - Improved menu system with dropdowns
 
 ## 📊 System Overview
 
@@ -514,7 +532,7 @@ COMMERCIAL LICENSE REQUIRED:
 **🎓 Waldorf Colleges & Universities Management System v3.0**  
 *The Most Advanced Educational Management Platform*
 
-> *"Empowering educational institutions with comprehensive, reliable, and scalable management solutions."*  
+> *"Empowering educational institutions with comprehensive, reliable, and scalable management solutions."* 
 > **Designed & Developed with Excellence by Wabulo Joshua**
 
 **📧 Contact:** [joshuawabulo56@gmail.com](mailto:joshuawabulo56@gmail.com)  

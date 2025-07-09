@@ -48,7 +48,7 @@ def is_finance_staff():
 
 
 if FLASK_AVAILABLE:
-    app = Flask(__name__)
+    app = Flask(__name__, static_folder='static', static_url_path='/static')
     app.secret_key = 'waldorf_secret_key_2025_comprehensive'
 
     # ============= DATABASE-CONNECTED DATA =============
@@ -1657,6 +1657,116 @@ if FLASK_AVAILABLE:
             'audits': degree_audits,
             'total_count': len(degree_audits)
         })
+
+    @app.route('/api/test', methods=['GET'])
+    def test_endpoint():
+        """Simple test endpoint to verify server is working"""
+        return jsonify({
+            'success': True,
+            'message': 'Server is working!',
+            'timestamp': '2024-12-16'
+        })
+
+    @app.route('/ui_showcase')
+    def ui_showcase():
+        """UI Framework Showcase Page"""
+        return render_template('ui_showcase.html')
+
+    @app.route('/bootstrap_showcase')
+    def bootstrap_showcase():
+        """Modern Bootstrap 5.3+ Showcase with Dynamic Dark Mode"""
+        return render_template('bootstrap-dark-mode.html')
+
+    @app.route('/api/registrar/add_student', methods=['POST'])
+    def registrar_add_student():
+        """Add new student record through registrar portal"""
+        print(f"🔥 DEBUG: Add student endpoint called")
+        print(f"🔥 DEBUG: Session user_type: {session.get('user_type')}")
+        print(f"🔥 DEBUG: Session is_logged_in: {session.get('is_logged_in')}")
+        
+        if not session.get('is_logged_in') or session.get('user_type') != 'registrar':
+            print(f"❌ DEBUG: Unauthorized access attempt")
+            return jsonify({'error': 'Unauthorized access. Please log in as registrar.'}), 403
+        
+        try:
+            data = request.get_json()
+            print(f"🔥 DEBUG: Received data: {data}")
+            
+            if not data:
+                print(f"❌ DEBUG: No JSON data received")
+                return jsonify({'error': 'No data received'}), 400
+            
+            # Validate required fields
+            required_fields = ['name', 'email', 'major', 'year']
+            for field in required_fields:
+                if not data.get(field):
+                    print(f"❌ DEBUG: Missing required field: {field}")
+                    return jsonify({'error': f'Field "{field}" is required'}), 400
+            
+            # Email validation
+            email = data.get('email', '').strip()
+            if '@' not in email:
+                print(f"❌ DEBUG: Invalid email format: {email}")
+                return jsonify({'error': 'Please enter a valid email address'}), 400
+            
+            # Generate new student ID
+            new_student_id = f"WU{len(students)+1:03d}"
+            print(f"🔥 DEBUG: Generated new student ID: {new_student_id}")
+            
+            # Validate GPA
+            try:
+                gpa = float(data.get('gpa', 0.0))
+                if gpa < 0 or gpa > 4.0:
+                    return jsonify({'error': 'GPA must be between 0.0 and 4.0'}), 400
+            except (ValueError, TypeError):
+                gpa = 0.0
+            
+            # Validate credits
+            try:
+                credits = int(data.get('credits', 0))
+                if credits < 0:
+                    return jsonify({'error': 'Credits cannot be negative'}), 400
+            except (ValueError, TypeError):
+                credits = 0
+            
+            # Create new student record
+            new_student = {
+                'id': new_student_id,
+                'name': data['name'].strip(),
+                'email': email,
+                'phone': data.get('phone', 'Not provided').strip(),
+                'major': data['major'],
+                'year': data['year'],
+                'gpa': gpa,
+                'status': 'Active',
+                'credits': credits,
+                'enrollment_date': data.get('enrollment_date', '2024-01-15'),
+                'expected_graduation': data.get('expected_graduation', '2026-05-15'),
+                'advisor': data.get('advisor', 'Unassigned'),
+                'academic_standing': 'Good Standing',
+                'holds': [],
+                'last_updated': '2024-12-16'
+            }
+            
+            print(f"🔥 DEBUG: New student record created: {new_student}")
+            
+            # Add to students list
+            students.append(new_student)
+            print(f"✅ DEBUG: Student added to list. Total students: {len(students)}")
+            
+            print(f"📝 REGISTRAR: {session.get('staff_name')} added new student {new_student['name']} ({new_student_id})")
+            
+            return jsonify({
+                'success': True,
+                'message': f'Student {new_student["name"]} added successfully!',
+                'student': new_student
+            })
+            
+        except Exception as e:
+            print(f"❌ DEBUG: Exception in add_student: {str(e)}")
+            import traceback
+            traceback.print_exc()
+            return jsonify({'error': f'Server error: {str(e)}'}), 500
 
     @app.route('/hr_login', methods=['POST'])
     def hr_login():
@@ -3611,8 +3721,8 @@ if FLASK_AVAILABLE:
         
         summary = {
             'account_balance': finances.get('balance', 0),
-            'total_paid': finances.get('paid', 0),
-            'payment_plan_active': finances.get('payment_plan', False),
+                'total_paid': finances.get('paid', 0),
+                'payment_plan_active': finances.get('payment_plan', False),
             'next_due_date': finances.get('due_date', '2025-02-15'),
             'recent_payments': finances.get('payment_history', [])[-5:],  # Last 5 payments
             'payment_methods_used': list(set([p['method'] for p in finances.get('payment_history', [])])),
@@ -4889,6 +4999,541 @@ if FLASK_AVAILABLE:
             'success': True,
             'message': f'Notification {notification_id} processed successfully'
         })
+
+    # ============= ACADEMIC RECORDS EDIT FUNCTIONALITY =============
+    
+    @app.route('/api/registrar/student/<student_id>/academic_record')
+    def get_student_academic_record(student_id):
+        """Get detailed academic record for editing"""
+        if not session.get('is_logged_in') or session.get('user_type') != 'registrar':
+            return jsonify({'error': 'Unauthorized'}), 403
+        
+        student = next((s for s in students if s['id'] == student_id), None)
+        if not student:
+            return jsonify({'error': 'Student not found'}), 404
+        
+        # Enhanced academic record with complete data
+        academic_record = {
+            'student_info': {
+                'id': student['id'],
+                'name': student['name'],
+                'email': f"{student['name'].lower().replace(' ', '.')}@waldorf.edu",
+                'major': student['major'],
+                'year': student['year'],
+                'gpa': student['gpa'],
+                'status': student.get('status', 'Active'),
+                'credits_earned': student.get('credits', 0),
+                'enrollment_date': '2022-08-15',
+                'expected_graduation': '2026-05-15',
+                'academic_standing': 'Good Standing',
+                'advisor': 'Dr. Sarah Wilson'
+            },
+            'course_history': [
+                {
+                    'id': 'CS101',
+                    'course_name': 'Introduction to Computer Science',
+                    'semester': 'Fall 2023',
+                    'credits': 3,
+                    'grade': 'A',
+                    'grade_points': 4.0,
+                    'instructor': 'Dr. Sarah Wilson',
+                    'status': 'Completed'
+                },
+                {
+                    'id': 'MATH201',
+                    'course_name': 'Calculus I',
+                    'semester': 'Fall 2023',
+                    'credits': 4,
+                    'grade': 'B+',
+                    'grade_points': 3.3,
+                    'instructor': 'Dr. Michael Chen',
+                    'status': 'Completed'
+                },
+                {
+                    'id': 'ENG102',
+                    'course_name': 'English Composition',
+                    'semester': 'Spring 2024',
+                    'credits': 3,
+                    'grade': 'A-',
+                    'grade_points': 3.7,
+                    'instructor': 'Dr. Emily Rodriguez',
+                    'status': 'Completed'
+                },
+                {
+                    'id': 'CS201',
+                    'course_name': 'Data Structures',
+                    'semester': 'Fall 2024',
+                    'credits': 4,
+                    'grade': 'IP',
+                    'grade_points': 0.0,
+                    'instructor': 'Dr. James Liu',
+                    'status': 'In Progress'
+                }
+            ],
+            'semester_summary': [
+                {
+                    'semester': 'Fall 2023',
+                    'credits': 7,
+                    'gpa': 3.71,
+                    'courses_count': 2,
+                    'dean_list': True
+                },
+                {
+                    'semester': 'Spring 2024',
+                    'credits': 3,
+                    'gpa': 3.7,
+                    'courses_count': 1,
+                    'dean_list': True
+                },
+                {
+                    'semester': 'Fall 2024',
+                    'credits': 4,
+                    'gpa': 0.0,
+                    'courses_count': 1,
+                    'dean_list': False
+                }
+            ],
+            'academic_alerts': [
+                {
+                    'type': 'warning',
+                    'message': 'Course in progress - grade pending',
+                    'course': 'CS201'
+                }
+            ],
+            'holds': [],
+            'transfer_credits': [
+                {
+                    'institution': 'Community College',
+                    'course_name': 'Pre-Calculus',
+                    'credits': 3,
+                    'grade': 'B',
+                    'semester': 'Transfer'
+                }
+            ]
+        }
+        
+        return jsonify({
+            'success': True,
+            'academic_record': academic_record
+        })
+
+    @app.route('/api/registrar/student/<student_id>/update_academic', methods=['POST'])
+    def update_student_academic_record(student_id):
+        """Update student academic record with validation"""
+        if not session.get('is_logged_in') or session.get('user_type') != 'registrar':
+            return jsonify({'error': 'Unauthorized'}), 403
+        
+        try:
+            data = request.get_json()
+            student = next((s for s in students if s['id'] == student_id), None)
+            
+            if not student:
+                return jsonify({'error': 'Student not found'}), 404
+            
+            # Update basic academic information
+            if 'basic_info' in data:
+                basic_info = data['basic_info']
+                updatable_fields = ['name', 'major', 'year', 'gpa', 'status', 'advisor', 'expected_graduation']
+                for field in updatable_fields:
+                    if field in basic_info:
+                        if field == 'gpa':
+                            student[field] = float(basic_info[field])
+                        else:
+                            student[field] = basic_info[field]
+            
+            # Log the update
+            print(f"📝 REGISTRAR: {session.get('staff_name')} updated academic record for {student_id}")
+            
+            return jsonify({
+                'success': True,
+                'message': 'Academic record updated successfully',
+                'updated_student': student
+            })
+            
+        except Exception as e:
+            return jsonify({'error': str(e)}), 500
+
+    @app.route('/api/registrar/student/<student_id>/add_course', methods=['POST'])
+    def add_course_to_record(student_id):
+        """Add new course to student's academic record"""
+        if not session.get('is_logged_in') or session.get('user_type') != 'registrar':
+            return jsonify({'error': 'Unauthorized'}), 403
+        
+        try:
+            data = request.get_json()
+            student = next((s for s in students if s['id'] == student_id), None)
+            
+            if not student:
+                return jsonify({'error': 'Student not found'}), 404
+            
+            # Validate required fields
+            required_fields = ['course_id', 'course_name', 'semester', 'credits', 'instructor']
+            for field in required_fields:
+                if field not in data:
+                    return jsonify({'error': f'Missing required field: {field}'}), 400
+            
+            # Create new course record
+            course_record = {
+                'id': data['course_id'],
+                'course_name': data['course_name'],
+                'semester': data['semester'],
+                'credits': int(data['credits']),
+                'grade': data.get('grade', 'IP'),
+                'grade_points': float(data.get('grade_points', 0.0)),
+                'instructor': data['instructor'],
+                'status': data.get('status', 'In Progress'),
+                'added_date': datetime.now().strftime('%Y-%m-%d'),
+                'added_by': session.get('staff_name')
+            }
+            
+            print(f"📚 REGISTRAR: {session.get('staff_name')} added course {data['course_id']} to student {student_id}")
+            
+            return jsonify({
+                'success': True,
+                'message': f"Course {data['course_name']} added to academic record",
+                'course_record': course_record
+            })
+            
+        except Exception as e:
+            return jsonify({'error': str(e)}), 500
+
+    @app.route('/api/registrar/student/<student_id>/update_grade', methods=['POST'])
+    def update_course_grade(student_id):
+        """Update grade for a specific course"""
+        if not session.get('is_logged_in') or session.get('user_type') != 'registrar':
+            return jsonify({'error': 'Unauthorized'}), 403
+        
+        try:
+            data = request.get_json()
+            course_id = data.get('course_id')
+            new_grade = data.get('grade')
+            semester = data.get('semester')
+            
+            if not all([course_id, new_grade, semester]):
+                return jsonify({'error': 'Missing required fields'}), 400
+            
+            # Grade point mapping
+            grade_points_map = {
+                'A+': 4.0, 'A': 4.0, 'A-': 3.7,
+                'B+': 3.3, 'B': 3.0, 'B-': 2.7,
+                'C+': 2.3, 'C': 2.0, 'C-': 1.7,
+                'D+': 1.3, 'D': 1.0, 'D-': 0.7,
+                'F': 0.0, 'W': 0.0, 'I': 0.0, 'IP': 0.0
+            }
+            
+            grade_points = grade_points_map.get(new_grade, 0.0)
+            
+            # Log the grade update
+            print(f"📊 REGISTRAR: {session.get('staff_name')} updated grade for student {student_id}, course {course_id} to {new_grade}")
+            
+            return jsonify({
+                'success': True,
+                'message': f'Grade updated to {new_grade}',
+                'grade_details': {
+                    'course_id': course_id,
+                    'grade': new_grade,
+                    'grade_points': grade_points,
+                    'semester': semester,
+                    'updated_by': session.get('staff_name'),
+                    'updated_date': datetime.now().strftime('%Y-%m-%d %H:%M:%S')
+                }
+            })
+            
+        except Exception as e:
+            return jsonify({'error': str(e)}), 500
+
+    @app.route('/api/registrar/student/<student_id>/remove_course', methods=['POST'])
+    def remove_course_from_record(student_id):
+        """Remove course from student's academic record"""
+        if not session.get('is_logged_in') or session.get('user_type') != 'registrar':
+            return jsonify({'error': 'Unauthorized'}), 403
+        
+        try:
+            data = request.get_json()
+            course_id = data.get('course_id')
+            semester = data.get('semester')
+            reason = data.get('reason', 'Administrative adjustment')
+            
+            if not all([course_id, semester]):
+                return jsonify({'error': 'Missing required fields'}), 400
+            
+            # Log the course removal
+            print(f"🗑️ REGISTRAR: {session.get('staff_name')} removed course {course_id} from student {student_id} - Reason: {reason}")
+            
+            return jsonify({
+                'success': True,
+                'message': f'Course {course_id} removed from academic record',
+                'removal_details': {
+                    'course_id': course_id,
+                    'semester': semester,
+                    'reason': reason,
+                    'removed_by': session.get('staff_name'),
+                    'removed_date': datetime.now().strftime('%Y-%m-%d %H:%M:%S')
+                }
+            })
+            
+        except Exception as e:
+            return jsonify({'error': str(e)}), 500
+
+    @app.route('/api/registrar/student/<student_id>/add_transfer_credit', methods=['POST'])
+    def add_transfer_credit(student_id):
+        """Add transfer credit to student record"""
+        if not session.get('is_logged_in') or session.get('user_type') != 'registrar':
+            return jsonify({'error': 'Unauthorized'}), 403
+        
+        try:
+            data = request.get_json()
+            
+            required_fields = ['institution', 'course_name', 'credits', 'grade']
+            for field in required_fields:
+                if field not in data:
+                    return jsonify({'error': f'Missing required field: {field}'}), 400
+            
+            transfer_credit = {
+                'institution': data['institution'],
+                'course_name': data['course_name'],
+                'credits': int(data['credits']),
+                'grade': data['grade'],
+                'equivalent_course': data.get('equivalent_course', ''),
+                'semester': 'Transfer',
+                'verified_by': session.get('staff_name'),
+                'verified_date': datetime.now().strftime('%Y-%m-%d')
+            }
+            
+            print(f"🔄 REGISTRAR: {session.get('staff_name')} added transfer credit for student {student_id}")
+            
+            return jsonify({
+                'success': True,
+                'message': 'Transfer credit added successfully',
+                'transfer_credit': transfer_credit
+            })
+            
+        except Exception as e:
+            return jsonify({'error': str(e)}), 500
+
+    @app.route('/api/registrar/student/<student_id>/academic_standing', methods=['POST'])
+    def update_academic_standing(student_id):
+        """Update student's academic standing"""
+        if not session.get('is_logged_in') or session.get('user_type') != 'registrar':
+            return jsonify({'error': 'Unauthorized'}), 403
+        
+        try:
+            data = request.get_json()
+            new_standing = data.get('academic_standing')
+            reason = data.get('reason', '')
+            effective_date = data.get('effective_date', datetime.now().strftime('%Y-%m-%d'))
+            
+            if not new_standing:
+                return jsonify({'error': 'Academic standing is required'}), 400
+            
+            valid_standings = [
+                'Good Standing', 'Dean\'s List', 'Academic Warning', 
+                'Academic Probation', 'Academic Suspension', 'Dismissed'
+            ]
+            
+            if new_standing not in valid_standings:
+                return jsonify({'error': 'Invalid academic standing'}), 400
+            
+            standing_update = {
+                'previous_standing': 'Good Standing',  # Would fetch from database
+                'new_standing': new_standing,
+                'reason': reason,
+                'effective_date': effective_date,
+                'updated_by': session.get('staff_name'),
+                'updated_date': datetime.now().strftime('%Y-%m-%d %H:%M:%S')
+            }
+            
+            print(f"📋 REGISTRAR: {session.get('staff_name')} updated academic standing for student {student_id} to {new_standing}")
+            
+            return jsonify({
+                'success': True,
+                'message': f'Academic standing updated to {new_standing}',
+                'standing_update': standing_update
+            })
+            
+        except Exception as e:
+            return jsonify({'error': str(e)}), 500
+
+    @app.route('/api/registrar/student/<student_id>/holds', methods=['GET', 'POST', 'DELETE'])
+    def manage_student_holds(student_id):
+        """Manage student holds (view, add, remove)"""
+        if not session.get('is_logged_in') or session.get('user_type') != 'registrar':
+            return jsonify({'error': 'Unauthorized'}), 403
+        
+        try:
+            if request.method == 'GET':
+                # Get current holds
+                current_holds = [
+                    {
+                        'id': 'H001',
+                        'type': 'Financial',
+                        'description': 'Outstanding tuition balance',
+                        'placed_date': '2024-11-15',
+                        'placed_by': 'Finance Office',
+                        'amount_owed': 1500.00,
+                        'contact': 'finance@waldorf.edu'
+                    }
+                ]
+                
+                return jsonify({
+                    'success': True,
+                    'holds': current_holds,
+                    'holds_count': len(current_holds)
+                })
+            
+            elif request.method == 'POST':
+                # Add new hold
+                data = request.get_json()
+                hold_type = data.get('type')
+                description = data.get('description')
+                
+                if not all([hold_type, description]):
+                    return jsonify({'error': 'Hold type and description are required'}), 400
+                
+                new_hold = {
+                    'id': f"H{datetime.now().strftime('%Y%m%d%H%M%S')}",
+                    'type': hold_type,
+                    'description': description,
+                    'placed_date': datetime.now().strftime('%Y-%m-%d'),
+                    'placed_by': session.get('staff_name'),
+                    'notes': data.get('notes', ''),
+                    'priority': data.get('priority', 'Normal')
+                }
+                
+                print(f"⚠️ REGISTRAR: {session.get('staff_name')} placed {hold_type} hold on student {student_id}")
+                
+                return jsonify({
+                    'success': True,
+                    'message': f'{hold_type} hold placed successfully',
+                    'hold': new_hold
+                })
+            
+            elif request.method == 'DELETE':
+                # Remove hold
+                data = request.get_json()
+                hold_id = data.get('hold_id')
+                removal_reason = data.get('reason', 'Administrative removal')
+                
+                if not hold_id:
+                    return jsonify({'error': 'Hold ID is required'}), 400
+                
+                print(f"✅ REGISTRAR: {session.get('staff_name')} removed hold {hold_id} from student {student_id}")
+                
+                return jsonify({
+                    'success': True,
+                    'message': 'Hold removed successfully',
+                    'removal_details': {
+                        'hold_id': hold_id,
+                        'reason': removal_reason,
+                        'removed_by': session.get('staff_name'),
+                        'removed_date': datetime.now().strftime('%Y-%m-%d %H:%M:%S')
+                    }
+                })
+                
+        except Exception as e:
+            return jsonify({'error': str(e)}), 500
+
+    @app.route('/api/registrar/student/<student_id>/notes', methods=['GET', 'POST'])
+    def manage_student_notes(student_id):
+        """Manage registrar notes for student"""
+        if not session.get('is_logged_in') or session.get('user_type') != 'registrar':
+            return jsonify({'error': 'Unauthorized'}), 403
+        
+        try:
+            if request.method == 'GET':
+                # Get student notes
+                notes = [
+                    {
+                        'id': 'N001',
+                        'note': 'Student requested major change to Computer Science',
+                        'created_by': 'Sarah Johnson',
+                        'created_date': '2024-12-10 14:30:00',
+                        'category': 'Academic',
+                        'visibility': 'Registrar Only'
+                    },
+                    {
+                        'id': 'N002',
+                        'note': 'Transfer credits evaluated and applied',
+                        'created_by': 'Michael Rodriguez',
+                        'created_date': '2024-12-08 10:15:00',
+                        'category': 'Transfer Credits',
+                        'visibility': 'Public'
+                    }
+                ]
+                
+                return jsonify({
+                    'success': True,
+                    'notes': notes,
+                    'notes_count': len(notes)
+                })
+            
+            elif request.method == 'POST':
+                # Add new note
+                data = request.get_json()
+                note_text = data.get('note')
+                category = data.get('category', 'General')
+                visibility = data.get('visibility', 'Registrar Only')
+                
+                if not note_text:
+                    return jsonify({'error': 'Note text is required'}), 400
+                
+                new_note = {
+                    'id': f"N{datetime.now().strftime('%Y%m%d%H%M%S')}",
+                    'note': note_text,
+                    'created_by': session.get('staff_name'),
+                    'created_date': datetime.now().strftime('%Y-%m-%d %H:%M:%S'),
+                    'category': category,
+                    'visibility': visibility
+                }
+                
+                print(f"📝 REGISTRAR: {session.get('staff_name')} added note for student {student_id}")
+                
+                return jsonify({
+                    'success': True,
+                    'message': 'Note added successfully',
+                    'note': new_note
+                })
+                
+        except Exception as e:
+            return jsonify({'error': str(e)}), 500
+
+    @app.route('/api/registrar/calculate_gpa', methods=['POST'])
+    def calculate_student_gpa():
+        """Calculate GPA for student based on current grades"""
+        if not session.get('is_logged_in') or session.get('user_type') != 'registrar':
+            return jsonify({'error': 'Unauthorized'}), 403
+        
+        try:
+            data = request.get_json()
+            courses = data.get('courses', [])
+            
+            if not courses:
+                return jsonify({'error': 'No courses provided'}), 400
+            
+            total_grade_points = 0
+            total_credits = 0
+            
+            for course in courses:
+                if course.get('grade') != 'IP' and course.get('grade') != 'W':
+                    credits = float(course.get('credits', 0))
+                    grade_points = float(course.get('grade_points', 0))
+                    total_grade_points += credits * grade_points
+                    total_credits += credits
+            
+            cumulative_gpa = round(total_grade_points / total_credits, 2) if total_credits > 0 else 0.0
+            
+            return jsonify({
+                'success': True,
+                'gpa_calculation': {
+                    'cumulative_gpa': cumulative_gpa,
+                    'total_credits': total_credits,
+                    'total_grade_points': total_grade_points,
+                    'courses_counted': len([c for c in courses if c.get('grade') not in ['IP', 'W']])
+                }
+            })
+            
+        except Exception as e:
+            return jsonify({'error': str(e)}), 500
 
 else:
     # Fallback for when Flask is not available

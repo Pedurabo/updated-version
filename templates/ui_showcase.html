@@ -1,0 +1,371 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Waldorf UI Framework Showcase</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/waldorf-ui-framework.css') if url_for else '../static/css/waldorf-ui-framework.css' }}">
+    <style>
+        .showcase-section {
+            margin-bottom: var(--space-xl);
+            padding: var(--space-lg);
+            background: var(--bg-primary);
+            border-radius: var(--radius-lg);
+            border: 1px solid var(--border-light);
+        }
+        
+        .component-demo {
+            margin-bottom: var(--space-lg);
+            padding: var(--space-md);
+            background: var(--bg-secondary);
+            border-radius: var(--radius-md);
+            border-left: 4px solid var(--primary-color);
+        }
+        
+        .code-preview {
+            background: #1a1a2e;
+            border: 1px solid var(--border-light);
+            border-radius: var(--radius-sm);
+            padding: var(--space-sm);
+            font-family: var(--font-mono);
+            font-size: 0.85rem;
+            color: #a0aec0;
+            margin-top: var(--space-sm);
+            overflow-x: auto;
+        }
+    </style>
+</head>
+<body>
+    <div class="navbar">
+        <div class="container flex flex-between">
+            <div class="nav-brand">
+                <div class="nav-icon">🎨</div>
+                <div>
+                    <div>Waldorf UI Framework</div>
+                    <div style="font-size: 0.8rem; font-weight: normal; color: var(--text-secondary);">Showcase & Documentation</div>
+                </div>
+            </div>
+            <div class="flex">
+                <a href="/" class="btn btn-secondary">← Back to Dashboard</a>
+            </div>
+        </div>
+    </div>
+
+    <div class="container" style="padding-top: var(--space-xl);">
+        <!-- Hero Section -->
+        <div class="text-center" style="margin-bottom: var(--space-xl);">
+            <h1 class="text-gradient" data-animation="animate-fade-in">🎓 Waldorf UI Framework</h1>
+            <p style="font-size: 1.2rem; color: var(--text-secondary); margin-bottom: var(--space-lg);" data-animation="animate-fade-in" style="animation-delay: 0.2s;">
+                A modern, comprehensive UI framework for university management systems
+            </p>
+            
+            <!-- Feature Stats -->
+            <div class="grid grid-4" style="margin-bottom: var(--space-lg);">
+                <div class="stat-card" data-animation="animate-fade-in" style="animation-delay: 0.3s;">
+                    <div class="stat-number" data-count="50">0</div>
+                    <div class="stat-label">Components</div>
+                </div>
+                <div class="stat-card" data-animation="animate-fade-in" style="animation-delay: 0.4s;">
+                    <div class="stat-number" data-count="15">0</div>
+                    <div class="stat-label">Animations</div>
+                </div>
+                <div class="stat-card" data-animation="animate-fade-in" style="animation-delay: 0.5s;">
+                    <div class="stat-number" data-count="8">0</div>
+                    <div class="stat-label">Themes</div>
+                </div>
+                <div class="stat-card" data-animation="animate-fade-in" style="animation-delay: 0.6s;">
+                    <div class="stat-number" data-count="99">0</div>
+                    <div class="stat-label">Performance Score</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Buttons Showcase -->
+        <div class="showcase-section">
+            <h2>🔘 Button Components</h2>
+            <p style="color: var(--text-secondary); margin-bottom: var(--space-md);">Modern button variants with ripple effects and loading states</p>
+            
+            <div class="component-demo">
+                <h4>Button Variants</h4>
+                <div class="flex flex-wrap" style="gap: var(--space-sm); margin-bottom: var(--space-sm);">
+                    <button class="btn btn-primary">Primary Button</button>
+                    <button class="btn btn-success">Success Button</button>
+                    <button class="btn btn-danger">Danger Button</button>
+                    <button class="btn btn-warning">Warning Button</button>
+                    <button class="btn btn-secondary">Secondary</button>
+                    <button class="btn btn-ghost">Ghost Button</button>
+                    <button class="btn btn-glass">Glass Button</button>
+                </div>
+                
+                <h4>Button Sizes</h4>
+                <div class="flex flex-wrap" style="gap: var(--space-sm);">
+                    <button class="btn btn-primary btn-sm">Small</button>
+                    <button class="btn btn-primary">Normal</button>
+                    <button class="btn btn-primary btn-lg">Large</button>
+                    <button class="btn btn-primary btn-xl">Extra Large</button>
+                </div>
+                
+                <div class="code-preview">
+&lt;button class="btn btn-primary"&gt;Primary Button&lt;/button&gt;
+&lt;button class="btn btn-success btn-lg"&gt;Large Success&lt;/button&gt;
+                </div>
+            </div>
+        </div>
+
+        <!-- Cards Showcase -->
+        <div class="showcase-section">
+            <h2>🃏 Glass Morphism Cards</h2>
+            <p style="color: var(--text-secondary); margin-bottom: var(--space-md);">Beautiful glass morphism cards with backdrop blur and hover effects</p>
+            
+            <div class="grid grid-3">
+                <div class="glass-card">
+                    <div class="card-header">
+                        <h4>📊 Analytics Card</h4>
+                    </div>
+                    <div class="card-body">
+                        <p>This is a glass morphism card with a beautiful backdrop blur effect.</p>
+                        <div style="margin-top: var(--space-sm);">
+                            <div class="progress-bar">
+                                <div class="progress-fill" data-progress="75"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="glass-card">
+                    <div class="card-header">
+                        <h4>💼 Business Card</h4>
+                    </div>
+                    <div class="card-body">
+                        <p>Hover over this card to see the beautiful elevation effect!</p>
+                        <button class="btn btn-primary btn-sm">Learn More</button>
+                    </div>
+                </div>
+                
+                <div class="glass-card">
+                    <div class="card-header">
+                        <h4>🎯 Action Card</h4>
+                    </div>
+                    <div class="card-body">
+                        <p>Cards automatically animate when they come into view.</p>
+                        <button class="btn btn-success btn-sm">Take Action</button>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="code-preview">
+&lt;div class="glass-card"&gt;
+    &lt;div class="card-header"&gt;
+        &lt;h4&gt;Card Title&lt;/h4&gt;
+    &lt;/div&gt;
+    &lt;div class="card-body"&gt;
+        &lt;p&gt;Card content here&lt;/p&gt;
+    &lt;/div&gt;
+&lt;/div&gt;
+            </div>
+        </div>
+
+        <!-- Forms Showcase -->
+        <div class="showcase-section">
+            <h2>📝 Enhanced Forms</h2>
+            <p style="color: var(--text-secondary); margin-bottom: var(--space-md);">Modern form components with real-time validation and beautiful focus states</p>
+            
+            <div class="component-demo">
+                <div class="grid grid-2">
+                    <div>
+                        <div class="form-group">
+                            <label class="form-label">Full Name</label>
+                            <input type="text" class="form-input" placeholder="Enter your full name" data-validation='{"required": true, "minLength": 2}' data-label="Full Name">
+                        </div>
+                        
+                        <div class="form-group">
+                            <label class="form-label">Email Address</label>
+                            <div class="form-input-group">
+                                <div class="form-input-icon">📧</div>
+                                <input type="email" class="form-input" placeholder="Enter your email" data-validation='{"required": true, "email": true}' data-label="Email">
+                            </div>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label class="form-label">Password</label>
+                            <div class="form-input-group">
+                                <div class="form-input-icon">🔒</div>
+                                <input type="password" class="form-input" placeholder="Enter password" data-validation='{"required": true, "minLength": 8}' data-label="Password">
+                            </div>
+                        </div>
+                        
+                        <button class="btn btn-primary w-full">Submit Form</button>
+                    </div>
+                    <div>
+                        <h4>Form Features:</h4>
+                        <ul style="color: var(--text-secondary); line-height: 1.8;">
+                            <li>✅ Real-time validation</li>
+                            <li>✅ Beautiful focus states</li>
+                            <li>✅ Icon integration</li>
+                            <li>✅ Error messaging</li>
+                            <li>✅ Auto-save functionality</li>
+                            <li>✅ Keyboard navigation</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Tabs Showcase -->
+        <div class="showcase-section">
+            <h2>📑 Modern Tabs</h2>
+            <p style="color: var(--text-secondary); margin-bottom: var(--space-md);">Smooth animated tabs with content switching</p>
+            
+            <div class="component-demo">
+                <div class="tab-container">
+                    <button class="tab active" onclick="switchDemoTab('overview')">📊 Overview</button>
+                    <button class="tab" onclick="switchDemoTab('analytics')">📈 Analytics</button>
+                    <button class="tab" onclick="switchDemoTab('settings')">⚙️ Settings</button>
+                </div>
+                
+                <div class="tab-content active" id="overview-tab">
+                    <h4>Overview Tab</h4>
+                    <p>This is the overview content. Tabs switch smoothly with animations.</p>
+                </div>
+                
+                <div class="tab-content" id="analytics-tab">
+                    <h4>Analytics Tab</h4>
+                    <p>Analytics content goes here. Notice the smooth fade transition!</p>
+                </div>
+                
+                <div class="tab-content" id="settings-tab">
+                    <h4>Settings Tab</h4>
+                    <p>Settings and configuration options would be displayed here.</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Notifications Showcase -->
+        <div class="showcase-section">
+            <h2>🔔 Smart Notifications</h2>
+            <p style="color: var(--text-secondary); margin-bottom: var(--space-md);">Beautiful notification system with auto-positioning and animations</p>
+            
+            <div class="component-demo">
+                <div class="flex flex-wrap" style="gap: var(--space-sm);">
+                    <button class="btn btn-success" onclick="waldorfUI.showNotification('✅ Success! Operation completed successfully.', 'success')">Success Notification</button>
+                    <button class="btn btn-danger" onclick="waldorfUI.showNotification('❌ Error! Something went wrong.', 'error')">Error Notification</button>
+                    <button class="btn btn-warning" onclick="waldorfUI.showNotification('⚠️ Warning! Please review your input.', 'warning')">Warning Notification</button>
+                    <button class="btn btn-secondary" onclick="waldorfUI.showNotification('ℹ️ Info: Here is some useful information.', 'info')">Info Notification</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Animations Showcase -->
+        <div class="showcase-section">
+            <h2>✨ Animations & Effects</h2>
+            <p style="color: var(--text-secondary); margin-bottom: var(--space-md);">Smooth animations and visual effects powered by CSS and JavaScript</p>
+            
+            <div class="component-demo">
+                <div class="grid grid-4">
+                    <div class="glass-card animate-fade-in delay-100">
+                        <div class="card-body text-center">
+                            <h4>Fade In</h4>
+                            <p>Elements fade in smoothly</p>
+                        </div>
+                    </div>
+                    
+                    <div class="glass-card animate-fade-in-left delay-200">
+                        <div class="card-body text-center">
+                            <h4>Slide Left</h4>
+                            <p>Slides from the left</p>
+                        </div>
+                    </div>
+                    
+                    <div class="glass-card animate-fade-in-right delay-300">
+                        <div class="card-body text-center">
+                            <h4>Slide Right</h4>
+                            <p>Slides from the right</p>
+                        </div>
+                    </div>
+                    
+                    <div class="glass-card animate-pulse delay-400">
+                        <div class="card-body text-center">
+                            <h4>Pulse</h4>
+                            <p>Gentle pulsing effect</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Loading States -->
+        <div class="showcase-section">
+            <h2>⏳ Loading States</h2>
+            <p style="color: var(--text-secondary); margin-bottom: var(--space-md);">Beautiful loading animations and skeleton screens</p>
+            
+            <div class="component-demo">
+                <div class="grid grid-3">
+                    <div>
+                        <h4>Spinner</h4>
+                        <div class="loading-spinner" style="margin: var(--space-md) auto;"></div>
+                    </div>
+                    
+                    <div>
+                        <h4>Skeleton Loading</h4>
+                        <div class="loading-skeleton skeleton-title"></div>
+                        <div class="loading-skeleton skeleton-text"></div>
+                        <div class="loading-skeleton skeleton-text" style="width: 80%;"></div>
+                    </div>
+                    
+                    <div>
+                        <h4>Progress Bar</h4>
+                        <div class="progress-bar">
+                            <div class="progress-fill" data-progress="60"></div>
+                        </div>
+                        <button class="btn btn-primary btn-sm" onclick="waldorfUI.showLoading('Processing...')" style="margin-top: var(--space-sm);">Show Loading Overlay</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Footer -->
+        <div class="text-center" style="margin-top: var(--space-xl); padding: var(--space-lg); border-top: 1px solid var(--border-light);">
+            <h3 class="text-gradient">🎓 Waldorf University</h3>
+            <p style="color: var(--text-secondary);">Modern UI Framework for Educational Excellence</p>
+            <div style="margin-top: var(--space-md);">
+                <button class="btn btn-primary" onclick="window.location.href='/'">Return to Dashboard</button>
+                <button class="btn btn-secondary" onclick="window.location.href='/registrar_management'">View Registrar Portal</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Demo tab switching
+        function switchDemoTab(tabName) {
+            // Remove active from all tabs and content
+            document.querySelectorAll('.tab').forEach(tab => tab.classList.remove('active'));
+            document.querySelectorAll('.tab-content').forEach(content => content.classList.remove('active'));
+            
+            // Add active to clicked tab
+            event.target.classList.add('active');
+            
+            // Show corresponding content
+            document.getElementById(tabName + '-tab').classList.add('active');
+        }
+
+        // Initialize showcase
+        document.addEventListener('DOMContentLoaded', function() {
+            // Animate progress bars
+            setTimeout(() => {
+                document.querySelectorAll('.progress-fill').forEach(bar => {
+                    const progress = bar.dataset.progress;
+                    bar.style.width = progress + '%';
+                });
+            }, 500);
+
+            // Auto-hide loading overlay after 3 seconds
+            setTimeout(() => {
+                if (waldorfUI) {
+                    waldorfUI.hideLoading();
+                }
+            }, 3000);
+        });
+    </script>
+    <script src="{{ url_for('static', filename='js/waldorf-ui-framework.js') if url_for else '../static/js/waldorf-ui-framework.js' }}"></script>
+</body>
+</html> 

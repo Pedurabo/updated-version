@@ -1,0 +1,970 @@
+<!DOCTYPE html>
+<html lang="en" data-bs-theme="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Waldorf University - Modern Bootstrap Dashboard</title>
+    
+    <!-- Bootstrap 5.3+ CSS with Dark Mode Support -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css" rel="stylesheet">
+    
+    <!-- Custom Waldorf Styling -->
+    <style>
+        :root {
+            --bs-primary: #667eea;
+            --bs-secondary: #764ba2;
+            --bs-success: #10b981;
+            --bs-info: #3b82f6;
+            --bs-warning: #f59e0b;
+            --bs-danger: #ef4444;
+            
+            /* Custom Waldorf Colors */
+            --waldorf-gradient: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            --waldorf-glass: rgba(255, 255, 255, 0.1);
+            --waldorf-border: rgba(255, 255, 255, 0.2);
+        }
+
+        /* Glass Morphism Effects */
+        .glass-card {
+            background: var(--waldorf-glass);
+            backdrop-filter: blur(20px);
+            border: 1px solid var(--waldorf-border);
+            border-radius: 16px;
+            transition: all 0.3s ease;
+        }
+
+        .glass-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.3);
+        }
+
+        /* Gradient Backgrounds */
+        .bg-waldorf-gradient {
+            background: var(--waldorf-gradient);
+        }
+
+        .text-waldorf-gradient {
+            background: var(--waldorf-gradient);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        /* Enhanced Navbar */
+        .navbar-waldorf {
+            background: var(--waldorf-glass);
+            backdrop-filter: blur(20px);
+            border-bottom: 1px solid var(--waldorf-border);
+        }
+
+        /* Enhanced Buttons */
+        .btn-waldorf {
+            background: var(--waldorf-gradient);
+            border: none;
+            color: white;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .btn-waldorf::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.2), transparent);
+            transition: left 0.5s;
+        }
+
+        .btn-waldorf:hover::before {
+            left: 100%;
+        }
+
+        .btn-waldorf:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px rgba(102, 126, 234, 0.3);
+            color: white;
+        }
+
+        /* Dark Mode Toggle */
+        .theme-toggle {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            z-index: 1050;
+            background: var(--waldorf-glass);
+            backdrop-filter: blur(10px);
+            border: 1px solid var(--waldorf-border);
+            border-radius: 50px;
+            padding: 8px 16px;
+            transition: all 0.3s ease;
+        }
+
+        .theme-toggle:hover {
+            transform: scale(1.05);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+        }
+
+        /* Enhanced Cards */
+        .card-waldorf {
+            background: var(--waldorf-glass);
+            backdrop-filter: blur(20px);
+            border: 1px solid var(--waldorf-border);
+            border-radius: 16px;
+            transition: all 0.3s ease;
+        }
+
+        .card-waldorf:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.3);
+        }
+
+        /* Animated Progress Bars */
+        .progress-waldorf {
+            background: rgba(255, 255, 255, 0.1);
+            height: 8px;
+            border-radius: 10px;
+            overflow: hidden;
+        }
+
+        .progress-bar-waldorf {
+            background: var(--waldorf-gradient);
+            transition: width 1s ease-in-out;
+        }
+
+        /* Enhanced Tables */
+        .table-waldorf {
+            background: var(--waldorf-glass);
+            backdrop-filter: blur(20px);
+            border-radius: 12px;
+            overflow: hidden;
+        }
+
+        .table-waldorf thead {
+            background: var(--waldorf-gradient);
+        }
+
+        /* Enhanced Forms */
+        .form-control-waldorf {
+            background: var(--waldorf-glass);
+            border: 1px solid var(--waldorf-border);
+            backdrop-filter: blur(10px);
+            transition: all 0.3s ease;
+        }
+
+        .form-control-waldorf:focus {
+            background: rgba(255, 255, 255, 0.15);
+            border-color: var(--bs-primary);
+            box-shadow: 0 0 0 0.25rem rgba(102, 126, 234, 0.25);
+        }
+
+        /* Enhanced Modals */
+        .modal-waldorf .modal-content {
+            background: var(--waldorf-glass);
+            backdrop-filter: blur(20px);
+            border: 1px solid var(--waldorf-border);
+            border-radius: 16px;
+        }
+
+        /* Enhanced Toasts */
+        .toast-waldorf {
+            background: var(--waldorf-glass);
+            backdrop-filter: blur(20px);
+            border: 1px solid var(--waldorf-border);
+            border-radius: 12px;
+        }
+
+        /* Enhanced Dropdowns */
+        .dropdown-menu-waldorf {
+            background: var(--waldorf-glass);
+            backdrop-filter: blur(20px);
+            border: 1px solid var(--waldorf-border);
+            border-radius: 12px;
+        }
+
+        /* Animated Background */
+        body {
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%);
+            background-attachment: fixed;
+            min-height: 100vh;
+            position: relative;
+        }
+
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-image: 
+                radial-gradient(circle at 20% 80%, rgba(102, 126, 234, 0.3) 0%, transparent 50%),
+                radial-gradient(circle at 80% 20%, rgba(118, 75, 162, 0.15) 0%, transparent 50%),
+                radial-gradient(circle at 40% 40%, rgba(79, 209, 199, 0.15) 0%, transparent 50%);
+            z-index: -1;
+            animation: backgroundFloat 20s ease-in-out infinite;
+        }
+
+        @keyframes backgroundFloat {
+            0%, 100% { transform: translateY(0px) rotate(0deg); }
+            33% { transform: translateY(-20px) rotate(1deg); }
+            66% { transform: translateY(10px) rotate(-1deg); }
+        }
+
+        /* Light Mode Overrides */
+        [data-bs-theme="light"] {
+            --waldorf-glass: rgba(255, 255, 255, 0.8);
+            --waldorf-border: rgba(0, 0, 0, 0.1);
+        }
+
+        [data-bs-theme="light"] body {
+            background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 50%, #dee2e6 100%);
+        }
+
+        [data-bs-theme="light"] body::before {
+            background-image: 
+                radial-gradient(circle at 20% 80%, rgba(102, 126, 234, 0.1) 0%, transparent 50%),
+                radial-gradient(circle at 80% 20%, rgba(118, 75, 162, 0.05) 0%, transparent 50%),
+                radial-gradient(circle at 40% 40%, rgba(79, 209, 199, 0.05) 0%, transparent 50%);
+        }
+
+        /* Responsive Design */
+        @media (max-width: 768px) {
+            .theme-toggle {
+                top: 10px;
+                right: 10px;
+                padding: 6px 12px;
+            }
+        }
+
+        /* Animation Classes */
+        .fade-in {
+            animation: fadeIn 0.6s ease-out;
+        }
+
+        .slide-up {
+            animation: slideUp 0.6s ease-out;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        @keyframes slideUp {
+            from { opacity: 0; transform: translateY(30px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Enhanced Offcanvas */
+        .offcanvas-waldorf {
+            background: var(--waldorf-glass);
+            backdrop-filter: blur(20px);
+            border-right: 1px solid var(--waldorf-border);
+        }
+    </style>
+</head>
+<body>
+    <!-- Theme Toggle Button -->
+    <button class="theme-toggle btn btn-outline-light" onclick="toggleTheme()">
+        <i class="bi bi-sun-fill" id="theme-icon"></i>
+        <span class="ms-2" id="theme-text">Light Mode</span>
+    </button>
+
+    <!-- Enhanced Bootstrap Navbar -->
+    <nav class="navbar navbar-expand-lg navbar-waldorf sticky-top">
+        <div class="container-fluid">
+            <!-- Brand -->
+            <a class="navbar-brand d-flex align-items-center" href="/">
+                <div class="bg-waldorf-gradient rounded-3 p-2 me-3">
+                    <i class="bi bi-mortarboard-fill text-white fs-4"></i>
+                </div>
+                <div>
+                    <h5 class="mb-0 text-waldorf-gradient fw-bold">Waldorf University</h5>
+                    <small class="text-muted">Management System</small>
+                </div>
+            </a>
+
+            <!-- Mobile Toggle -->
+            <button class="navbar-toggler" type="button" data-bs-toggle="offcanvas" data-bs-target="#offcanvasNavbar">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+
+            <!-- Offcanvas Navigation -->
+            <div class="offcanvas offcanvas-end offcanvas-waldorf" tabindex="-1" id="offcanvasNavbar">
+                <div class="offcanvas-header">
+                    <h5 class="offcanvas-title text-waldorf-gradient">Navigation</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="offcanvas"></button>
+                </div>
+                <div class="offcanvas-body">
+                    <ul class="navbar-nav justify-content-end flex-grow-1">
+                        <li class="nav-item">
+                            <a class="nav-link active" href="/"><i class="bi bi-house-fill me-2"></i>Dashboard</a>
+                        </li>
+                        <li class="nav-item dropdown">
+                            <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown">
+                                <i class="bi bi-people-fill me-2"></i>Academic
+                            </a>
+                            <ul class="dropdown-menu dropdown-menu-waldorf">
+                                <li><a class="dropdown-item" href="/registrar_management"><i class="bi bi-clipboard-data me-2"></i>Registrar</a></li>
+                                <li><a class="dropdown-item" href="/faculty_management"><i class="bi bi-person-badge me-2"></i>Faculty</a></li>
+                                <li><a class="dropdown-item" href="/student_management"><i class="bi bi-person-graduation me-2"></i>Students</a></li>
+                            </ul>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" href="/finance_management"><i class="bi bi-cash-coin me-2"></i>Finance</a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" href="/ui_showcase"><i class="bi bi-palette-fill me-2"></i>UI Showcase</a>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <div class="container-fluid mt-4">
+        <!-- Welcome Section -->
+        <div class="row mb-4">
+            <div class="col-12">
+                <div class="glass-card p-4 text-center fade-in">
+                    <h1 class="display-4 text-waldorf-gradient fw-bold mb-3">
+                        🎓 Welcome to Waldorf University
+                    </h1>
+                    <p class="lead text-muted">Modern Bootstrap 5.3+ with Dynamic Dark Mode</p>
+                    <div class="d-flex justify-content-center gap-3 mt-4">
+                        <button class="btn btn-waldorf btn-lg">
+                            <i class="bi bi-rocket-takeoff me-2"></i>Get Started
+                        </button>
+                        <button class="btn btn-outline-light btn-lg">
+                            <i class="bi bi-info-circle me-2"></i>Learn More
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Statistics Cards -->
+        <div class="row g-4 mb-4">
+            <div class="col-xl-3 col-md-6">
+                <div class="card-waldorf card h-100 slide-up" style="animation-delay: 0.1s;">
+                    <div class="card-body">
+                        <div class="d-flex justify-content-between align-items-center">
+                            <div>
+                                <h6 class="card-subtitle mb-2 text-muted">Total Students</h6>
+                                <h2 class="card-title text-waldorf-gradient fw-bold mb-0">1,250</h2>
+                            </div>
+                            <div class="bg-waldorf-gradient rounded-circle p-3">
+                                <i class="bi bi-people-fill text-white fs-4"></i>
+                            </div>
+                        </div>
+                        <div class="progress progress-waldorf mt-3">
+                            <div class="progress-bar progress-bar-waldorf" role="progressbar" style="width: 75%"></div>
+                        </div>
+                        <small class="text-success"><i class="bi bi-arrow-up"></i> 12% increase</small>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-xl-3 col-md-6">
+                <div class="card-waldorf card h-100 slide-up" style="animation-delay: 0.2s;">
+                    <div class="card-body">
+                        <div class="d-flex justify-content-between align-items-center">
+                            <div>
+                                <h6 class="card-subtitle mb-2 text-muted">Faculty Members</h6>
+                                <h2 class="card-title text-waldorf-gradient fw-bold mb-0">85</h2>
+                            </div>
+                            <div class="bg-success rounded-circle p-3">
+                                <i class="bi bi-person-badge-fill text-white fs-4"></i>
+                            </div>
+                        </div>
+                        <div class="progress progress-waldorf mt-3">
+                            <div class="progress-bar bg-success" role="progressbar" style="width: 85%"></div>
+                        </div>
+                        <small class="text-success"><i class="bi bi-arrow-up"></i> 5% increase</small>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-xl-3 col-md-6">
+                <div class="card-waldorf card h-100 slide-up" style="animation-delay: 0.3s;">
+                    <div class="card-body">
+                        <div class="d-flex justify-content-between align-items-center">
+                            <div>
+                                <h6 class="card-subtitle mb-2 text-muted">Active Courses</h6>
+                                <h2 class="card-title text-waldorf-gradient fw-bold mb-0">42</h2>
+                            </div>
+                            <div class="bg-info rounded-circle p-3">
+                                <i class="bi bi-book-fill text-white fs-4"></i>
+                            </div>
+                        </div>
+                        <div class="progress progress-waldorf mt-3">
+                            <div class="progress-bar bg-info" role="progressbar" style="width: 60%"></div>
+                        </div>
+                        <small class="text-info"><i class="bi bi-dash"></i> No change</small>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-xl-3 col-md-6">
+                <div class="card-waldorf card h-100 slide-up" style="animation-delay: 0.4s;">
+                    <div class="card-body">
+                        <div class="d-flex justify-content-between align-items-center">
+                            <div>
+                                <h6 class="card-subtitle mb-2 text-muted">Revenue</h6>
+                                <h2 class="card-title text-waldorf-gradient fw-bold mb-0">$2.4M</h2>
+                            </div>
+                            <div class="bg-warning rounded-circle p-3">
+                                <i class="bi bi-currency-dollar text-white fs-4"></i>
+                            </div>
+                        </div>
+                        <div class="progress progress-waldorf mt-3">
+                            <div class="progress-bar bg-warning" role="progressbar" style="width: 90%"></div>
+                        </div>
+                        <small class="text-success"><i class="bi bi-arrow-up"></i> 18% increase</small>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Feature Cards -->
+        <div class="row g-4 mb-4">
+            <div class="col-lg-8">
+                <div class="card-waldorf card h-100 fade-in">
+                    <div class="card-header bg-waldorf-gradient text-white">
+                        <h5 class="card-title mb-0"><i class="bi bi-graph-up me-2"></i>Analytics Dashboard</h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="row g-3">
+                            <div class="col-md-6">
+                                <div class="glass-card p-3">
+                                    <h6 class="text-muted mb-2">Enrollment Trend</h6>
+                                    <div class="progress progress-waldorf">
+                                        <div class="progress-bar progress-bar-waldorf" style="width: 78%"></div>
+                                    </div>
+                                    <small class="text-success mt-1 d-block">+15% from last semester</small>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="glass-card p-3">
+                                    <h6 class="text-muted mb-2">Course Completion</h6>
+                                    <div class="progress progress-waldorf">
+                                        <div class="progress-bar bg-success" style="width: 92%"></div>
+                                    </div>
+                                    <small class="text-success mt-1 d-block">Excellent performance</small>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="glass-card p-3">
+                                    <h6 class="text-muted mb-2">Student Satisfaction</h6>
+                                    <div class="progress progress-waldorf">
+                                        <div class="progress-bar bg-info" style="width: 88%"></div>
+                                    </div>
+                                    <small class="text-info mt-1 d-block">Above average</small>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="glass-card p-3">
+                                    <h6 class="text-muted mb-2">Revenue Growth</h6>
+                                    <div class="progress progress-waldorf">
+                                        <div class="progress-bar bg-warning" style="width: 95%"></div>
+                                    </div>
+                                    <small class="text-warning mt-1 d-block">Outstanding growth</small>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-lg-4">
+                <div class="card-waldorf card h-100 fade-in">
+                    <div class="card-header bg-success text-white">
+                        <h5 class="card-title mb-0"><i class="bi bi-bell-fill me-2"></i>Quick Actions</h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="d-grid gap-3">
+                            <button class="btn btn-waldorf">
+                                <i class="bi bi-person-plus-fill me-2"></i>Add New Student
+                            </button>
+                            <button class="btn btn-outline-light">
+                                <i class="bi bi-clipboard-data me-2"></i>Generate Report
+                            </button>
+                            <button class="btn btn-outline-light">
+                                <i class="bi bi-calendar-event me-2"></i>Schedule Event
+                            </button>
+                            <button class="btn btn-outline-light" data-bs-toggle="modal" data-bs-target="#demoModal">
+                                <i class="bi bi-gear-fill me-2"></i>System Settings
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Recent Activity Table -->
+        <div class="row">
+            <div class="col-12">
+                <div class="card-waldorf card fade-in">
+                    <div class="card-header bg-info text-white">
+                        <h5 class="card-title mb-0"><i class="bi bi-clock-history me-2"></i>Recent Activity</h5>
+                    </div>
+                    <div class="card-body p-0">
+                        <div class="table-responsive">
+                            <table class="table table-waldorf table-hover mb-0">
+                                <thead class="table-dark">
+                                    <tr>
+                                        <th><i class="bi bi-person me-2"></i>User</th>
+                                        <th><i class="bi bi-activity me-2"></i>Action</th>
+                                        <th><i class="bi bi-clock me-2"></i>Time</th>
+                                        <th><i class="bi bi-flag me-2"></i>Status</th>
+                                        <th><i class="bi bi-three-dots me-2"></i>Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr>
+                                        <td>
+                                            <div class="d-flex align-items-center">
+                                                <div class="bg-primary rounded-circle p-2 me-3">
+                                                    <i class="bi bi-person-fill text-white"></i>
+                                                </div>
+                                                <div>
+                                                    <div class="fw-semibold">Joshua Wabulo</div>
+                                                    <small class="text-muted">Student</small>
+                                                </div>
+                                            </div>
+                                        </td>
+                                        <td>
+                                            <span class="badge bg-success">Enrolled in Course</span>
+                                        </td>
+                                        <td>
+                                            <small class="text-muted">2 minutes ago</small>
+                                        </td>
+                                        <td>
+                                            <span class="badge bg-success">Completed</span>
+                                        </td>
+                                        <td>
+                                            <div class="btn-group btn-group-sm">
+                                                <button class="btn btn-outline-primary btn-sm">
+                                                    <i class="bi bi-eye"></i>
+                                                </button>
+                                                <button class="btn btn-outline-secondary btn-sm">
+                                                    <i class="bi bi-pencil"></i>
+                                                </button>
+                                            </div>
+                                        </td>
+                                    </tr>
+                                    <tr>
+                                        <td>
+                                            <div class="d-flex align-items-center">
+                                                <div class="bg-success rounded-circle p-2 me-3">
+                                                    <i class="bi bi-person-badge-fill text-white"></i>
+                                                </div>
+                                                <div>
+                                                    <div class="fw-semibold">Dr. Sarah Wilson</div>
+                                                    <small class="text-muted">Faculty</small>
+                                                </div>
+                                            </div>
+                                        </td>
+                                        <td>
+                                            <span class="badge bg-info">Created Assignment</span>
+                                        </td>
+                                        <td>
+                                            <small class="text-muted">15 minutes ago</small>
+                                        </td>
+                                        <td>
+                                            <span class="badge bg-warning">Pending</span>
+                                        </td>
+                                        <td>
+                                            <div class="btn-group btn-group-sm">
+                                                <button class="btn btn-outline-primary btn-sm">
+                                                    <i class="bi bi-eye"></i>
+                                                </button>
+                                                <button class="btn btn-outline-secondary btn-sm">
+                                                    <i class="bi bi-pencil"></i>
+                                                </button>
+                                            </div>
+                                        </td>
+                                    </tr>
+                                    <tr>
+                                        <td>
+                                            <div class="d-flex align-items-center">
+                                                <div class="bg-warning rounded-circle p-2 me-3">
+                                                    <i class="bi bi-cash-coin text-white"></i>
+                                                </div>
+                                                <div>
+                                                    <div class="fw-semibold">Finance System</div>
+                                                    <small class="text-muted">Automated</small>
+                                                </div>
+                                            </div>
+                                        </td>
+                                        <td>
+                                            <span class="badge bg-primary">Payment Processed</span>
+                                        </td>
+                                        <td>
+                                            <small class="text-muted">1 hour ago</small>
+                                        </td>
+                                        <td>
+                                            <span class="badge bg-success">Completed</span>
+                                        </td>
+                                        <td>
+                                            <div class="btn-group btn-group-sm">
+                                                <button class="btn btn-outline-primary btn-sm">
+                                                    <i class="bi bi-eye"></i>
+                                                </button>
+                                                <button class="btn btn-outline-secondary btn-sm">
+                                                    <i class="bi bi-download"></i>
+                                                </button>
+                                            </div>
+                                        </td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Demo Modal -->
+    <div class="modal fade modal-waldorf" id="demoModal" tabindex="-1">
+        <div class="modal-dialog modal-lg">
+            <div class="modal-content">
+                <div class="modal-header bg-waldorf-gradient text-white">
+                    <h5 class="modal-title"><i class="bi bi-gear-fill me-2"></i>System Settings</h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="row g-4">
+                        <div class="col-md-6">
+                            <label class="form-label">University Name</label>
+                            <input type="text" class="form-control form-control-waldorf" value="Waldorf University">
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Academic Year</label>
+                            <select class="form-select form-control-waldorf">
+                                <option>2024-2025</option>
+                                <option>2025-2026</option>
+                            </select>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Default Theme</label>
+                            <select class="form-select form-control-waldorf" id="themeSelect">
+                                <option value="dark">Dark Mode</option>
+                                <option value="light">Light Mode</option>
+                                <option value="auto">Auto (System)</option>
+                            </select>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Notification Preferences</label>
+                            <div class="form-check form-switch">
+                                <input class="form-check-input" type="checkbox" checked>
+                                <label class="form-check-label">Email Notifications</label>
+                            </div>
+                            <div class="form-check form-switch">
+                                <input class="form-check-input" type="checkbox" checked>
+                                <label class="form-check-label">Push Notifications</label>
+                            </div>
+                        </div>
+                        <div class="col-12">
+                            <label class="form-label">System Message</label>
+                            <textarea class="form-control form-control-waldorf" rows="3" placeholder="Enter system-wide message..."></textarea>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancel</button>
+                    <button type="button" class="btn btn-waldorf">Save Changes</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast Container -->
+    <div class="toast-container position-fixed bottom-0 end-0 p-3">
+        <div id="welcomeToast" class="toast toast-waldorf" role="alert">
+            <div class="toast-header">
+                <div class="bg-waldorf-gradient rounded me-2 p-1">
+                    <i class="bi bi-check-lg text-white"></i>
+                </div>
+                <strong class="me-auto">Waldorf University</strong>
+                <small>Just now</small>
+                <button type="button" class="btn-close" data-bs-dismiss="toast"></button>
+            </div>
+            <div class="toast-body">
+                Welcome to the modern Bootstrap 5.3+ dashboard with dynamic dark mode!
+            </div>
+        </div>
+    </div>
+
+    <!-- Bootstrap 5.3+ JavaScript -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+    
+    <!-- Custom JavaScript -->
+    <script>
+        // Theme Management System
+        class ThemeManager {
+            constructor() {
+                this.currentTheme = localStorage.getItem('waldorf-theme') || 'dark';
+                this.initializeTheme();
+                this.setupEventListeners();
+            }
+
+            initializeTheme() {
+                document.documentElement.setAttribute('data-bs-theme', this.currentTheme);
+                this.updateThemeButton();
+                this.updateThemeSelect();
+            }
+
+            toggleTheme() {
+                this.currentTheme = this.currentTheme === 'dark' ? 'light' : 'dark';
+                this.applyTheme();
+            }
+
+            setTheme(theme) {
+                this.currentTheme = theme;
+                this.applyTheme();
+            }
+
+            applyTheme() {
+                document.documentElement.setAttribute('data-bs-theme', this.currentTheme);
+                localStorage.setItem('waldorf-theme', this.currentTheme);
+                this.updateThemeButton();
+                this.updateThemeSelect();
+                this.showThemeToast();
+            }
+
+            updateThemeButton() {
+                const icon = document.getElementById('theme-icon');
+                const text = document.getElementById('theme-text');
+                
+                if (this.currentTheme === 'dark') {
+                    icon.className = 'bi bi-sun-fill';
+                    text.textContent = 'Light Mode';
+                } else {
+                    icon.className = 'bi bi-moon-fill';
+                    text.textContent = 'Dark Mode';
+                }
+            }
+
+            updateThemeSelect() {
+                const select = document.getElementById('themeSelect');
+                if (select) {
+                    select.value = this.currentTheme;
+                }
+            }
+
+            showThemeToast() {
+                const toastHtml = `
+                    <div class="toast toast-waldorf" role="alert">
+                        <div class="toast-header">
+                            <div class="bg-waldorf-gradient rounded me-2 p-1">
+                                <i class="bi bi-palette-fill text-white"></i>
+                            </div>
+                            <strong class="me-auto">Theme Changed</strong>
+                            <small>Now</small>
+                            <button type="button" class="btn-close" data-bs-dismiss="toast"></button>
+                        </div>
+                        <div class="toast-body">
+                            Switched to ${this.currentTheme} mode successfully!
+                        </div>
+                    </div>
+                `;
+                
+                const container = document.querySelector('.toast-container');
+                container.insertAdjacentHTML('beforeend', toastHtml);
+                
+                const newToast = container.lastElementChild;
+                const toast = new bootstrap.Toast(newToast);
+                toast.show();
+                
+                // Remove toast after it's hidden
+                newToast.addEventListener('hidden.bs.toast', () => {
+                    newToast.remove();
+                });
+            }
+
+            setupEventListeners() {
+                // Theme select dropdown
+                document.addEventListener('change', (e) => {
+                    if (e.target.id === 'themeSelect') {
+                        this.setTheme(e.target.value);
+                    }
+                });
+
+                // System theme change detection
+                window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', (e) => {
+                    if (this.currentTheme === 'auto') {
+                        this.currentTheme = e.matches ? 'dark' : 'light';
+                        this.applyTheme();
+                    }
+                });
+            }
+        }
+
+        // Animation Controller
+        class AnimationController {
+            constructor() {
+                this.setupScrollAnimations();
+                this.setupProgressBars();
+                this.setupCounters();
+            }
+
+            setupScrollAnimations() {
+                const observer = new IntersectionObserver((entries) => {
+                    entries.forEach(entry => {
+                        if (entry.isIntersecting) {
+                            entry.target.style.opacity = '1';
+                            entry.target.style.transform = 'translateY(0)';
+                        }
+                    });
+                }, { threshold: 0.1 });
+
+                document.querySelectorAll('.fade-in, .slide-up').forEach(el => {
+                    el.style.opacity = '0';
+                    el.style.transform = 'translateY(30px)';
+                    el.style.transition = 'all 0.6s ease-out';
+                    observer.observe(el);
+                });
+            }
+
+            setupProgressBars() {
+                setTimeout(() => {
+                    document.querySelectorAll('.progress-bar').forEach(bar => {
+                        const width = bar.style.width;
+                        bar.style.width = '0%';
+                        setTimeout(() => {
+                            bar.style.width = width;
+                        }, 100);
+                    });
+                }, 500);
+            }
+
+            setupCounters() {
+                document.querySelectorAll('[data-count]').forEach(counter => {
+                    const target = parseInt(counter.dataset.count);
+                    const duration = 2000;
+                    const start = performance.now();
+
+                    const updateCounter = (currentTime) => {
+                        const elapsed = currentTime - start;
+                        const progress = Math.min(elapsed / duration, 1);
+                        const easeOutQuart = 1 - Math.pow(1 - progress, 4);
+                        const current = Math.floor(easeOutQuart * target);
+                        
+                        counter.textContent = current.toLocaleString();
+                        
+                        if (progress < 1) {
+                            requestAnimationFrame(updateCounter);
+                        } else {
+                            counter.textContent = target.toLocaleString();
+                        }
+                    };
+
+                    requestAnimationFrame(updateCounter);
+                });
+            }
+        }
+
+        // Enhanced Bootstrap Features
+        class BootstrapEnhancements {
+            constructor() {
+                this.setupTooltips();
+                this.setupPopovers();
+                this.setupEnhancedModals();
+            }
+
+            setupTooltips() {
+                // Initialize all tooltips
+                const tooltipTriggerList = [].slice.call(document.querySelectorAll('[data-bs-toggle="tooltip"]'));
+                tooltipTriggerList.map(tooltipTriggerEl => new bootstrap.Tooltip(tooltipTriggerEl));
+            }
+
+            setupPopovers() {
+                // Initialize all popovers
+                const popoverTriggerList = [].slice.call(document.querySelectorAll('[data-bs-toggle="popover"]'));
+                popoverTriggerList.map(popoverTriggerEl => new bootstrap.Popover(popoverTriggerEl));
+            }
+
+            setupEnhancedModals() {
+                // Add backdrop blur when modal opens
+                document.addEventListener('show.bs.modal', () => {
+                    document.body.style.backdropFilter = 'blur(5px)';
+                });
+
+                document.addEventListener('hide.bs.modal', () => {
+                    document.body.style.backdropFilter = '';
+                });
+            }
+        }
+
+        // Initialize everything when DOM is loaded
+        document.addEventListener('DOMContentLoaded', () => {
+            // Initialize all systems
+            window.themeManager = new ThemeManager();
+            window.animationController = new AnimationController();
+            window.bootstrapEnhancements = new BootstrapEnhancements();
+
+            // Show welcome toast
+            setTimeout(() => {
+                const welcomeToast = new bootstrap.Toast(document.getElementById('welcomeToast'));
+                welcomeToast.show();
+            }, 1000);
+
+            // Add ripple effects to buttons
+            document.querySelectorAll('.btn').forEach(button => {
+                button.addEventListener('click', createRippleEffect);
+            });
+        });
+
+        // Global functions
+        function toggleTheme() {
+            window.themeManager.toggleTheme();
+        }
+
+        function createRippleEffect(e) {
+            const button = e.currentTarget;
+            const ripple = document.createElement('span');
+            const rect = button.getBoundingClientRect();
+            const size = Math.max(rect.width, rect.height);
+            const x = e.clientX - rect.left - size / 2;
+            const y = e.clientY - rect.top - size / 2;
+            
+            ripple.style.cssText = `
+                position: absolute;
+                width: ${size}px;
+                height: ${size}px;
+                left: ${x}px;
+                top: ${y}px;
+                background: rgba(255, 255, 255, 0.3);
+                border-radius: 50%;
+                transform: scale(0);
+                animation: ripple 0.6s linear;
+                pointer-events: none;
+            `;
+            
+            button.style.position = 'relative';
+            button.style.overflow = 'hidden';
+            button.appendChild(ripple);
+            
+            setTimeout(() => ripple.remove(), 600);
+        }
+
+        // Add CSS for ripple animation
+        const style = document.createElement('style');
+        style.textContent = `
+            @keyframes ripple {
+                to {
+                    transform: scale(4);
+                    opacity: 0;
+                }
+            }
+        `;
+        document.head.appendChild(style);
+    </script>
+</body>
+</html> 
