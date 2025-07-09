@@ -388,7 +388,7 @@
             <!-- Students -->
             <div class="user-card">
                 <div class="user-icon">👨‍🎓</div>
-                <h2 class="user-title">Students</h2>
+                <h2 class="user-title">Student Portal</h2>
                 <p class="user-description">Access your academic records, course schedules, grades, and campus services.</p>
                 <ul class="user-features">
                     <li>View course schedules and grades</li>
@@ -397,17 +397,43 @@
                     <li>Connect with faculty and advisors</li>
                     <li>Campus news and announcements</li>
                 </ul>
-                <form action="/" method="POST" style="margin-bottom: 10px;">
-                    <input type="hidden" name="student_id" value="alice123">
-                    <input type="hidden" name="password" value="student123">
-                    <button type="submit" class="btn">Quick Access - Alice</button>
+                
+                <!-- Student Login Form -->
+                <form action="/" method="POST" style="margin-bottom: 15px;" id="studentLoginForm">
+                    <div style="display: flex; flex-direction: column; gap: 10px; margin-bottom: 15px;">
+                        <input type="text" name="student_id" placeholder="Student ID (e.g., alice123)" 
+                               style="padding: 10px; border: 2px solid #e2e8f0; border-radius: 8px; font-size: 14px;"
+                               required>
+                        <input type="password" name="password" placeholder="Password" 
+                               style="padding: 10px; border: 2px solid #e2e8f0; border-radius: 8px; font-size: 14px;"
+                               required>
+                    </div>
+                    <button type="submit" class="btn">🎓 Access Student Portal</button>
                 </form>
-                <a href="/course_catalog" class="btn btn-secondary">Course Catalog</a>
+                
+                <!-- Quick Access Buttons -->
+                <div style="display: flex; flex-direction: column; gap: 8px; margin-bottom: 15px;">
+                    <form action="/" method="POST" style="margin: 0;">
+                        <input type="hidden" name="student_id" value="alice123">
+                        <input type="hidden" name="password" value="student123">
+                        <button type="submit" class="btn btn-secondary" style="font-size: 13px; padding: 8px 15px;">Quick Login - Alice Johnson</button>
+                    </form>
+                    <form action="/" method="POST" style="margin: 0;">
+                        <input type="hidden" name="student_id" value="bob456">
+                        <input type="hidden" name="password" value="student456">
+                        <button type="submit" class="btn btn-secondary" style="font-size: 13px; padding: 8px 15px;">Quick Login - Bob Smith</button>
+                    </form>
+                </div>
+                
+                <a href="/course_catalog" class="btn btn-secondary">Browse Course Catalog</a>
+                
                 <div class="demo-credentials">
-                    <div class="demo-title">Demo Accounts:</div>
+                    <div class="demo-title">Demo Student Accounts:</div>
                     <div class="demo-account">alice123 / student123</div>
                     <div class="demo-account">bob456 / student456</div>
                     <div class="demo-account">charlie789 / student789</div>
+                    <div class="demo-account">diana012 / student012</div>
+                    <div class="demo-account">emma345 / student345</div>
                 </div>
             </div>
 
@@ -649,7 +675,133 @@
                     }, 150);
                 });
             });
+
+            // Enhanced Student Portal functionality
+            const studentLoginForm = document.getElementById('studentLoginForm');
+            if (studentLoginForm) {
+                // Auto-fill demo credentials when clicking on demo accounts
+                const demoAccounts = document.querySelectorAll('.demo-account');
+                demoAccounts.forEach(account => {
+                    account.style.cursor = 'pointer';
+                    account.title = 'Click to auto-fill login form';
+                    account.addEventListener('click', function() {
+                        const accountText = this.textContent.trim();
+                        const [username, password] = accountText.split(' / ');
+                        
+                        const usernameInput = studentLoginForm.querySelector('input[name="student_id"]');
+                        const passwordInput = studentLoginForm.querySelector('input[name="password"]');
+                        
+                        if (usernameInput && passwordInput) {
+                            usernameInput.value = username;
+                            passwordInput.value = password;
+                            
+                            // Add visual feedback
+                            this.style.background = 'rgba(102, 126, 234, 0.3)';
+                            setTimeout(() => {
+                                this.style.background = '';
+                            }, 500);
+                            
+                            // Focus on submit button
+                            const submitBtn = studentLoginForm.querySelector('button[type="submit"]');
+                            if (submitBtn) {
+                                submitBtn.focus();
+                            }
+                        }
+                    });
+                });
+
+                // Add form validation and loading state
+                studentLoginForm.addEventListener('submit', function(e) {
+                    const submitBtn = this.querySelector('button[type="submit"]');
+                    const originalText = submitBtn.textContent;
+                    
+                    // Add loading state
+                    submitBtn.textContent = '🔄 Logging in...';
+                    submitBtn.disabled = true;
+                    
+                    // Restore button after a delay (in case of form errors)
+                    setTimeout(() => {
+                        if (submitBtn.disabled) {
+                            submitBtn.textContent = originalText;
+                            submitBtn.disabled = false;
+                        }
+                    }, 5000);
+                });
+
+                // Add input focus effects
+                const inputs = studentLoginForm.querySelectorAll('input');
+                inputs.forEach(input => {
+                    input.addEventListener('focus', function() {
+                        this.style.borderColor = '#667eea';
+                        this.style.boxShadow = '0 0 0 3px rgba(102, 126, 234, 0.1)';
+                    });
+                    
+                    input.addEventListener('blur', function() {
+                        this.style.borderColor = '#e2e8f0';
+                        this.style.boxShadow = '';
+                    });
+                });
+            }
+
+            // Add hover effects to user cards
+            const userCards = document.querySelectorAll('.user-card');
+            userCards.forEach(card => {
+                card.addEventListener('mouseenter', function() {
+                    this.style.transition = 'all 0.3s ease';
+                });
+            });
         });
+
+        // Student Portal Helper Functions
+        function quickLoginStudent(studentId, password) {
+            const form = document.createElement('form');
+            form.method = 'POST';
+            form.action = '/';
+            
+            const studentIdInput = document.createElement('input');
+            studentIdInput.type = 'hidden';
+            studentIdInput.name = 'student_id';
+            studentIdInput.value = studentId;
+            
+            const passwordInput = document.createElement('input');
+            passwordInput.type = 'hidden';
+            passwordInput.name = 'password';
+            passwordInput.value = password;
+            
+            form.appendChild(studentIdInput);
+            form.appendChild(passwordInput);
+            document.body.appendChild(form);
+            form.submit();
+        }
+
+        // Show flash messages if any
+        function showFlashMessage(message, type = 'info') {
+            const flashDiv = document.createElement('div');
+            flashDiv.style.cssText = `
+                position: fixed;
+                top: 20px;
+                right: 20px;
+                background: ${type === 'error' ? '#ef4444' : '#667eea'};
+                color: white;
+                padding: 15px 20px;
+                border-radius: 10px;
+                box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+                z-index: 10000;
+                font-weight: 600;
+                max-width: 400px;
+            `;
+            flashDiv.textContent = message;
+            
+            document.body.appendChild(flashDiv);
+            
+            setTimeout(() => {
+                flashDiv.style.opacity = '0';
+                flashDiv.style.transform = 'translateX(100%)';
+                setTimeout(() => {
+                    document.body.removeChild(flashDiv);
+                }, 300);
+            }, 3000);
+        }
     </script>
 </body>
 </html> 
