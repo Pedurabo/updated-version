@@ -1442,28 +1442,221 @@ if FLASK_AVAILABLE:
             return redirect(url_for('home'))
 
     @app.route('/registrar_dashboard')
+    @app.route('/registrar_management')
     def registrar_dashboard():
-        """Enhanced Registrar dashboard"""
+        """Comprehensive Registrar Management Dashboard"""
         if not session.get('is_logged_in') or session.get('user_type') != 'registrar':
             flash('Please log in to access the registrar dashboard.', 'error')
             return redirect(url_for('home'))
         
-        # Registrar statistics
+        # Enhanced registrar statistics
         registrar_stats = {
             'total_students': len(students),
-            'total_courses': len(courses),
+            'active_courses': len(courses),
+            'pending_registrations': 42,
+            'transcript_requests': 18,
             'transcripts_processed': 89,
             'enrollments_pending': 15,
             'degrees_awarded': 156,
-            'academic_standing_reviews': 8
+            'academic_standing_reviews': 8,
+            'graduate_candidates': 25,
+            'holds_placed': 8
         }
         
         return render_template('registrar_management_dashboard.html',
-                             registrar_stats=registrar_stats,
+                             stats=registrar_stats,
                              students=students,
                              courses=courses,
                              user_name=session.get('staff_name'),
                              role=session.get('role'))
+
+    # ============= REGISTRAR API ENDPOINTS =============
+    
+    @app.route('/api/registrar/students')
+    def get_registrar_students():
+        """Get all student records for registrar"""
+        if not session.get('is_logged_in') or session.get('user_type') != 'registrar':
+            return jsonify({'error': 'Unauthorized'}), 403
+        
+        # Enhanced student data with academic records
+        enhanced_students = []
+        for student in students:
+            enhanced_student = {
+                **student,
+                'email': f"{student['name'].lower().replace(' ', '.')}@waldorf.edu",
+                'phone': f"(555) {random.randint(100, 999)}-{random.randint(1000, 9999)}",
+                'enrollment_date': '2022-08-15',
+                'expected_graduation': '2026-05-15',
+                'academic_standing': 'Good Standing',
+                'advisor': random.choice(['Dr. Smith', 'Dr. Johnson', 'Dr. Williams']),
+                'holds': []
+            }
+            enhanced_students.append(enhanced_student)
+        
+        return jsonify({
+            'success': True,
+            'students': enhanced_students,
+            'total_count': len(enhanced_students)
+        })
+
+    @app.route('/api/registrar/student/<student_id>/update', methods=['POST'])
+    def update_student_record(student_id):
+        """Update student record"""
+        if not session.get('is_logged_in') or session.get('user_type') != 'registrar':
+            return jsonify({'error': 'Unauthorized'}), 403
+        
+        try:
+            data = request.get_json()
+            student = next((s for s in students if s['id'] == student_id), None)
+            
+            if not student:
+                return jsonify({'error': 'Student not found'}), 404
+            
+            # Update student record
+            updatable_fields = ['name', 'major', 'year', 'gpa', 'status']
+            for field in updatable_fields:
+                if field in data:
+                    student[field] = data[field]
+            
+            print(f"📝 REGISTRAR: {session.get('staff_name')} updated student {student_id}")
+            
+            return jsonify({
+                'success': True,
+                'message': f'Student record updated successfully',
+                'student': student
+            })
+            
+        except Exception as e:
+            return jsonify({'error': str(e)}), 500
+
+    @app.route('/api/registrar/transcripts')
+    def get_transcript_requests():
+        """Get pending transcript requests"""
+        if not session.get('is_logged_in') or session.get('user_type') != 'registrar':
+            return jsonify({'error': 'Unauthorized'}), 403
+        
+        transcript_requests = [
+            {
+                'id': 'TR001',
+                'student_name': 'Alice Johnson',
+                'type': 'Official',
+                'status': 'Pending',
+                'request_date': '2024-12-15',
+                'priority': 'High'
+            },
+            {
+                'id': 'TR002',
+                'student_name': 'Bob Smith',
+                'type': 'Unofficial',
+                'status': 'Completed',
+                'request_date': '2024-12-14',
+                'priority': 'Normal'
+            }
+        ]
+        
+        return jsonify({
+            'success': True,
+            'requests': transcript_requests,
+            'total_count': len(transcript_requests)
+        })
+
+    @app.route('/api/registrar/transcript/<request_id>/process', methods=['POST'])
+    def process_transcript_request(request_id):
+        """Process transcript request"""
+        if not session.get('is_logged_in') or session.get('user_type') != 'registrar':
+            return jsonify({'error': 'Unauthorized'}), 403
+        
+        try:
+            data = request.get_json()
+            action = data.get('action', 'approve')
+            
+            print(f"📄 REGISTRAR: {session.get('staff_name')} {action}d transcript request {request_id}")
+            
+            return jsonify({
+                'success': True,
+                'message': f'Transcript request {request_id} {action}d successfully'
+            })
+            
+        except Exception as e:
+            return jsonify({'error': str(e)}), 500
+
+    @app.route('/api/registrar/registration/queue')
+    def get_registration_queue():
+        """Get pending registration requests"""
+        if not session.get('is_logged_in') or session.get('user_type') != 'registrar':
+            return jsonify({'error': 'Unauthorized'}), 403
+        
+        registration_queue = [
+            {
+                'id': 'REG001',
+                'student_name': 'Charlie Brown',
+                'course_name': 'Introduction to Computer Science',
+                'status': 'Pending',
+                'priority': 'High'
+            },
+            {
+                'id': 'REG002',
+                'student_name': 'Alice Johnson',
+                'course_name': 'Business Management',
+                'status': 'Approved',
+                'priority': 'Normal'
+            }
+        ]
+        
+        return jsonify({
+            'success': True,
+            'registrations': registration_queue,
+            'total_count': len(registration_queue)
+        })
+
+    @app.route('/api/registrar/registration/<registration_id>/process', methods=['POST'])
+    def process_registration(registration_id):
+        """Process registration request"""
+        if not session.get('is_logged_in') or session.get('user_type') != 'registrar':
+            return jsonify({'error': 'Unauthorized'}), 403
+        
+        try:
+            data = request.get_json()
+            action = data.get('action', 'approve')
+            
+            print(f"📝 REGISTRAR: {session.get('staff_name')} {action}d registration {registration_id}")
+            
+            return jsonify({
+                'success': True,
+                'message': f'Registration {registration_id} {action}d successfully'
+            })
+            
+        except Exception as e:
+            return jsonify({'error': str(e)}), 500
+
+    @app.route('/api/registrar/degree_audits')
+    def get_degree_audits():
+        """Get degree audit information"""
+        if not session.get('is_logged_in') or session.get('user_type') != 'registrar':
+            return jsonify({'error': 'Unauthorized'}), 403
+        
+        degree_audits = [
+            {
+                'id': 'DA001',
+                'student_name': 'Bob Smith',
+                'major': 'Business Administration',
+                'completion': 95,
+                'status': 'Ready to Graduate'
+            },
+            {
+                'id': 'DA002',
+                'student_name': 'Alice Johnson',
+                'major': 'Computer Science',
+                'completion': 75,
+                'status': 'In Progress'
+            }
+        ]
+        
+        return jsonify({
+            'success': True,
+            'audits': degree_audits,
+            'total_count': len(degree_audits)
+        })
 
     @app.route('/hr_login', methods=['POST'])
     def hr_login():

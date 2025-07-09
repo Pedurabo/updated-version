@@ -1,0 +1,877 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Registrar Management - Waldorf University</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%);
+            min-height: 100vh;
+            color: #e2e8f0;
+        }
+
+        .header {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(20px);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+            padding: 15px 0;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .header-container {
+            max-width: 1400px;
+            margin: 0 auto;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0 20px;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .logo-icon {
+            width: 50px;
+            height: 50px;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 24px;
+        }
+
+        .logo-text h1 {
+            color: #e2e8f0;
+            font-size: 1.5rem;
+            font-weight: 700;
+        }
+
+        .logo-text p {
+            color: #a0aec0;
+            font-size: 0.9rem;
+        }
+
+        .user-info {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 30px 20px;
+        }
+
+        .welcome-section {
+            text-align: center;
+            margin-bottom: 40px;
+        }
+
+        .welcome-title {
+            font-size: 2.5rem;
+            font-weight: 800;
+            color: #e2e8f0;
+            margin-bottom: 10px;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin-bottom: 40px;
+        }
+
+        .stat-card {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 16px;
+            padding: 20px;
+            text-align: center;
+            transition: all 0.3s ease;
+        }
+
+        .stat-card:hover {
+            transform: translateY(-5px);
+            background: rgba(255, 255, 255, 0.15);
+        }
+
+        .stat-number {
+            font-size: 2rem;
+            font-weight: 700;
+            margin-bottom: 5px;
+            color: #667eea;
+        }
+
+        .dashboard-grid {
+            display: grid;
+            grid-template-columns: 2fr 1fr;
+            gap: 25px;
+        }
+
+        .dashboard-card {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 20px;
+            padding: 0;
+            overflow: hidden;
+            transition: all 0.3s ease;
+        }
+
+        .card-header {
+            background: linear-gradient(135deg, rgba(102, 126, 234, 0.2), rgba(118, 75, 162, 0.2));
+            padding: 20px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .card-content {
+            padding: 25px;
+        }
+
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 12px 24px;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+            text-decoration: none;
+            border-radius: 12px;
+            font-weight: 600;
+            border: none;
+            cursor: pointer;
+            margin: 5px;
+            transition: all 0.3s ease;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px rgba(102, 126, 234, 0.3);
+        }
+
+        .btn-success { background: linear-gradient(135deg, #4fd1c7, #667eea); }
+        .btn-danger { background: linear-gradient(135deg, #ff6b6b, #ff8e8e); }
+        .btn-warning { background: linear-gradient(135deg, #ffd93d, #ffed4a); color: #1a1a2e; }
+        .btn-secondary { background: rgba(255, 255, 255, 0.1); border: 1px solid rgba(255, 255, 255, 0.2); }
+
+        .search-filter {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+
+        .search-input, .filter-select {
+            background: rgba(255, 255, 255, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: 8px;
+            padding: 12px;
+            color: #e2e8f0;
+            font-size: 1rem;
+        }
+
+        .search-input {
+            flex: 1;
+        }
+
+        .record-item {
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 15px;
+            transition: all 0.3s ease;
+        }
+
+        .record-item:hover {
+            background: rgba(255, 255, 255, 0.1);
+            border-color: rgba(102, 126, 234, 0.5);
+        }
+
+        .modal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.8);
+            display: none;
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+        }
+
+        .modal-content {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: 20px;
+            padding: 40px;
+            max-width: 800px;
+            width: 90%;
+            max-height: 80vh;
+            overflow-y: auto;
+        }
+
+        .form-input {
+            width: 100%;
+            background: rgba(255, 255, 255, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: 8px;
+            padding: 12px;
+            color: #e2e8f0;
+            margin-bottom: 15px;
+        }
+
+        .quick-action {
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 12px;
+            padding: 20px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin-bottom: 15px;
+        }
+
+        .quick-action:hover {
+            background: rgba(255, 255, 255, 0.1);
+            transform: translateY(-3px);
+        }
+
+        .tab-container {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+
+        .tab {
+            padding: 10px 20px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .tab.active {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+        }
+
+        .tab-content {
+            display: none;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        @keyframes fadeInUp {
+            from { opacity: 0; transform: translateY(30px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .dashboard-card {
+            animation: fadeInUp 0.6s ease-out forwards;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        @media (max-width: 768px) {
+            .dashboard-grid { grid-template-columns: 1fr; }
+            .stats-grid { grid-template-columns: repeat(2, 1fr); }
+            .search-filter { flex-direction: column; }
+        }
+    </style>
+</head>
+<body>
+    <!-- Header -->
+    <header class="header">
+        <div class="header-container">
+            <div class="logo">
+                <div class="logo-icon">📋</div>
+                <div class="logo-text">
+                    <h1>Registrar Portal</h1>
+                    <p>Waldorf University</p>
+                </div>
+            </div>
+            <div class="user-info">
+                <div style="text-align: right;">
+                    <div style="color: #e2e8f0; font-weight: 600;">{{ user_name if user_name else 'Registrar' }}</div>
+                    <div style="color: #a0aec0; font-size: 0.85rem;">{{ role if role else 'Office of the Registrar' }}</div>
+                </div>
+                <a href="/" class="btn btn-secondary">← Dashboard</a>
+            </div>
+        </div>
+    </header>
+
+    <div class="container">
+        <!-- Welcome Section -->
+        <div class="welcome-section">
+            <h1 class="welcome-title">Registrar Management System</h1>
+            <p style="color: #a0aec0; font-size: 1.1rem;">Comprehensive student records and academic administration</p>
+        </div>
+
+        <!-- Stats Grid -->
+        <div class="stats-grid">
+            <div class="stat-card">
+                <div class="stat-number">{{ stats.total_students if stats else 1250 }}</div>
+                <div style="color: #a0aec0;">Total Students</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-number">{{ stats.active_courses if stats else 85 }}</div>
+                <div style="color: #a0aec0;">Active Courses</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-number">{{ stats.pending_registrations if stats else 42 }}</div>
+                <div style="color: #a0aec0;">Pending Registrations</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-number">{{ stats.transcript_requests if stats else 18 }}</div>
+                <div style="color: #a0aec0;">Transcript Requests</div>
+            </div>
+        </div>
+
+        <!-- Dashboard Grid -->
+        <div class="dashboard-grid">
+            <!-- Main Content Area -->
+            <div class="dashboard-card">
+                <div class="card-header">
+                    <h3 style="color: #e2e8f0; display: flex; align-items: center; gap: 10px;">
+                        <span style="font-size: 24px;">📊</span>
+                        Academic Records Management
+                    </h3>
+                </div>
+                <div class="card-content">
+                    <!-- Tab Navigation -->
+                    <div class="tab-container">
+                        <div class="tab active" onclick="switchTab('students')">👨‍🎓 Students</div>
+                        <div class="tab" onclick="switchTab('courses')">📚 Courses</div>
+                        <div class="tab" onclick="switchTab('transcripts')">📄 Transcripts</div>
+                        <div class="tab" onclick="switchTab('registration')">📝 Registration</div>
+                        <div class="tab" onclick="switchTab('degrees')">🎓 Degrees</div>
+                    </div>
+
+                    <!-- Students Tab -->
+                    <div class="tab-content active" id="students-tab">
+                        <div class="search-filter">
+                            <input type="text" class="search-input" placeholder="Search students..." onkeyup="searchStudents()">
+                            <select class="filter-select" onchange="filterStudents()">
+                                <option value="all">All Students</option>
+                                <option value="active">Active</option>
+                                <option value="graduated">Graduated</option>
+                                <option value="suspended">Suspended</option>
+                            </select>
+                        </div>
+                        <div id="students-list"></div>
+                    </div>
+
+                    <!-- Courses Tab -->
+                    <div class="tab-content" id="courses-tab">
+                        <div class="search-filter">
+                            <input type="text" class="search-input" placeholder="Search courses...">
+                            <select class="filter-select">
+                                <option value="all">All Semesters</option>
+                                <option value="fall2024">Fall 2024</option>
+                                <option value="spring2025">Spring 2025</option>
+                            </select>
+                        </div>
+                        <div id="courses-list"></div>
+                    </div>
+
+                    <!-- Transcripts Tab -->
+                    <div class="tab-content" id="transcripts-tab">
+                        <div id="transcript-requests"></div>
+                    </div>
+
+                    <!-- Registration Tab -->
+                    <div class="tab-content" id="registration-tab">
+                        <div id="registration-queue"></div>
+                    </div>
+
+                    <!-- Degrees Tab -->
+                    <div class="tab-content" id="degrees-tab">
+                        <div id="degree-audits"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Quick Actions -->
+            <div class="dashboard-card">
+                <div class="card-header">
+                    <h3 style="color: #e2e8f0;">⚡ Quick Actions</h3>
+                </div>
+                <div class="card-content">
+                    <div class="quick-action" onclick="addNewStudent()">
+                        <div style="font-size: 2rem; margin-bottom: 10px;">👨‍🎓</div>
+                        <div style="font-weight: 600; color: #e2e8f0;">Add New Student</div>
+                        <div style="color: #a0aec0; font-size: 0.8rem;">Register new student</div>
+                    </div>
+                    
+                    <div class="quick-action" onclick="processTranscripts()">
+                        <div style="font-size: 2rem; margin-bottom: 10px;">📄</div>
+                        <div style="font-weight: 600; color: #e2e8f0;">Process Transcripts</div>
+                        <div style="color: #a0aec0; font-size: 0.8rem;">Review pending requests</div>
+                    </div>
+                    
+                    <div class="quick-action" onclick="courseScheduling()">
+                        <div style="font-size: 2rem; margin-bottom: 10px;">📅</div>
+                        <div style="font-weight: 600; color: #e2e8f0;">Course Scheduling</div>
+                        <div style="color: #a0aec0; font-size: 0.8rem;">Manage course schedules</div>
+                    </div>
+                    
+                    <div class="quick-action" onclick="degreeAudit()">
+                        <div style="font-size: 2rem; margin-bottom: 10px;">🎓</div>
+                        <div style="font-weight: 600; color: #e2e8f0;">Degree Audit</div>
+                        <div style="color: #a0aec0; font-size: 0.8rem;">Check graduation requirements</div>
+                    </div>
+                    
+                    <div class="quick-action" onclick="generateReports()">
+                        <div style="font-size: 2rem; margin-bottom: 10px;">📊</div>
+                        <div style="font-weight: 600; color: #e2e8f0;">Generate Reports</div>
+                        <div style="color: #a0aec0; font-size: 0.8rem;">Academic analytics</div>
+                    </div>
+                    
+                    <div class="quick-action" onclick="enrollmentManagement()">
+                        <div style="font-size: 2rem; margin-bottom: 10px;">📝</div>
+                        <div style="font-weight: 600; color: #e2e8f0;">Enrollment Management</div>
+                        <div style="color: #a0aec0; font-size: 0.8rem;">Registration oversight</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modals -->
+    <div class="modal" id="studentModal">
+        <div class="modal-content">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+                <h2 style="color: #e2e8f0;">Student Record</h2>
+                <button onclick="closeModal('studentModal')" style="background: none; border: none; color: #a0aec0; font-size: 1.5rem; cursor: pointer;">&times;</button>
+            </div>
+            <div id="studentModalContent"></div>
+        </div>
+    </div>
+
+    <script>
+        // Global variables
+        let studentsData = [];
+        let coursesData = [];
+        let currentTab = 'students';
+
+        // Initialize dashboard
+        document.addEventListener('DOMContentLoaded', function() {
+            loadInitialData();
+            showWelcomeMessage();
+        });
+
+        function showWelcomeMessage() {
+            setTimeout(() => {
+                showNotification('📋 Welcome to Registrar Management Portal!', 'info');
+            }, 1000);
+        }
+
+        function loadInitialData() {
+            // Load sample data
+            studentsData = [
+                {
+                    id: 'WU001',
+                    name: 'Alice Johnson',
+                    email: 'alice.johnson@waldorf.edu',
+                    major: 'Computer Science',
+                    year: 'Junior',
+                    gpa: 3.8,
+                    status: 'Active',
+                    credits: 85,
+                    phone: '(555) 123-4567'
+                },
+                {
+                    id: 'WU002',
+                    name: 'Bob Smith',
+                    email: 'bob.smith@waldorf.edu',
+                    major: 'Business Administration',
+                    year: 'Senior',
+                    gpa: 3.6,
+                    status: 'Active',
+                    credits: 110,
+                    phone: '(555) 234-5678'
+                },
+                {
+                    id: 'WU003',
+                    name: 'Charlie Brown',
+                    email: 'charlie.brown@waldorf.edu',
+                    major: 'Engineering',
+                    year: 'Sophomore',
+                    gpa: 3.9,
+                    status: 'Active',
+                    credits: 55,
+                    phone: '(555) 345-6789'
+                }
+            ];
+
+            coursesData = [
+                {
+                    id: 'CS101',
+                    name: 'Introduction to Computer Science',
+                    instructor: 'Dr. Sarah Wilson',
+                    credits: 3,
+                    capacity: 30,
+                    enrolled: 28,
+                    semester: 'Fall 2024'
+                },
+                {
+                    id: 'BUS201',
+                    name: 'Business Management',
+                    instructor: 'Dr. Michael Johnson',
+                    credits: 4,
+                    capacity: 25,
+                    enrolled: 22,
+                    semester: 'Fall 2024'
+                }
+            ];
+
+            renderStudents();
+        }
+
+        function switchTab(tab) {
+            // Update tab buttons
+            document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+            event.target.classList.add('active');
+
+            // Update tab content
+            document.querySelectorAll('.tab-content').forEach(tc => tc.classList.remove('active'));
+            document.getElementById(tab + '-tab').classList.add('active');
+
+            currentTab = tab;
+
+            // Load tab-specific data
+            switch(tab) {
+                case 'students':
+                    renderStudents();
+                    break;
+                case 'courses':
+                    renderCourses();
+                    break;
+                case 'transcripts':
+                    renderTranscripts();
+                    break;
+                case 'registration':
+                    renderRegistration();
+                    break;
+                case 'degrees':
+                    renderDegreeAudits();
+                    break;
+            }
+        }
+
+        function renderStudents() {
+            const container = document.getElementById('students-list');
+            container.innerHTML = studentsData.map(student => `
+                <div class="record-item" onclick="viewStudent('${student.id}')">
+                    <div style="display: flex; justify-content: space-between; align-items: center;">
+                        <div>
+                            <h4 style="color: #e2e8f0; margin-bottom: 5px;">${student.name}</h4>
+                            <div style="color: #a0aec0; font-size: 0.9rem;">
+                                📧 ${student.email} | 🎓 ${student.major} | 📊 GPA: ${student.gpa}
+                            </div>
+                            <div style="color: #a0aec0; font-size: 0.9rem; margin-top: 5px;">
+                                📚 Credits: ${student.credits} | Status: ${student.status}
+                            </div>
+                        </div>
+                        <div style="display: flex; gap: 10px;">
+                            <button class="btn btn-secondary" onclick="editStudent('${student.id}'); event.stopPropagation();">✏️ Edit</button>
+                            <button class="btn btn-success" onclick="viewTranscript('${student.id}'); event.stopPropagation();">📄 Transcript</button>
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function renderCourses() {
+            const container = document.getElementById('courses-list');
+            container.innerHTML = coursesData.map(course => `
+                <div class="record-item">
+                    <div style="display: flex; justify-content: space-between; align-items: center;">
+                        <div>
+                            <h4 style="color: #e2e8f0; margin-bottom: 5px;">${course.name} (${course.id})</h4>
+                            <div style="color: #a0aec0; font-size: 0.9rem;">
+                                👨‍🏫 ${course.instructor} | 📚 ${course.credits} Credits
+                            </div>
+                            <div style="color: #a0aec0; font-size: 0.9rem; margin-top: 5px;">
+                                👥 ${course.enrolled}/${course.capacity} Students | 📅 ${course.semester}
+                            </div>
+                        </div>
+                        <div style="display: flex; gap: 10px;">
+                            <button class="btn btn-secondary" onclick="manageCourse('${course.id}')">⚙️ Manage</button>
+                            <button class="btn btn-success" onclick="viewEnrollment('${course.id}')">👥 Enrollment</button>
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function renderTranscripts() {
+            const container = document.getElementById('transcript-requests');
+            const requests = [
+                { id: 'TR001', student: 'Alice Johnson', type: 'Official', status: 'Pending', date: '2024-12-15' },
+                { id: 'TR002', student: 'Bob Smith', type: 'Unofficial', status: 'Completed', date: '2024-12-14' }
+            ];
+
+            container.innerHTML = requests.map(req => `
+                <div class="record-item">
+                    <div style="display: flex; justify-content: space-between; align-items: center;">
+                        <div>
+                            <h4 style="color: #e2e8f0; margin-bottom: 5px;">Request ${req.id}</h4>
+                            <div style="color: #a0aec0; font-size: 0.9rem;">
+                                👨‍🎓 ${req.student} | 📄 ${req.type} Transcript
+                            </div>
+                            <div style="color: #a0aec0; font-size: 0.9rem; margin-top: 5px;">
+                                📅 ${req.date} | Status: ${req.status}
+                            </div>
+                        </div>
+                        <div style="display: flex; gap: 10px;">
+                            <button class="btn btn-success" onclick="processTranscript('${req.id}')">✅ Process</button>
+                            <button class="btn btn-secondary" onclick="viewRequest('${req.id}')">👁️ View</button>
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function renderRegistration() {
+            const container = document.getElementById('registration-queue');
+            const registrations = [
+                { id: 'REG001', student: 'Charlie Brown', course: 'CS101', status: 'Pending', priority: 'High' },
+                { id: 'REG002', student: 'Alice Johnson', course: 'BUS201', status: 'Approved', priority: 'Normal' }
+            ];
+
+            container.innerHTML = registrations.map(reg => `
+                <div class="record-item">
+                    <div style="display: flex; justify-content: space-between; align-items: center;">
+                        <div>
+                            <h4 style="color: #e2e8f0; margin-bottom: 5px;">Registration ${reg.id}</h4>
+                            <div style="color: #a0aec0; font-size: 0.9rem;">
+                                👨‍🎓 ${reg.student} → 📚 ${reg.course}
+                            </div>
+                            <div style="color: #a0aec0; font-size: 0.9rem; margin-top: 5px;">
+                                Status: ${reg.status} | Priority: ${reg.priority}
+                            </div>
+                        </div>
+                        <div style="display: flex; gap: 10px;">
+                            <button class="btn btn-success" onclick="approveRegistration('${reg.id}')">✅ Approve</button>
+                            <button class="btn btn-danger" onclick="denyRegistration('${reg.id}')">❌ Deny</button>
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function renderDegreeAudits() {
+            const container = document.getElementById('degree-audits');
+            const audits = [
+                { id: 'DA001', student: 'Bob Smith', major: 'Business', completion: 95, status: 'Ready to Graduate' },
+                { id: 'DA002', student: 'Alice Johnson', major: 'Computer Science', completion: 75, status: 'In Progress' }
+            ];
+
+            container.innerHTML = audits.map(audit => `
+                <div class="record-item">
+                    <div style="display: flex; justify-content: space-between; align-items: center;">
+                        <div>
+                            <h4 style="color: #e2e8f0; margin-bottom: 5px;">${audit.student}</h4>
+                            <div style="color: #a0aec0; font-size: 0.9rem;">
+                                🎓 ${audit.major} | Completion: ${audit.completion}%
+                            </div>
+                            <div style="color: #a0aec0; font-size: 0.9rem; margin-top: 5px;">
+                                Status: ${audit.status}
+                            </div>
+                        </div>
+                        <div style="display: flex; gap: 10px;">
+                            <button class="btn btn-success" onclick="viewDegreeAudit('${audit.id}')">📊 View Audit</button>
+                            <button class="btn btn-secondary" onclick="generateDiploma('${audit.id}')">🎓 Diploma</button>
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        // Quick Action Functions
+        function addNewStudent() {
+            const modal = document.getElementById('studentModal');
+            const content = document.getElementById('studentModalContent');
+            
+            content.innerHTML = `
+                <form onsubmit="saveNewStudent(event)">
+                    <h3 style="color: #e2e8f0; margin-bottom: 20px;">Add New Student</h3>
+                    <input type="text" class="form-input" placeholder="Full Name" required>
+                    <input type="email" class="form-input" placeholder="Email Address" required>
+                    <input type="text" class="form-input" placeholder="Student ID" required>
+                    <select class="form-input" required>
+                        <option value="">Select Major</option>
+                        <option value="Computer Science">Computer Science</option>
+                        <option value="Business Administration">Business Administration</option>
+                        <option value="Engineering">Engineering</option>
+                        <option value="Psychology">Psychology</option>
+                    </select>
+                    <input type="tel" class="form-input" placeholder="Phone Number" required>
+                    <div style="display: flex; gap: 15px; margin-top: 20px;">
+                        <button type="submit" class="btn">💾 Save Student</button>
+                        <button type="button" class="btn btn-secondary" onclick="closeModal('studentModal')">Cancel</button>
+                    </div>
+                </form>
+            `;
+            
+            modal.style.display = 'flex';
+        }
+
+        function processTranscripts() {
+            showNotification('📄 Processing transcript requests...', 'info');
+            setTimeout(() => {
+                showNotification('✅ All pending transcripts processed!', 'success');
+            }, 2000);
+        }
+
+        function courseScheduling() {
+            showNotification('📅 Opening course scheduling system...', 'info');
+        }
+
+        function degreeAudit() {
+            showNotification('🎓 Running degree audit checks...', 'info');
+        }
+
+        function generateReports() {
+            showNotification('📊 Generating academic reports...', 'info');
+            setTimeout(() => {
+                showNotification('✅ Reports generated successfully!', 'success');
+            }, 3000);
+        }
+
+        function enrollmentManagement() {
+            showNotification('📝 Opening enrollment management...', 'info');
+        }
+
+        function viewStudent(studentId) {
+            const student = studentsData.find(s => s.id === studentId);
+            if (!student) return;
+
+            const modal = document.getElementById('studentModal');
+            const content = document.getElementById('studentModalContent');
+            
+            content.innerHTML = `
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px;">
+                    <div>
+                        <h3 style="color: #e2e8f0; margin-bottom: 15px;">Student Information</h3>
+                        <div style="background: rgba(255,255,255,0.05); padding: 15px; border-radius: 10px;">
+                            <div><strong>Name:</strong> ${student.name}</div>
+                            <div><strong>ID:</strong> ${student.id}</div>
+                            <div><strong>Email:</strong> ${student.email}</div>
+                            <div><strong>Phone:</strong> ${student.phone}</div>
+                            <div><strong>Major:</strong> ${student.major}</div>
+                            <div><strong>Year:</strong> ${student.year}</div>
+                        </div>
+                    </div>
+                    <div>
+                        <h3 style="color: #e2e8f0; margin-bottom: 15px;">Academic Standing</h3>
+                        <div style="background: rgba(255,255,255,0.05); padding: 15px; border-radius: 10px;">
+                            <div><strong>GPA:</strong> ${student.gpa}</div>
+                            <div><strong>Credits:</strong> ${student.credits}</div>
+                            <div><strong>Status:</strong> ${student.status}</div>
+                        </div>
+                    </div>
+                </div>
+                <div style="margin-top: 20px; display: flex; gap: 15px;">
+                    <button class="btn" onclick="editStudent('${student.id}')">✏️ Edit Record</button>
+                    <button class="btn btn-success" onclick="viewTranscript('${student.id}')">📄 View Transcript</button>
+                    <button class="btn btn-secondary" onclick="closeModal('studentModal')">Close</button>
+                </div>
+            `;
+            
+            modal.style.display = 'flex';
+        }
+
+        function closeModal(modalId) {
+            document.getElementById(modalId).style.display = 'none';
+        }
+
+        function showNotification(message, type = 'info') {
+            const colors = {
+                'info': 'rgba(102, 126, 234, 0.2)',
+                'success': 'rgba(76, 209, 199, 0.2)',
+                'warning': 'rgba(255, 217, 61, 0.2)',
+                'error': 'rgba(255, 107, 107, 0.2)'
+            };
+            
+            const notification = document.createElement('div');
+            notification.style.cssText = `
+                position: fixed;
+                top: 20px;
+                right: 20px;
+                background: ${colors[type]};
+                backdrop-filter: blur(20px);
+                border: 1px solid rgba(255, 255, 255, 0.2);
+                border-radius: 12px;
+                padding: 15px 20px;
+                color: #e2e8f0;
+                font-weight: 500;
+                z-index: 1000;
+                transform: translateX(400px);
+                transition: transform 0.3s ease;
+                cursor: pointer;
+                max-width: 350px;
+            `;
+            notification.textContent = message;
+            document.body.appendChild(notification);
+
+            setTimeout(() => notification.style.transform = 'translateX(0)', 100);
+
+            notification.addEventListener('click', function() {
+                this.style.transform = 'translateX(400px)';
+                setTimeout(() => document.body.removeChild(this), 300);
+            });
+
+            setTimeout(() => {
+                notification.style.transform = 'translateX(400px)';
+                setTimeout(() => document.body.removeChild(notification), 300);
+            }, 5000);
+        }
+
+        // Additional functionality stubs
+        function searchStudents() { /* Implementation */ }
+        function filterStudents() { /* Implementation */ }
+        function editStudent(id) { showNotification('✏️ Opening student editor...', 'info'); }
+        function viewTranscript(id) { showNotification('📄 Generating transcript...', 'info'); }
+        function manageCourse(id) { showNotification('⚙️ Opening course management...', 'info'); }
+        function viewEnrollment(id) { showNotification('👥 Loading enrollment data...', 'info'); }
+        function processTranscript(id) { showNotification('✅ Transcript processed!', 'success'); }
+        function viewRequest(id) { showNotification('👁️ Viewing request details...', 'info'); }
+        function approveRegistration(id) { showNotification('✅ Registration approved!', 'success'); }
+        function denyRegistration(id) { showNotification('❌ Registration denied!', 'warning'); }
+        function viewDegreeAudit(id) { showNotification('📊 Loading degree audit...', 'info'); }
+        function generateDiploma(id) { showNotification('🎓 Generating diploma...', 'info'); }
+        function saveNewStudent(event) { 
+            event.preventDefault(); 
+            showNotification('💾 Student record saved!', 'success'); 
+            closeModal('studentModal');
+        }
+    </script>
+</body>
+</html> 
