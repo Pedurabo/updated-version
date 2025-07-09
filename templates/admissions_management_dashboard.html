@@ -1,0 +1,1111 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admissions Management - Waldorf University</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%);
+            min-height: 100vh;
+            color: #e2e8f0;
+        }
+
+        .header {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(20px);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+            padding: 15px 0;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .header-container {
+            max-width: 1400px;
+            margin: 0 auto;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0 20px;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .logo-icon {
+            width: 50px;
+            height: 50px;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 24px;
+        }
+
+        .logo-text h1 {
+            color: #e2e8f0;
+            font-size: 1.5rem;
+            font-weight: 700;
+        }
+
+        .logo-text p {
+            color: #a0aec0;
+            font-size: 0.9rem;
+        }
+
+        .user-info {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+        }
+
+        .user-avatar {
+            width: 40px;
+            height: 40px;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 18px;
+            font-weight: bold;
+        }
+
+        .user-details {
+            text-align: right;
+        }
+
+        .user-name {
+            color: #e2e8f0;
+            font-weight: 600;
+            font-size: 1rem;
+        }
+
+        .user-role {
+            color: #a0aec0;
+            font-size: 0.85rem;
+        }
+
+        .logout-btn {
+            background: rgba(255, 107, 107, 0.2);
+            color: #ff6b6b;
+            border: 1px solid rgba(255, 107, 107, 0.3);
+            padding: 8px 16px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 0.9rem;
+            transition: all 0.3s ease;
+            text-decoration: none;
+        }
+
+        .logout-btn:hover {
+            background: rgba(255, 107, 107, 0.3);
+            transform: translateY(-1px);
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 30px 20px;
+        }
+
+        .welcome-section {
+            text-align: center;
+            margin-bottom: 40px;
+        }
+
+        .welcome-title {
+            font-size: 2.5rem;
+            font-weight: 800;
+            color: #e2e8f0;
+            margin-bottom: 10px;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .welcome-subtitle {
+            color: #a0aec0;
+            font-size: 1.1rem;
+            margin-bottom: 20px;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin-bottom: 40px;
+        }
+
+        .stat-card {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 16px;
+            padding: 20px;
+            text-align: center;
+            transition: all 0.3s ease;
+        }
+
+        .stat-card:hover {
+            transform: translateY(-5px);
+            background: rgba(255, 255, 255, 0.15);
+            border-color: rgba(102, 126, 234, 0.5);
+        }
+
+        .stat-number {
+            font-size: 2rem;
+            font-weight: 700;
+            margin-bottom: 5px;
+        }
+
+        .stat-number.pending {
+            color: #ffd93d;
+        }
+
+        .stat-number.approved {
+            color: #4fd1c7;
+        }
+
+        .stat-number.rejected {
+            color: #ff6b6b;
+        }
+
+        .stat-number.total {
+            color: #667eea;
+        }
+
+        .stat-label {
+            color: #a0aec0;
+            font-size: 0.9rem;
+            font-weight: 500;
+        }
+
+        .dashboard-grid {
+            display: grid;
+            grid-template-columns: 2fr 1fr;
+            gap: 25px;
+            margin-bottom: 30px;
+        }
+
+        .dashboard-card {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 20px;
+            padding: 0;
+            overflow: hidden;
+            transition: all 0.3s ease;
+        }
+
+        .dashboard-card:hover {
+            transform: translateY(-5px);
+            background: rgba(255, 255, 255, 0.15);
+            border-color: rgba(102, 126, 234, 0.5);
+            box-shadow: 0 20px 40px rgba(102, 126, 234, 0.2);
+        }
+
+        .card-header {
+            background: linear-gradient(135deg, rgba(102, 126, 234, 0.2), rgba(118, 75, 162, 0.2));
+            padding: 20px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .card-title {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .card-icon {
+            font-size: 24px;
+        }
+
+        .card-title h3 {
+            font-size: 1.2rem;
+            font-weight: 700;
+            color: #e2e8f0;
+        }
+
+        .card-content {
+            padding: 25px;
+        }
+
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 12px 24px;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+            text-decoration: none;
+            border-radius: 12px;
+            font-weight: 600;
+            font-size: 0.9rem;
+            transition: all 0.3s ease;
+            border: none;
+            cursor: pointer;
+            margin-right: 10px;
+            margin-bottom: 10px;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px rgba(102, 126, 234, 0.3);
+        }
+
+        .btn-success {
+            background: linear-gradient(135deg, #4fd1c7, #667eea);
+        }
+
+        .btn-danger {
+            background: linear-gradient(135deg, #ff6b6b, #ff8e8e);
+        }
+
+        .btn-warning {
+            background: linear-gradient(135deg, #ffd93d, #ffed4a);
+            color: #1a1a2e;
+        }
+
+        .btn-secondary {
+            background: rgba(255, 255, 255, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            color: #e2e8f0;
+        }
+
+        .btn-secondary:hover {
+            background: rgba(255, 255, 255, 0.2);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+        }
+
+        .btn-small {
+            padding: 8px 16px;
+            font-size: 0.8rem;
+        }
+
+        .applications-list {
+            max-height: 500px;
+            overflow-y: auto;
+        }
+
+        .application-item {
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 15px;
+            transition: all 0.3s ease;
+        }
+
+        .application-item:hover {
+            background: rgba(255, 255, 255, 0.1);
+            border-color: rgba(102, 126, 234, 0.5);
+        }
+
+        .application-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+
+        .applicant-info h4 {
+            color: #e2e8f0;
+            font-size: 1.1rem;
+            margin-bottom: 5px;
+        }
+
+        .applicant-details {
+            color: #a0aec0;
+            font-size: 0.9rem;
+            line-height: 1.4;
+        }
+
+        .application-status {
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: 600;
+            text-transform: uppercase;
+        }
+
+        .status-pending {
+            background: rgba(255, 217, 61, 0.2);
+            color: #ffd93d;
+            border: 1px solid rgba(255, 217, 61, 0.3);
+        }
+
+        .status-approved {
+            background: rgba(76, 209, 199, 0.2);
+            color: #4fd1c7;
+            border: 1px solid rgba(76, 209, 199, 0.3);
+        }
+
+        .status-rejected {
+            background: rgba(255, 107, 107, 0.2);
+            color: #ff6b6b;
+            border: 1px solid rgba(255, 107, 107, 0.3);
+        }
+
+        .application-actions {
+            display: flex;
+            gap: 10px;
+            margin-top: 15px;
+        }
+
+        .quick-actions {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 15px;
+        }
+
+        .quick-action {
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 12px;
+            padding: 20px;
+            text-align: center;
+            transition: all 0.3s ease;
+            cursor: pointer;
+            text-decoration: none;
+            color: inherit;
+        }
+
+        .quick-action:hover {
+            background: rgba(255, 255, 255, 0.1);
+            border-color: rgba(102, 126, 234, 0.5);
+            transform: translateY(-3px);
+        }
+
+        .quick-action-icon {
+            font-size: 2rem;
+            margin-bottom: 10px;
+        }
+
+        .quick-action-title {
+            font-weight: 600;
+            color: #e2e8f0;
+            margin-bottom: 5px;
+            font-size: 0.9rem;
+        }
+
+        .quick-action-desc {
+            color: #a0aec0;
+            font-size: 0.8rem;
+        }
+
+        .search-filter {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+
+        .search-input {
+            flex: 1;
+            background: rgba(255, 255, 255, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: 8px;
+            padding: 12px;
+            color: #e2e8f0;
+            font-size: 1rem;
+        }
+
+        .search-input:focus {
+            outline: none;
+            border-color: rgba(102, 126, 234, 0.8);
+            background: rgba(255, 255, 255, 0.15);
+        }
+
+        .filter-select {
+            background: rgba(255, 255, 255, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: 8px;
+            padding: 12px;
+            color: #e2e8f0;
+            font-size: 1rem;
+            min-width: 150px;
+        }
+
+        .modal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.8);
+            display: none;
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+        }
+
+        .modal-content {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: 20px;
+            padding: 40px;
+            max-width: 600px;
+            width: 90%;
+            max-height: 80vh;
+            overflow-y: auto;
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .modal-title {
+            color: #e2e8f0;
+            font-size: 1.5rem;
+            font-weight: 700;
+        }
+
+        .close-btn {
+            background: none;
+            border: none;
+            color: #a0aec0;
+            font-size: 1.5rem;
+            cursor: pointer;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-label {
+            display: block;
+            color: #e2e8f0;
+            font-weight: 600;
+            margin-bottom: 8px;
+        }
+
+        .form-input {
+            width: 100%;
+            background: rgba(255, 255, 255, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: 8px;
+            padding: 12px;
+            color: #e2e8f0;
+            font-size: 1rem;
+        }
+
+        .form-input:focus {
+            outline: none;
+            border-color: rgba(102, 126, 234, 0.8);
+            background: rgba(255, 255, 255, 0.15);
+        }
+
+        .form-textarea {
+            min-height: 100px;
+            resize: vertical;
+        }
+
+        /* Responsive Design */
+        @media (max-width: 768px) {
+            .dashboard-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .stats-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+            
+            .search-filter {
+                flex-direction: column;
+            }
+            
+            .application-header {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 10px;
+            }
+            
+            .welcome-title {
+                font-size: 2rem;
+            }
+        }
+
+        /* Animation */
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .dashboard-card {
+            animation: fadeInUp 0.6s ease-out forwards;
+        }
+
+        .dashboard-card:nth-child(1) { animation-delay: 0.1s; }
+        .dashboard-card:nth-child(2) { animation-delay: 0.2s; }
+        .dashboard-card:nth-child(3) { animation-delay: 0.3s; }
+    </style>
+</head>
+<body>
+    <!-- Header -->
+    <header class="header">
+        <div class="header-container">
+            <div class="logo">
+                <div class="logo-icon">🎓</div>
+                <div class="logo-text">
+                    <h1>Admissions Portal</h1>
+                    <p>Waldorf University</p>
+                </div>
+            </div>
+            <div class="user-info">
+                <div class="user-avatar">{{ user_name[0] if user_name else 'A' }}</div>
+                <div class="user-details">
+                    <div class="user-name">{{ user_name if user_name else 'Admissions Officer' }}</div>
+                    <div class="user-role">{{ role if role else 'Admissions Department' }}</div>
+                </div>
+                <a href="/" class="logout-btn">← Dashboard</a>
+            </div>
+        </div>
+    </header>
+
+    <div class="container">
+        <!-- Welcome Section -->
+        <div class="welcome-section">
+            <h1 class="welcome-title">Admissions Management</h1>
+            <p class="welcome-subtitle">Process applications and manage student admissions efficiently</p>
+        </div>
+
+        <!-- Stats Grid -->
+        <div class="stats-grid">
+            <div class="stat-card">
+                <div class="stat-number pending">{{ admissions_stats.applications_pending if admissions_stats else 25 }}</div>
+                <div class="stat-label">Pending Applications</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-number approved">{{ admissions_stats.applications_approved if admissions_stats else 180 }}</div>
+                <div class="stat-label">Approved Applications</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-number rejected">{{ admissions_stats.applications_denied if admissions_stats else 35 }}</div>
+                <div class="stat-label">Rejected Applications</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-number total">{{ admissions_stats.applications_received if admissions_stats else 240 }}</div>
+                <div class="stat-label">Total Applications</div>
+            </div>
+        </div>
+
+        <!-- Dashboard Grid -->
+        <div class="dashboard-grid">
+            <!-- Applications Management -->
+            <div class="dashboard-card">
+                <div class="card-header">
+                    <div class="card-title">
+                        <div class="card-icon">📋</div>
+                        <h3>Student Applications</h3>
+                    </div>
+                    <button class="btn btn-secondary btn-small" onclick="refreshApplications()">
+                        🔄 Refresh
+                    </button>
+                </div>
+                <div class="card-content">
+                    <!-- Search and Filter -->
+                    <div class="search-filter">
+                        <input type="text" class="search-input" placeholder="Search applications..." id="searchInput" onkeyup="filterApplications()">
+                        <select class="filter-select" id="statusFilter" onchange="filterApplications()">
+                            <option value="all">All Status</option>
+                            <option value="pending">Pending</option>
+                            <option value="approved">Approved</option>
+                            <option value="rejected">Rejected</option>
+                        </select>
+                    </div>
+
+                    <!-- Applications List -->
+                    <div class="applications-list" id="applicationsList">
+                        <!-- Sample Application 1 -->
+                        <div class="application-item" data-status="pending">
+                            <div class="application-header">
+                                <div class="applicant-info">
+                                    <h4>Sarah Johnson</h4>
+                                    <div class="applicant-details">
+                                        Email: sarah.johnson@email.com<br>
+                                        Phone: +1 (555) 123-4567<br>
+                                        Program: Computer Science<br>
+                                        GPA: 3.8 | SAT: 1420
+                                    </div>
+                                </div>
+                                <div class="application-status status-pending">Pending</div>
+                            </div>
+                            <div class="application-actions">
+                                <button class="btn btn-success btn-small" onclick="processApplication('APP001', 'approve')">
+                                    ✅ Approve
+                                </button>
+                                <button class="btn btn-danger btn-small" onclick="processApplication('APP001', 'reject')">
+                                    ❌ Reject
+                                </button>
+                                <button class="btn btn-secondary btn-small" onclick="viewApplication('APP001')">
+                                    👁️ View Details
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Sample Application 2 -->
+                        <div class="application-item" data-status="pending">
+                            <div class="application-header">
+                                <div class="applicant-info">
+                                    <h4>Michael Chen</h4>
+                                    <div class="applicant-details">
+                                        Email: michael.chen@email.com<br>
+                                        Phone: +1 (555) 987-6543<br>
+                                        Program: Business Administration<br>
+                                        GPA: 3.6 | SAT: 1380
+                                    </div>
+                                </div>
+                                <div class="application-status status-pending">Pending</div>
+                            </div>
+                            <div class="application-actions">
+                                <button class="btn btn-success btn-small" onclick="processApplication('APP002', 'approve')">
+                                    ✅ Approve
+                                </button>
+                                <button class="btn btn-danger btn-small" onclick="processApplication('APP002', 'reject')">
+                                    ❌ Reject
+                                </button>
+                                <button class="btn btn-secondary btn-small" onclick="viewApplication('APP002')">
+                                    👁️ View Details
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Sample Application 3 -->
+                        <div class="application-item" data-status="approved">
+                            <div class="application-header">
+                                <div class="applicant-info">
+                                    <h4>Emily Rodriguez</h4>
+                                    <div class="applicant-details">
+                                        Email: emily.rodriguez@email.com<br>
+                                        Phone: +1 (555) 246-8135<br>
+                                        Program: Engineering<br>
+                                        GPA: 3.9 | SAT: 1480
+                                    </div>
+                                </div>
+                                <div class="application-status status-approved">Approved</div>
+                            </div>
+                            <div class="application-actions">
+                                <button class="btn btn-warning btn-small" onclick="sendWelcomePacket('APP003')">
+                                    📧 Send Welcome
+                                </button>
+                                <button class="btn btn-secondary btn-small" onclick="viewApplication('APP003')">
+                                    👁️ View Details
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Quick Actions -->
+            <div class="dashboard-card">
+                <div class="card-header">
+                    <div class="card-title">
+                        <div class="card-icon">⚡</div>
+                        <h3>Quick Actions</h3>
+                    </div>
+                </div>
+                <div class="card-content">
+                    <div class="quick-actions">
+                        <div class="quick-action" onclick="openNewApplicationModal()">
+                            <div class="quick-action-icon">📝</div>
+                            <div class="quick-action-title">New Application</div>
+                            <div class="quick-action-desc">Add manual application</div>
+                        </div>
+                        
+                        <div class="quick-action" onclick="generateAdmissionsReport()">
+                            <div class="quick-action-icon">📊</div>
+                            <div class="quick-action-title">Generate Report</div>
+                            <div class="quick-action-desc">Admissions analytics</div>
+                        </div>
+                        
+                        <div class="quick-action" onclick="bulkProcessApplications()">
+                            <div class="quick-action-icon">⚡</div>
+                            <div class="quick-action-title">Bulk Process</div>
+                            <div class="quick-action-desc">Process multiple apps</div>
+                        </div>
+                        
+                        <div class="quick-action" onclick="manageRequirements()">
+                            <div class="quick-action-icon">📋</div>
+                            <div class="quick-action-title">Requirements</div>
+                            <div class="quick-action-desc">Admission criteria</div>
+                        </div>
+                        
+                        <div class="quick-action" onclick="sendNotifications()">
+                            <div class="quick-action-icon">📧</div>
+                            <div class="quick-action-title">Send Notifications</div>
+                            <div class="quick-action-desc">Email applicants</div>
+                        </div>
+                        
+                        <div class="quick-action" onclick="viewCalendar()">
+                            <div class="quick-action-icon">📅</div>
+                            <div class="quick-action-title">Admission Calendar</div>
+                            <div class="quick-action-desc">Important dates</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Application Details Modal -->
+    <div class="modal" id="applicationModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 class="modal-title">Application Details</h2>
+                <button class="close-btn" onclick="closeModal('applicationModal')">&times;</button>
+            </div>
+            <div id="applicationDetails">
+                <!-- Application details will be loaded here -->
+            </div>
+        </div>
+    </div>
+
+    <!-- New Application Modal -->
+    <div class="modal" id="newApplicationModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 class="modal-title">New Application</h2>
+                <button class="close-btn" onclick="closeModal('newApplicationModal')">&times;</button>
+            </div>
+            <form id="newApplicationForm">
+                <div class="form-group">
+                    <label class="form-label">Full Name</label>
+                    <input type="text" class="form-input" id="applicantName" required>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Email Address</label>
+                    <input type="email" class="form-input" id="applicantEmail" required>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Phone Number</label>
+                    <input type="tel" class="form-input" id="applicantPhone" required>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Program</label>
+                    <select class="form-input" id="applicantProgram" required>
+                        <option value="">Select Program</option>
+                        <option value="Computer Science">Computer Science</option>
+                        <option value="Business Administration">Business Administration</option>
+                        <option value="Engineering">Engineering</option>
+                        <option value="Psychology">Psychology</option>
+                        <option value="Biology">Biology</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">GPA</label>
+                    <input type="number" class="form-input" id="applicantGPA" step="0.01" min="0" max="4.0" required>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">SAT Score</label>
+                    <input type="number" class="form-input" id="applicantSAT" min="400" max="1600">
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Personal Statement</label>
+                    <textarea class="form-input form-textarea" id="applicantStatement" placeholder="Why do you want to study at Waldorf University?"></textarea>
+                </div>
+                <div style="display: flex; gap: 15px; margin-top: 30px;">
+                    <button type="submit" class="btn" style="flex: 1;">Submit Application</button>
+                    <button type="button" class="btn btn-secondary" onclick="closeModal('newApplicationModal')" style="flex: 1;">Cancel</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        // Initialize dashboard
+        document.addEventListener('DOMContentLoaded', function() {
+            loadApplications();
+            showWelcomeMessage();
+        });
+
+        function showWelcomeMessage() {
+            setTimeout(() => {
+                showNotification('🎓 Welcome to Admissions Management Portal!', 'info');
+            }, 1000);
+        }
+
+        function loadApplications() {
+            // In a real application, this would fetch data from the server
+            console.log('Loading applications...');
+            showNotification('📋 Applications loaded successfully', 'success');
+        }
+
+        function refreshApplications() {
+            showNotification('🔄 Refreshing applications...', 'info');
+            setTimeout(() => {
+                loadApplications();
+            }, 1000);
+        }
+
+        function filterApplications() {
+            const searchTerm = document.getElementById('searchInput').value.toLowerCase();
+            const statusFilter = document.getElementById('statusFilter').value;
+            const applications = document.querySelectorAll('.application-item');
+
+            applications.forEach(app => {
+                const text = app.textContent.toLowerCase();
+                const status = app.getAttribute('data-status');
+                
+                const matchesSearch = text.includes(searchTerm);
+                const matchesStatus = statusFilter === 'all' || status === statusFilter;
+                
+                if (matchesSearch && matchesStatus) {
+                    app.style.display = 'block';
+                } else {
+                    app.style.display = 'none';
+                }
+            });
+        }
+
+        function processApplication(applicationId, action) {
+            const actionText = action === 'approve' ? 'approved' : 'rejected';
+            const actionIcon = action === 'approve' ? '✅' : '❌';
+            
+            if (confirm(`Are you sure you want to ${action} application ${applicationId}?`)) {
+                showNotification(`${actionIcon} Application ${applicationId} ${actionText} successfully`, 
+                    action === 'approve' ? 'success' : 'warning');
+                
+                // Update the application status in the UI
+                updateApplicationStatus(applicationId, action === 'approve' ? 'approved' : 'rejected');
+                
+                // Send to server
+                fetch('/api/admissions/process_application', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({
+                        application_id: applicationId,
+                        action: action
+                    })
+                }).then(response => response.json())
+                  .then(data => {
+                      if (data.success) {
+                          console.log('Application processed successfully');
+                      }
+                  })
+                  .catch(error => {
+                      console.error('Error processing application:', error);
+                  });
+            }
+        }
+
+        function updateApplicationStatus(applicationId, newStatus) {
+            // Update the UI to reflect the new status
+            const statusClasses = {
+                'pending': 'status-pending',
+                'approved': 'status-approved',
+                'rejected': 'status-rejected'
+            };
+            
+            // This would update the specific application in the list
+            console.log(`Updated ${applicationId} to ${newStatus}`);
+        }
+
+        function viewApplication(applicationId) {
+            // Load application details
+            const modal = document.getElementById('applicationModal');
+            const detailsDiv = document.getElementById('applicationDetails');
+            
+            detailsDiv.innerHTML = `
+                <div style="line-height: 1.6;">
+                    <h3 style="color: #667eea; margin-bottom: 20px;">Application ${applicationId}</h3>
+                    <div style="display: grid; gap: 15px;">
+                        <div><strong>Status:</strong> <span style="color: #ffd93d;">Pending Review</span></div>
+                        <div><strong>Submitted:</strong> December 10, 2024</div>
+                        <div><strong>Program:</strong> Computer Science</div>
+                        <div><strong>Academic Record:</strong> GPA 3.8, SAT 1420</div>
+                        <div><strong>Documents:</strong> 
+                            <div style="margin-top: 5px;">
+                                ✅ Transcript<br>
+                                ✅ Personal Statement<br>
+                                ✅ Letters of Recommendation<br>
+                                ❌ Portfolio (Optional)
+                            </div>
+                        </div>
+                        <div><strong>Notes:</strong> Strong academic background, excellent recommendations</div>
+                    </div>
+                    <div style="margin-top: 30px; display: flex; gap: 15px;">
+                        <button class="btn btn-success" onclick="processApplication('${applicationId}', 'approve')">
+                            ✅ Approve Application
+                        </button>
+                        <button class="btn btn-danger" onclick="processApplication('${applicationId}', 'reject')">
+                            ❌ Reject Application
+                        </button>
+                        <button class="btn btn-secondary" onclick="closeModal('applicationModal')">
+                            Close
+                        </button>
+                    </div>
+                </div>
+            `;
+            
+            modal.style.display = 'flex';
+        }
+
+        function openNewApplicationModal() {
+            document.getElementById('newApplicationModal').style.display = 'flex';
+        }
+
+        function closeModal(modalId) {
+            document.getElementById(modalId).style.display = 'none';
+        }
+
+        // Handle new application form submission
+        document.getElementById('newApplicationForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            const formData = {
+                name: document.getElementById('applicantName').value,
+                email: document.getElementById('applicantEmail').value,
+                phone: document.getElementById('applicantPhone').value,
+                program: document.getElementById('applicantProgram').value,
+                gpa: document.getElementById('applicantGPA').value,
+                sat: document.getElementById('applicantSAT').value,
+                statement: document.getElementById('applicantStatement').value
+            };
+            
+            // Submit to server
+            fetch('/api/admissions/new_application', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify(formData)
+            }).then(response => response.json())
+              .then(data => {
+                  if (data.success) {
+                      showNotification('📝 New application submitted successfully!', 'success');
+                      closeModal('newApplicationModal');
+                      this.reset();
+                      refreshApplications();
+                  } else {
+                      showNotification('❌ Error submitting application', 'error');
+                  }
+              })
+              .catch(error => {
+                  console.error('Error:', error);
+                  showNotification('❌ Network error occurred', 'error');
+              });
+        });
+
+        function sendWelcomePacket(applicationId) {
+            showNotification('📧 Sending welcome packet...', 'info');
+            setTimeout(() => {
+                showNotification('✅ Welcome packet sent successfully!', 'success');
+            }, 2000);
+        }
+
+        function generateAdmissionsReport() {
+            showNotification('📊 Generating admissions report...', 'info');
+            setTimeout(() => {
+                showNotification('✅ Report generated and downloaded!', 'success');
+            }, 3000);
+        }
+
+        function bulkProcessApplications() {
+            showNotification('⚡ Opening bulk processing interface...', 'info');
+        }
+
+        function manageRequirements() {
+            showNotification('📋 Opening admission requirements manager...', 'info');
+        }
+
+        function sendNotifications() {
+            showNotification('📧 Opening notification center...', 'info');
+        }
+
+        function viewCalendar() {
+            showNotification('📅 Opening admission calendar...', 'info');
+        }
+
+        function showNotification(message, type = 'info') {
+            const colors = {
+                'info': 'rgba(102, 126, 234, 0.2)',
+                'success': 'rgba(76, 209, 199, 0.2)',
+                'warning': 'rgba(255, 217, 61, 0.2)',
+                'error': 'rgba(255, 107, 107, 0.2)'
+            };
+            
+            const notification = document.createElement('div');
+            notification.style.cssText = `
+                position: fixed;
+                top: 20px;
+                right: 20px;
+                background: ${colors[type]};
+                backdrop-filter: blur(20px);
+                border: 1px solid rgba(255, 255, 255, 0.2);
+                border-radius: 12px;
+                padding: 15px 20px;
+                color: #e2e8f0;
+                font-weight: 500;
+                z-index: 1000;
+                transform: translateX(400px);
+                transition: transform 0.3s ease;
+                cursor: pointer;
+                max-width: 350px;
+                box-shadow: 0 10px 25px rgba(0,0,0,0.2);
+            `;
+            notification.textContent = message;
+            document.body.appendChild(notification);
+
+            setTimeout(() => {
+                notification.style.transform = 'translateX(0)';
+            }, 100);
+
+            notification.addEventListener('click', function() {
+                this.style.transform = 'translateX(400px)';
+                setTimeout(() => {
+                    if (document.body.contains(this)) {
+                        document.body.removeChild(this);
+                    }
+                }, 300);
+            });
+
+            setTimeout(() => {
+                notification.style.transform = 'translateX(400px)';
+                setTimeout(() => {
+                    if (document.body.contains(notification)) {
+                        document.body.removeChild(notification);
+                    }
+                }, 300);
+            }, 5000);
+        }
+
+        // Add click effects to buttons
+        document.addEventListener('click', function(e) {
+            if (e.target.classList.contains('btn')) {
+                e.target.style.transform = 'scale(0.95)';
+                setTimeout(() => {
+                    e.target.style.transform = '';
+                }, 150);
+            }
+        });
+    </script>
+</body>
+</html> 

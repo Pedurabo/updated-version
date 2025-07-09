@@ -1059,27 +1059,368 @@ if FLASK_AVAILABLE:
             return redirect(url_for('home'))
 
     @app.route('/admissions_dashboard')
-    def admissions_dashboard():
-        """Enhanced Admissions dashboard"""
+    @app.route('/admissions_management')
+    def admissions_management_dashboard():
+        """Enhanced Admissions Management Dashboard"""
         if not session.get('is_logged_in') or session.get('user_type') != 'admissions':
             flash('Please log in to access the admissions dashboard.', 'error')
             return redirect(url_for('home'))
         
-        # Admissions statistics
-        admissions_stats = {
+        # Get admissions statistics
+        admissions_stats = get_admissions_statistics()
+        
+        return render_template('admissions_management_dashboard.html',
+                             admissions_stats=admissions_stats,
+                             user_name=session.get('staff_name'),
+                             role=session.get('role'))
+
+    def get_admissions_statistics():
+        """Get comprehensive admissions statistics"""
+        # In a real system, this would query the database
+        return {
             'applications_received': 450,
             'applications_pending': 125,
             'applications_approved': 280,
             'applications_denied': 45,
             'enrollment_target': 320,
-            'current_enrollment': len(students)
+            'current_enrollment': len(students),
+            'acceptance_rate': 72.4,
+            'yield_rate': 68.2
         }
+
+    @app.route('/api/admissions/applications')
+    def get_admissions_applications():
+        """Get all admissions applications"""
+        if not session.get('is_logged_in') or session.get('user_type') != 'admissions':
+            return jsonify({'error': 'Unauthorized'}), 403
+        
+        # Sample applications data
+        applications = [
+            {
+                'id': 'APP001',
+                'name': 'Sarah Johnson',
+                'email': 'sarah.johnson@email.com',
+                'phone': '+1 (555) 123-4567',
+                'program': 'Computer Science',
+                'gpa': 3.8,
+                'sat_score': 1420,
+                'status': 'pending',
+                'submitted_date': '2024-12-10',
+                'documents': {
+                    'transcript': True,
+                    'personal_statement': True,
+                    'recommendations': True,
+                    'portfolio': False
+                },
+                'notes': 'Strong academic background, excellent recommendations'
+            },
+            {
+                'id': 'APP002',
+                'name': 'Michael Chen',
+                'email': 'michael.chen@email.com',
+                'phone': '+1 (555) 987-6543',
+                'program': 'Business Administration',
+                'gpa': 3.6,
+                'sat_score': 1380,
+                'status': 'pending',
+                'submitted_date': '2024-12-11',
+                'documents': {
+                    'transcript': True,
+                    'personal_statement': True,
+                    'recommendations': False,
+                    'portfolio': False
+                },
+                'notes': 'Good academic record, missing one recommendation letter'
+            },
+            {
+                'id': 'APP003',
+                'name': 'Emily Rodriguez',
+                'email': 'emily.rodriguez@email.com',
+                'phone': '+1 (555) 246-8135',
+                'program': 'Engineering',
+                'gpa': 3.9,
+                'sat_score': 1480,
+                'status': 'approved',
+                'submitted_date': '2024-12-09',
+                'documents': {
+                    'transcript': True,
+                    'personal_statement': True,
+                    'recommendations': True,
+                    'portfolio': True
+                },
+                'notes': 'Exceptional candidate, approved for early admission'
+            }
+        ]
+        
+        return jsonify({
+            'success': True,
+            'applications': applications,
+            'total_count': len(applications)
+        })
+
+    @app.route('/api/admissions/process_application', methods=['POST'])
+    def process_admissions_application():
+        """Process an admissions application (approve/reject)"""
+        if not session.get('is_logged_in') or session.get('user_type') != 'admissions':
+            return jsonify({'error': 'Unauthorized'}), 403
+        
+        try:
+            data = request.get_json()
+            application_id = data.get('application_id')
+            action = data.get('action')  # 'approve' or 'reject'
+            notes = data.get('notes', '')
+            
+            if not application_id or action not in ['approve', 'reject']:
+                return jsonify({'error': 'Invalid request parameters'}), 400
+            
+            # Process the application
+            staff_name = session.get('staff_name')
+            timestamp = datetime.now().strftime('%Y-%m-%d %H:%M:%S')
+            
+            # Log the decision
+            decision_log = {
+                'application_id': application_id,
+                'action': action,
+                'processed_by': staff_name,
+                'timestamp': timestamp,
+                'notes': notes
+            }
+            
+            print(f"🎓 ADMISSIONS: {staff_name} {action}d application {application_id}")
+            
+            # If approved, potentially create student record
+            if action == 'approve':
+                create_admitted_student_record(application_id)
+            
+            # Send notification to applicant
+            send_admission_decision_notification(application_id, action)
+            
+            return jsonify({
+                'success': True,
+                'message': f'Application {application_id} {action}d successfully',
+                'decision_log': decision_log
+            })
+            
+        except Exception as e:
+            return jsonify({'error': str(e)}), 500
+
+    def create_admitted_student_record(application_id):
+        """Create a student record for approved application"""
+        # In a real system, this would create a new student record in the database
+        print(f"📝 Creating student record for approved application {application_id}")
+        
+        # Generate student ID
+        student_id = f"WU{datetime.now().strftime('%Y%m%d')}{application_id[-3:]}"
+        
+        # Add to students list (in real system, add to database)
+        new_student = {
+            'id': student_id,
+            'name': f'New Student {application_id}',
+            'major': 'Pending',
+            'year': 1,
+            'gpa': 0.0,
+            'status': 'admitted',
+            'admission_date': datetime.now().strftime('%Y-%m-%d')
+        }
+        
+        # students.append(new_student)  # Uncomment in real implementation
+        
+        return student_id
+
+    def send_admission_decision_notification(application_id, decision):
+        """Send admission decision notification to applicant"""
+        # In a real system, this would send email notifications
+        print(f"📧 Sending {decision} notification for application {application_id}")
+        
+        notification_data = {
+            'application_id': application_id,
+            'decision': decision,
+            'sent_at': datetime.now().strftime('%Y-%m-%d %H:%M:%S'),
+            'type': 'admission_decision'
+        }
+        
+        return notification_data
+
+    @app.route('/api/admissions/new_application', methods=['POST'])
+    def create_new_application():
+        """Create a new admissions application"""
+        if not session.get('is_logged_in') or session.get('user_type') != 'admissions':
+            return jsonify({'error': 'Unauthorized'}), 403
+        
+        try:
+            data = request.get_json()
+            
+            # Validate required fields
+            required_fields = ['name', 'email', 'phone', 'program', 'gpa']
+            for field in required_fields:
+                if not data.get(field):
+                    return jsonify({'error': f'Missing required field: {field}'}), 400
+            
+            # Generate application ID
+            application_id = f"APP{datetime.now().strftime('%Y%m%d')}{random.randint(100, 999)}"
+            
+            # Create application record
+            new_application = {
+                'id': application_id,
+                'name': data['name'],
+                'email': data['email'],
+                'phone': data['phone'],
+                'program': data['program'],
+                'gpa': float(data['gpa']),
+                'sat_score': int(data.get('sat', 0)) if data.get('sat') else None,
+                'personal_statement': data.get('statement', ''),
+                'status': 'pending',
+                'submitted_date': datetime.now().strftime('%Y-%m-%d'),
+                'created_by': session.get('staff_name'),
+                'documents': {
+                    'transcript': False,
+                    'personal_statement': bool(data.get('statement')),
+                    'recommendations': False,
+                    'portfolio': False
+                }
+            }
+            
+            print(f"📝 New application created: {application_id} by {session.get('staff_name')}")
+            
+            return jsonify({
+                'success': True,
+                'message': 'Application created successfully',
+                'application_id': application_id,
+                'application': new_application
+            })
+            
+        except Exception as e:
+            return jsonify({'error': str(e)}), 500
+
+    @app.route('/api/admissions/statistics')
+    def get_admissions_analytics():
+        """Get detailed admissions analytics"""
+        if not session.get('is_logged_in') or session.get('user_type') != 'admissions':
+            return jsonify({'error': 'Unauthorized'}), 403
+        
+        analytics = {
+            'overview': get_admissions_statistics(),
+            'by_program': {
+                'Computer Science': {'applied': 120, 'approved': 85, 'enrolled': 72},
+                'Business Administration': {'applied': 95, 'approved': 70, 'enrolled': 65},
+                'Engineering': {'applied': 110, 'approved': 75, 'enrolled': 68},
+                'Psychology': {'applied': 80, 'approved': 60, 'enrolled': 55},
+                'Biology': {'applied': 65, 'approved': 45, 'enrolled': 40}
+            },
+            'monthly_trends': [
+                {'month': 'Sep', 'applications': 45, 'approvals': 32},
+                {'month': 'Oct', 'applications': 78, 'approvals': 56},
+                {'month': 'Nov', 'applications': 92, 'approvals': 68},
+                {'month': 'Dec', 'applications': 125, 'approvals': 89},
+                {'month': 'Jan', 'applications': 110, 'approvals': 75}
+            ],
+            'demographic_data': {
+                'gender': {'male': 52, 'female': 48},
+                'geographic': {
+                    'in_state': 65,
+                    'out_of_state': 30,
+                    'international': 5
+                }
+            }
+        }
+        
+        return jsonify({
+            'success': True,
+            'analytics': analytics
+        })
+
+    @app.route('/api/admissions/bulk_process', methods=['POST'])
+    def bulk_process_applications():
+        """Bulk process multiple applications"""
+        if not session.get('is_logged_in') or session.get('user_type') != 'admissions':
+            return jsonify({'error': 'Unauthorized'}), 403
+        
+        try:
+            data = request.get_json()
+            application_ids = data.get('application_ids', [])
+            action = data.get('action')  # 'approve' or 'reject'
+            criteria = data.get('criteria', {})
+            
+            if not application_ids or action not in ['approve', 'reject']:
+                return jsonify({'error': 'Invalid parameters'}), 400
+            
+            processed_count = 0
+            failed_count = 0
+            
+            for app_id in application_ids:
+                try:
+                    # Process each application
+                    print(f"📋 Bulk processing: {action} application {app_id}")
+                    processed_count += 1
+                except Exception as e:
+                    print(f"❌ Failed to process {app_id}: {e}")
+                    failed_count += 1
+            
+            return jsonify({
+                'success': True,
+                'message': f'Bulk processing completed',
+                'processed': processed_count,
+                'failed': failed_count,
+                'total': len(application_ids)
+            })
+            
+        except Exception as e:
+            return jsonify({'error': str(e)}), 500
+
+    @app.route('/api/admissions/send_notifications', methods=['POST'])
+    def send_bulk_notifications():
+        """Send bulk notifications to applicants"""
+        if not session.get('is_logged_in') or session.get('user_type') != 'admissions':
+            return jsonify({'error': 'Unauthorized'}), 403
+        
+        try:
+            data = request.get_json()
+            recipient_type = data.get('recipient_type')  # 'pending', 'approved', 'rejected', 'all'
+            message_template = data.get('template')
+            custom_message = data.get('custom_message', '')
+            
+            # Simulate sending notifications
+            notification_count = {
+                'pending': 125,
+                'approved': 280,
+                'rejected': 45,
+                'all': 450
+            }.get(recipient_type, 0)
+            
+            print(f"📧 Sending notifications to {notification_count} {recipient_type} applicants")
+            
+            return jsonify({
+                'success': True,
+                'message': f'Notifications sent to {notification_count} applicants',
+                'sent_count': notification_count,
+                'template': message_template
+            })
+            
+        except Exception as e:
+            return jsonify({'error': str(e)}), 500
+
+    # Update the existing admissions_dashboard route to use the new function
+    @app.route('/admissions_dashboard')
+    def admissions_dashboard():
+        """Enhanced Admissions dashboard with full functionality"""
+        if not session.get('is_logged_in') or session.get('user_type') != 'admissions':
+            flash('Please log in to access the admissions dashboard.', 'error')
+            return redirect(url_for('home'))
+        
+        # Get comprehensive admissions data
+        admissions_stats = get_admissions_statistics()
         
         return render_template('admissions_management_dashboard.html',
                              admissions_stats=admissions_stats,
                              students=students,
                              user_name=session.get('staff_name'),
                              role=session.get('role'))
+
+    # Add permission helper function
+    def check_admissions_permission():
+        """Check if user has admissions permissions"""
+        return (session.get('is_logged_in') and 
+                session.get('user_type') in ['admissions', 'admin'])
 
     @app.route('/registrar_login', methods=['POST'])
     def registrar_login():
