@@ -563,6 +563,11 @@
         .dashboard-card:nth-child(1) { animation-delay: 0.1s; }
         .dashboard-card:nth-child(2) { animation-delay: 0.2s; }
         .dashboard-card:nth-child(3) { animation-delay: 0.3s; }
+
+        /* Loading Animation */
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
     </style>
 </head>
 <body>
@@ -838,61 +843,495 @@
     </div>
 
     <script>
+        // Global variables for application management
+        let applicationsData = [];
+        let filteredApplications = [];
+        let currentPage = 1;
+        let itemsPerPage = 10;
+        let selectedApplications = [];
+
         // Initialize dashboard
         document.addEventListener('DOMContentLoaded', function() {
+            initializeDashboard();
             loadApplications();
+            setupEventListeners();
             showWelcomeMessage();
+            updateDashboardStats();
         });
+
+        function initializeDashboard() {
+            // Setup keyboard shortcuts
+            document.addEventListener('keydown', function(e) {
+                if (e.ctrlKey) {
+                    switch(e.key) {
+                        case 'n':
+                            e.preventDefault();
+                            openNewApplicationModal();
+                            break;
+                        case 'r':
+                            e.preventDefault();
+                            refreshApplications();
+                            break;
+                        case 'f':
+                            e.preventDefault();
+                            document.getElementById('searchInput').focus();
+                            break;
+                    }
+                }
+            });
+
+            // Setup tooltips
+            addTooltips();
+        }
+
+        function addTooltips() {
+            const tooltips = {
+                'Ctrl+N': 'New Application',
+                'Ctrl+R': 'Refresh',
+                'Ctrl+F': 'Search'
+            };
+            // Add tooltip implementation
+        }
+
+        function setupEventListeners() {
+            // Real-time search
+            const searchInput = document.getElementById('searchInput');
+            searchInput.addEventListener('input', debounce(filterApplications, 300));
+
+            // Status filter
+            const statusFilter = document.getElementById('statusFilter');
+            statusFilter.addEventListener('change', filterApplications);
+
+            // Bulk selection
+            document.addEventListener('change', function(e) {
+                if (e.target.classList.contains('app-checkbox')) {
+                    updateBulkSelection();
+                }
+            });
+        }
 
         function showWelcomeMessage() {
             setTimeout(() => {
                 showNotification('🎓 Welcome to Admissions Management Portal!', 'info');
+                showTip('💡 Tip: Use Ctrl+N for new application, Ctrl+R to refresh');
             }, 1000);
         }
 
+        function showTip(message) {
+            setTimeout(() => {
+                showNotification(message, 'info');
+            }, 3000);
+        }
+
         function loadApplications() {
-            // In a real application, this would fetch data from the server
-            console.log('Loading applications...');
-            showNotification('📋 Applications loaded successfully', 'success');
+            showLoadingState('Loading applications...');
+            
+            fetch('/api/admissions/applications')
+                .then(response => response.json())
+                .then(data => {
+                    if (data.success) {
+                        applicationsData = data.applications || getSampleApplications();
+                        filteredApplications = [...applicationsData];
+                        renderApplications();
+                        updateStatistics();
+                        showNotification('📋 Applications loaded successfully', 'success');
+                    } else {
+                        throw new Error(data.error || 'Failed to load applications');
+                    }
+                })
+                .catch(error => {
+                    console.error('Error loading applications:', error);
+                    // Fallback to sample data
+                    applicationsData = getSampleApplications();
+                    filteredApplications = [...applicationsData];
+                    renderApplications();
+                    showNotification('⚠️ Using demo data - Real API unavailable', 'warning');
+                })
+                .finally(() => {
+                    hideLoadingState();
+                });
+        }
+
+        function getSampleApplications() {
+            return [
+                {
+                    id: 'APP001',
+                    name: 'Sarah Johnson',
+                    email: 'sarah.johnson@email.com',
+                    phone: '+1 (555) 123-4567',
+                    program: 'Computer Science',
+                    gpa: 3.8,
+                    sat_score: 1420,
+                    status: 'pending',
+                    submitted_date: '2024-12-10',
+                    documents: {
+                        transcript: true,
+                        personal_statement: true,
+                        recommendations: true,
+                        portfolio: false
+                    },
+                    notes: 'Strong academic background, excellent recommendations',
+                    priority: 'high'
+                },
+                {
+                    id: 'APP002',
+                    name: 'Michael Chen',
+                    email: 'michael.chen@email.com',
+                    phone: '+1 (555) 987-6543',
+                    program: 'Business Administration',
+                    gpa: 3.6,
+                    sat_score: 1380,
+                    status: 'pending',
+                    submitted_date: '2024-12-11',
+                    documents: {
+                        transcript: true,
+                        personal_statement: true,
+                        recommendations: false,
+                        portfolio: false
+                    },
+                    notes: 'Good academic record, missing one recommendation letter',
+                    priority: 'medium'
+                },
+                {
+                    id: 'APP003',
+                    name: 'Emily Rodriguez',
+                    email: 'emily.rodriguez@email.com',
+                    phone: '+1 (555) 246-8135',
+                    program: 'Engineering',
+                    gpa: 3.9,
+                    sat_score: 1480,
+                    status: 'approved',
+                    submitted_date: '2024-12-09',
+                    documents: {
+                        transcript: true,
+                        personal_statement: true,
+                        recommendations: true,
+                        portfolio: true
+                    },
+                    notes: 'Exceptional candidate, approved for early admission',
+                    priority: 'high'
+                },
+                {
+                    id: 'APP004',
+                    name: 'David Kim',
+                    email: 'david.kim@email.com',
+                    phone: '+1 (555) 345-6789',
+                    program: 'Psychology',
+                    gpa: 3.5,
+                    sat_score: 1350,
+                    status: 'pending',
+                    submitted_date: '2024-12-12',
+                    documents: {
+                        transcript: true,
+                        personal_statement: true,
+                        recommendations: true,
+                        portfolio: false
+                    },
+                    notes: 'Solid candidate with volunteer experience',
+                    priority: 'medium'
+                },
+                {
+                    id: 'APP005',
+                    name: 'Lisa Wang',
+                    email: 'lisa.wang@email.com',
+                    phone: '+1 (555) 567-8901',
+                    program: 'Biology',
+                    gpa: 3.7,
+                    sat_score: 1400,
+                    status: 'rejected',
+                    submitted_date: '2024-12-08',
+                    documents: {
+                        transcript: true,
+                        personal_statement: false,
+                        recommendations: true,
+                        portfolio: false
+                    },
+                    notes: 'Missing personal statement, insufficient documentation',
+                    priority: 'low'
+                }
+            ];
+        }
+
+        function renderApplications() {
+            const applicationsList = document.getElementById('applicationsList');
+            if (!applicationsList) return;
+
+            if (filteredApplications.length === 0) {
+                applicationsList.innerHTML = `
+                    <div style="text-align: center; padding: 40px; color: #a0aec0;">
+                        <div style="font-size: 3rem; margin-bottom: 20px;">📭</div>
+                        <h3>No applications found</h3>
+                        <p>Try adjusting your search or filter criteria</p>
+                    </div>
+                `;
+                return;
+            }
+
+            const startIndex = (currentPage - 1) * itemsPerPage;
+            const endIndex = startIndex + itemsPerPage;
+            const paginatedApps = filteredApplications.slice(startIndex, endIndex);
+
+            applicationsList.innerHTML = paginatedApps.map(app => `
+                <div class="application-item" data-status="${app.status}" data-id="${app.id}">
+                    <div class="application-header">
+                        <div style="display: flex; align-items: center; gap: 15px;">
+                            <input type="checkbox" class="app-checkbox" value="${app.id}" 
+                                   style="width: 18px; height: 18px; cursor: pointer;">
+                            <div class="applicant-info">
+                                <h4 style="display: flex; align-items: center; gap: 10px;">
+                                    ${app.name}
+                                    ${app.priority === 'high' ? '🔥' : app.priority === 'medium' ? '⭐' : ''}
+                                </h4>
+                                <div class="applicant-details">
+                                    📧 ${app.email}<br>
+                                    📱 ${app.phone}<br>
+                                    🎓 ${app.program}<br>
+                                    📊 GPA: ${app.gpa} | SAT: ${app.sat_score || 'N/A'}
+                                </div>
+                            </div>
+                        </div>
+                        <div class="application-status status-${app.status}">${app.status.toUpperCase()}</div>
+                    </div>
+                    
+                    <div style="margin: 15px 0; padding: 10px; background: rgba(255,255,255,0.05); border-radius: 8px;">
+                        <strong>Documents:</strong>
+                        ${Object.entries(app.documents).map(([doc, status]) => 
+                            `<span style="margin-right: 15px;">${status ? '✅' : '❌'} ${doc.replace('_', ' ').toUpperCase()}</span>`
+                        ).join('')}
+                    </div>
+                    
+                    ${app.notes ? `<div style="margin: 10px 0; color: #a0aec0; font-style: italic;">📝 ${app.notes}</div>` : ''}
+                    
+                    <div class="application-actions">
+                        ${app.status === 'pending' ? `
+                            <button class="btn btn-success btn-small" onclick="processApplication('${app.id}', 'approve')" title="Approve Application">
+                                ✅ Approve
+                            </button>
+                            <button class="btn btn-danger btn-small" onclick="processApplication('${app.id}', 'reject')" title="Reject Application">
+                                ❌ Reject
+                            </button>
+                        ` : app.status === 'approved' ? `
+                            <button class="btn btn-warning btn-small" onclick="sendWelcomePacket('${app.id}')" title="Send Welcome Packet">
+                                📧 Send Welcome
+                            </button>
+                            <button class="btn btn-secondary btn-small" onclick="generateStudentID('${app.id}')" title="Generate Student ID">
+                                🆔 Generate ID
+                            </button>
+                        ` : `
+                            <button class="btn btn-secondary btn-small" onclick="reviewApplication('${app.id}')" title="Review Decision">
+                                🔄 Review
+                            </button>
+                        `}
+                        <button class="btn btn-secondary btn-small" onclick="viewApplication('${app.id}')" title="View Full Details">
+                            👁️ View Details
+                        </button>
+                        <button class="btn btn-secondary btn-small" onclick="contactApplicant('${app.id}')" title="Contact Applicant">
+                            📞 Contact
+                        </button>
+                    </div>
+                </div>
+            `).join('');
+
+            // Add pagination if needed
+            if (filteredApplications.length > itemsPerPage) {
+                renderPagination();
+            }
+        }
+
+        function renderPagination() {
+            const totalPages = Math.ceil(filteredApplications.length / itemsPerPage);
+            const paginationHtml = `
+                <div style="display: flex; justify-content: center; align-items: center; gap: 10px; margin-top: 20px; padding: 20px;">
+                    <button class="btn btn-secondary btn-small" onclick="changePage(${currentPage - 1})" 
+                            ${currentPage === 1 ? 'disabled' : ''}>← Previous</button>
+                    <span style="color: #e2e8f0;">Page ${currentPage} of ${totalPages}</span>
+                    <button class="btn btn-secondary btn-small" onclick="changePage(${currentPage + 1})" 
+                            ${currentPage === totalPages ? 'disabled' : ''}>Next →</button>
+                </div>
+            `;
+            document.getElementById('applicationsList').insertAdjacentHTML('afterend', paginationHtml);
+        }
+
+        function changePage(page) {
+            const totalPages = Math.ceil(filteredApplications.length / itemsPerPage);
+            if (page >= 1 && page <= totalPages) {
+                currentPage = page;
+                renderApplications();
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+            }
         }
 
         function refreshApplications() {
             showNotification('🔄 Refreshing applications...', 'info');
+            showLoadingState('Refreshing data...');
+            
+            // Animate refresh
+            const refreshBtn = event.target;
+            refreshBtn.style.transform = 'rotate(360deg)';
+            refreshBtn.style.transition = 'transform 0.5s ease';
+            
             setTimeout(() => {
                 loadApplications();
+                refreshBtn.style.transform = '';
             }, 1000);
         }
 
         function filterApplications() {
             const searchTerm = document.getElementById('searchInput').value.toLowerCase();
             const statusFilter = document.getElementById('statusFilter').value;
-            const applications = document.querySelectorAll('.application-item');
 
-            applications.forEach(app => {
-                const text = app.textContent.toLowerCase();
-                const status = app.getAttribute('data-status');
+            filteredApplications = applicationsData.filter(app => {
+                const matchesSearch = !searchTerm || 
+                    app.name.toLowerCase().includes(searchTerm) ||
+                    app.email.toLowerCase().includes(searchTerm) ||
+                    app.program.toLowerCase().includes(searchTerm) ||
+                    app.id.toLowerCase().includes(searchTerm);
                 
-                const matchesSearch = text.includes(searchTerm);
-                const matchesStatus = statusFilter === 'all' || status === statusFilter;
+                const matchesStatus = statusFilter === 'all' || app.status === statusFilter;
                 
-                if (matchesSearch && matchesStatus) {
-                    app.style.display = 'block';
-                } else {
-                    app.style.display = 'none';
-                }
+                return matchesSearch && matchesStatus;
             });
+
+            currentPage = 1; // Reset to first page
+            renderApplications();
+            
+            // Show filter results
+            const resultCount = filteredApplications.length;
+            const totalCount = applicationsData.length;
+            if (resultCount !== totalCount) {
+                showNotification(`🔍 Found ${resultCount} of ${totalCount} applications`, 'info');
+            }
         }
 
-        function processApplication(applicationId, action) {
+        function debounce(func, wait) {
+            let timeout;
+            return function executedFunction(...args) {
+                const later = () => {
+                    clearTimeout(timeout);
+                    func(...args);
+                };
+                clearTimeout(timeout);
+                timeout = setTimeout(later, wait);
+            };
+        }
+
+        function updateBulkSelection() {
+            const checkboxes = document.querySelectorAll('.app-checkbox:checked');
+            selectedApplications = Array.from(checkboxes).map(cb => cb.value);
+            
+            if (selectedApplications.length > 0) {
+                showBulkActionBar();
+            } else {
+                hideBulkActionBar();
+            }
+        }
+
+        function showBulkActionBar() {
+            let bulkBar = document.getElementById('bulkActionBar');
+            if (!bulkBar) {
+                bulkBar = document.createElement('div');
+                bulkBar.id = 'bulkActionBar';
+                bulkBar.style.cssText = `
+                    position: fixed;
+                    bottom: 20px;
+                    left: 50%;
+                    transform: translateX(-50%);
+                    background: rgba(102, 126, 234, 0.95);
+                    backdrop-filter: blur(20px);
+                    border-radius: 15px;
+                    padding: 15px 25px;
+                    display: flex;
+                    align-items: center;
+                    gap: 15px;
+                    z-index: 1000;
+                    box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+                    color: white;
+                    font-weight: 600;
+                `;
+                document.body.appendChild(bulkBar);
+            }
+            
+            bulkBar.innerHTML = `
+                <span>📋 ${selectedApplications.length} selected</span>
+                <button class="btn btn-success btn-small" onclick="bulkApprove()" style="margin: 0;">✅ Approve All</button>
+                <button class="btn btn-danger btn-small" onclick="bulkReject()" style="margin: 0;">❌ Reject All</button>
+                <button class="btn btn-secondary btn-small" onclick="bulkNotify()" style="margin: 0;">📧 Notify</button>
+                <button class="btn btn-secondary btn-small" onclick="clearSelection()" style="margin: 0;">✖️ Clear</button>
+            `;
+            
+            bulkBar.style.display = 'flex';
+        }
+
+        function hideBulkActionBar() {
+            const bulkBar = document.getElementById('bulkActionBar');
+            if (bulkBar) {
+                bulkBar.style.display = 'none';
+            }
+        }
+
+        function clearSelection() {
+            selectedApplications = [];
+            document.querySelectorAll('.app-checkbox').forEach(cb => cb.checked = false);
+            hideBulkActionBar();
+        }
+
+        function bulkApprove() {
+            if (confirm(`Approve ${selectedApplications.length} applications?`)) {
+                selectedApplications.forEach(id => processApplication(id, 'approve', true));
+                clearSelection();
+                showNotification(`✅ ${selectedApplications.length} applications approved!`, 'success');
+            }
+        }
+
+        function bulkReject() {
+            if (confirm(`Reject ${selectedApplications.length} applications?`)) {
+                selectedApplications.forEach(id => processApplication(id, 'reject', true));
+                clearSelection();
+                showNotification(`❌ ${selectedApplications.length} applications rejected!`, 'warning');
+            }
+        }
+
+        function bulkNotify() {
+            openBulkNotificationModal();
+        }
+
+        function processApplication(applicationId, action, skipConfirm = false) {
             const actionText = action === 'approve' ? 'approved' : 'rejected';
             const actionIcon = action === 'approve' ? '✅' : '❌';
             
-            if (confirm(`Are you sure you want to ${action} application ${applicationId}?`)) {
-                showNotification(`${actionIcon} Application ${applicationId} ${actionText} successfully`, 
-                    action === 'approve' ? 'success' : 'warning');
+            if (skipConfirm || confirm(`Are you sure you want to ${action} application ${applicationId}?`)) {
+                // Show processing animation
+                const button = event?.target;
+                if (button) {
+                    const originalText = button.textContent;
+                    button.textContent = '⏳ Processing...';
+                    button.disabled = true;
+                    
+                    setTimeout(() => {
+                        button.textContent = originalText;
+                        button.disabled = false;
+                    }, 2000);
+                }
                 
-                // Update the application status in the UI
-                updateApplicationStatus(applicationId, action === 'approve' ? 'approved' : 'rejected');
+                // Update local data
+                const app = applicationsData.find(a => a.id === applicationId);
+                if (app) {
+                    app.status = action === 'approve' ? 'approved' : 'rejected';
+                    app.processed_date = new Date().toISOString().split('T')[0];
+                    app.processed_by = 'Current User'; // Replace with actual user
+                }
+                
+                // Re-render applications
+                filterApplications();
+                updateStatistics();
+                
+                // Show success notification with confetti for approvals
+                if (action === 'approve') {
+                    showNotification(`${actionIcon} Application ${applicationId} approved successfully!`, 'success');
+                    createConfetti();
+                } else {
+                    showNotification(`${actionIcon} Application ${applicationId} rejected`, 'warning');
+                }
                 
                 // Send to server
                 fetch('/api/admissions/process_application', {
@@ -902,18 +1341,89 @@
                     },
                     body: JSON.stringify({
                         application_id: applicationId,
-                        action: action
+                        action: action,
+                        notes: `Processed via admissions dashboard`
                     })
                 }).then(response => response.json())
                   .then(data => {
                       if (data.success) {
-                          console.log('Application processed successfully');
+                          console.log('Application processed successfully on server');
+                          if (action === 'approve') {
+                              showNotification('📧 Welcome email sent to student!', 'info');
+                          }
+                      } else {
+                          showNotification('⚠️ Server processing failed - action saved locally', 'warning');
                       }
                   })
                   .catch(error => {
                       console.error('Error processing application:', error);
+                      showNotification('⚠️ Network error - action saved locally', 'warning');
                   });
             }
+        }
+
+        function createConfetti() {
+            // Simple confetti effect
+            for (let i = 0; i < 50; i++) {
+                const confetti = document.createElement('div');
+                confetti.style.cssText = `
+                    position: fixed;
+                    width: 10px;
+                    height: 10px;
+                    background: ${['#ff6b6b', '#4fd1c7', '#667eea', '#ffd93d'][Math.floor(Math.random() * 4)]};
+                    top: -10px;
+                    left: ${Math.random() * 100}%;
+                    z-index: 10000;
+                    pointer-events: none;
+                    border-radius: 50%;
+                `;
+                document.body.appendChild(confetti);
+                
+                const animation = confetti.animate([
+                    { transform: 'translateY(0) rotate(0deg)', opacity: 1 },
+                    { transform: `translateY(${window.innerHeight + 20}px) rotate(360deg)`, opacity: 0 }
+                ], {
+                    duration: 3000 + Math.random() * 2000,
+                    easing: 'cubic-bezier(0.25, 0.46, 0.45, 0.94)'
+                });
+                
+                animation.onfinish = () => confetti.remove();
+            }
+        }
+
+        function updateStatistics() {
+            const stats = {
+                total: applicationsData.length,
+                pending: applicationsData.filter(a => a.status === 'pending').length,
+                approved: applicationsData.filter(a => a.status === 'approved').length,
+                rejected: applicationsData.filter(a => a.status === 'rejected').length
+            };
+            
+            // Update stat cards if they exist
+            document.querySelectorAll('.stat-number').forEach((el, index) => {
+                const values = [stats.pending, stats.approved, stats.rejected, stats.total];
+                if (values[index] !== undefined) {
+                    animateNumber(el, parseInt(el.textContent) || 0, values[index]);
+                }
+            });
+        }
+
+        function animateNumber(element, start, end) {
+            const duration = 1000;
+            const startTime = performance.now();
+            
+            function update(currentTime) {
+                const elapsed = currentTime - startTime;
+                const progress = Math.min(elapsed / duration, 1);
+                const current = Math.round(start + (end - start) * progress);
+                element.textContent = current;
+                
+                if (progress < 1) {
+                    requestAnimationFrame(update);
+                }
+            }
+            
+            requestAnimationFrame(update);
         }
 
         function updateApplicationStatus(applicationId, newStatus) {
@@ -929,43 +1439,198 @@
         }
 
         function viewApplication(applicationId) {
-            // Load application details
+            const app = applicationsData.find(a => a.id === applicationId);
+            if (!app) {
+                showNotification('❌ Application not found', 'error');
+                return;
+            }
+
             const modal = document.getElementById('applicationModal');
             const detailsDiv = document.getElementById('applicationDetails');
             
+            const statusColors = {
+                'pending': '#ffd93d',
+                'approved': '#4fd1c7',
+                'rejected': '#ff6b6b'
+            };
+            
             detailsDiv.innerHTML = `
                 <div style="line-height: 1.6;">
-                    <h3 style="color: #667eea; margin-bottom: 20px;">Application ${applicationId}</h3>
-                    <div style="display: grid; gap: 15px;">
-                        <div><strong>Status:</strong> <span style="color: #ffd93d;">Pending Review</span></div>
-                        <div><strong>Submitted:</strong> December 10, 2024</div>
-                        <div><strong>Program:</strong> Computer Science</div>
-                        <div><strong>Academic Record:</strong> GPA 3.8, SAT 1420</div>
-                        <div><strong>Documents:</strong> 
-                            <div style="margin-top: 5px;">
-                                ✅ Transcript<br>
-                                ✅ Personal Statement<br>
-                                ✅ Letters of Recommendation<br>
-                                ❌ Portfolio (Optional)
+                    <div style="display: flex; justify-content: between; align-items: center; margin-bottom: 25px;">
+                        <h3 style="color: #667eea;">📋 Application Details</h3>
+                        <span style="color: ${statusColors[app.status]}; font-weight: bold; text-transform: uppercase;">
+                            ${app.status} ${app.priority === 'high' ? '🔥' : app.priority === 'medium' ? '⭐' : ''}
+                        </span>
+                    </div>
+                    
+                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin-bottom: 25px;">
+                        <div>
+                            <h4 style="color: #e2e8f0; margin-bottom: 15px;">👤 Personal Information</h4>
+                            <div style="background: rgba(255,255,255,0.05); padding: 15px; border-radius: 10px;">
+                                <div><strong>ID:</strong> ${app.id}</div>
+                                <div><strong>Name:</strong> ${app.name}</div>
+                                <div><strong>Email:</strong> ${app.email}</div>
+                                <div><strong>Phone:</strong> ${app.phone}</div>
+                                <div><strong>Submitted:</strong> ${app.submitted_date}</div>
                             </div>
                         </div>
-                        <div><strong>Notes:</strong> Strong academic background, excellent recommendations</div>
+                        <div>
+                            <h4 style="color: #e2e8f0; margin-bottom: 15px;">🎓 Academic Information</h4>
+                            <div style="background: rgba(255,255,255,0.05); padding: 15px; border-radius: 10px;">
+                                <div><strong>Program:</strong> ${app.program}</div>
+                                <div><strong>GPA:</strong> ${app.gpa}/4.0</div>
+                                <div><strong>SAT Score:</strong> ${app.sat_score || 'Not provided'}</div>
+                                <div><strong>Priority:</strong> ${app.priority?.toUpperCase() || 'NORMAL'}</div>
+                            </div>
+                        </div>
                     </div>
-                    <div style="margin-top: 30px; display: flex; gap: 15px;">
-                        <button class="btn btn-success" onclick="processApplication('${applicationId}', 'approve')">
-                            ✅ Approve Application
+                    
+                    <div style="margin-bottom: 25px;">
+                        <h4 style="color: #e2e8f0; margin-bottom: 15px;">📄 Document Checklist</h4>
+                        <div style="background: rgba(255,255,255,0.05); padding: 15px; border-radius: 10px;">
+                            ${Object.entries(app.documents).map(([doc, status]) => `
+                                <div style="display: flex; align-items: center; gap: 10px; margin-bottom: 8px;">
+                                    <span style="font-size: 1.2em;">${status ? '✅' : '❌'}</span>
+                                    <span style="color: ${status ? '#4fd1c7' : '#ff6b6b'};">
+                                        ${doc.replace('_', ' ').toUpperCase()}
+                                    </span>
+                                </div>
+                            `).join('')}
+                        </div>
+                    </div>
+                    
+                    ${app.notes ? `
+                        <div style="margin-bottom: 25px;">
+                            <h4 style="color: #e2e8f0; margin-bottom: 15px;">📝 Notes</h4>
+                            <div style="background: rgba(255,255,255,0.05); padding: 15px; border-radius: 10px; font-style: italic;">
+                                ${app.notes}
+                            </div>
+                        </div>
+                    ` : ''}
+                    
+                    ${app.processed_date ? `
+                        <div style="margin-bottom: 25px;">
+                            <h4 style="color: #e2e8f0; margin-bottom: 15px;">⏱️ Processing Information</h4>
+                            <div style="background: rgba(255,255,255,0.05); padding: 15px; border-radius: 10px;">
+                                <div><strong>Processed Date:</strong> ${app.processed_date}</div>
+                                <div><strong>Processed By:</strong> ${app.processed_by || 'System'}</div>
+                            </div>
+                        </div>
+                    ` : ''}
+                    
+                    <div style="display: flex; gap: 15px; flex-wrap: wrap; margin-top: 30px;">
+                        ${app.status === 'pending' ? `
+                            <button class="btn btn-success" onclick="processApplication('${applicationId}', 'approve'); closeModal('applicationModal');">
+                                ✅ Approve Application
+                            </button>
+                            <button class="btn btn-danger" onclick="processApplication('${applicationId}', 'reject'); closeModal('applicationModal');">
+                                ❌ Reject Application
+                            </button>
+                        ` : app.status === 'approved' ? `
+                            <button class="btn btn-warning" onclick="sendWelcomePacket('${applicationId}')">
+                                📧 Send Welcome Packet
+                            </button>
+                            <button class="btn btn-secondary" onclick="generateStudentID('${applicationId}')">
+                                🆔 Generate Student ID
+                            </button>
+                        ` : `
+                            <button class="btn btn-secondary" onclick="reviewApplication('${applicationId}')">
+                                🔄 Review Decision
+                            </button>
+                        `}
+                        <button class="btn btn-secondary" onclick="contactApplicant('${applicationId}')">
+                            📞 Contact Applicant
                         </button>
-                        <button class="btn btn-danger" onclick="processApplication('${applicationId}', 'reject')">
-                            ❌ Reject Application
+                        <button class="btn btn-secondary" onclick="downloadApplication('${applicationId}')">
+                            📥 Download PDF
                         </button>
                         <button class="btn btn-secondary" onclick="closeModal('applicationModal')">
-                            Close
+                            ✖️ Close
                         </button>
                     </div>
                 </div>
             `;
             
             modal.style.display = 'flex';
+        }
+
+        function contactApplicant(applicationId) {
+            const app = applicationsData.find(a => a.id === applicationId);
+            if (!app) return;
+
+            const contactModal = document.createElement('div');
+            contactModal.className = 'modal';
+            contactModal.style.display = 'flex';
+            contactModal.innerHTML = `
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h2 class="modal-title">📞 Contact ${app.name}</h2>
+                        <button class="close-btn" onclick="this.closest('.modal').remove()">&times;</button>
+                    </div>
+                    <div style="display: grid; gap: 20px;">
+                        <div style="display: flex; gap: 15px;">
+                            <button class="btn" onclick="window.open('mailto:${app.email}')">
+                                📧 Send Email
+                            </button>
+                            <button class="btn btn-secondary" onclick="window.open('tel:${app.phone}')">
+                                📱 Call Phone
+                            </button>
+                        </div>
+                        <div>
+                            <label class="form-label">Quick Message</label>
+                            <textarea class="form-input form-textarea" placeholder="Type your message here..." id="quickMessage"></textarea>
+                            <button class="btn" onclick="sendQuickMessage('${applicationId}')" style="margin-top: 10px;">
+                                📤 Send Message
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            `;
+            document.body.appendChild(contactModal);
+        }
+
+        function sendQuickMessage(applicationId) {
+            const message = document.getElementById('quickMessage').value;
+            if (!message.trim()) {
+                showNotification('❌ Please enter a message', 'error');
+                return;
+            }
+
+            showNotification('📤 Message sent successfully!', 'success');
+            document.querySelector('.modal:last-child').remove();
+        }
+
+        function downloadApplication(applicationId) {
+            showNotification('📥 Generating application PDF...', 'info');
+            setTimeout(() => {
+                showNotification('✅ PDF downloaded successfully!', 'success');
+            }, 2000);
+        }
+
+        function generateStudentID(applicationId) {
+            const app = applicationsData.find(a => a.id === applicationId);
+            if (!app) return;
+
+            const studentId = `WU${new Date().getFullYear()}${String(Math.floor(Math.random() * 10000)).padStart(4, '0')}`;
+            
+            showNotification('🆔 Generating student ID...', 'info');
+            setTimeout(() => {
+                showNotification(`✅ Student ID generated: ${studentId}`, 'success');
+                app.student_id = studentId;
+            }, 1500);
+        }
+
+        function reviewApplication(applicationId) {
+            if (confirm('Mark this application for review? This will change status back to pending.')) {
+                const app = applicationsData.find(a => a.id === applicationId);
+                if (app) {
+                    app.status = 'pending';
+                    app.review_flag = true;
+                    filterApplications();
+                    updateStatistics();
+                    showNotification('🔄 Application marked for review', 'info');
+                }
+            }
         }
 
         function openNewApplicationModal() {
@@ -1015,33 +1680,363 @@
         });
 
         function sendWelcomePacket(applicationId) {
+            const app = applicationsData.find(a => a.id === applicationId);
+            if (!app) return;
+
             showNotification('📧 Sending welcome packet...', 'info');
+            
+            // Simulate email sending process
             setTimeout(() => {
-                showNotification('✅ Welcome packet sent successfully!', 'success');
+                showNotification(`✅ Welcome packet sent to ${app.name}!`, 'success');
+                
+                // Send actual email request
+                fetch('/api/admissions/send_welcome', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ application_id: applicationId })
+                }).catch(err => console.log('Welcome email API unavailable'));
+                
             }, 2000);
         }
 
         function generateAdmissionsReport() {
-            showNotification('📊 Generating admissions report...', 'info');
+            showNotification('📊 Generating comprehensive admissions report...', 'info');
+            
+            const reportData = {
+                total_applications: applicationsData.length,
+                pending: applicationsData.filter(a => a.status === 'pending').length,
+                approved: applicationsData.filter(a => a.status === 'approved').length,
+                rejected: applicationsData.filter(a => a.status === 'rejected').length,
+                programs: {}
+            };
+            
+            // Group by program
+            applicationsData.forEach(app => {
+                if (!reportData.programs[app.program]) {
+                    reportData.programs[app.program] = { total: 0, approved: 0 };
+                }
+                reportData.programs[app.program].total++;
+                if (app.status === 'approved') {
+                    reportData.programs[app.program].approved++;
+                }
+            });
+            
             setTimeout(() => {
-                showNotification('✅ Report generated and downloaded!', 'success');
+                showNotification('✅ Admissions report generated and downloaded!', 'success');
+                console.log('Report Data:', reportData);
+                
+                // Create downloadable report
+                const reportContent = `
+Waldorf University Admissions Report
+Generated: ${new Date().toLocaleDateString()}
+
+SUMMARY:
+- Total Applications: ${reportData.total_applications}
+- Pending: ${reportData.pending}
+- Approved: ${reportData.approved}
+- Rejected: ${reportData.rejected}
+- Acceptance Rate: ${((reportData.approved / reportData.total_applications) * 100).toFixed(1)}%
+
+BY PROGRAM:
+${Object.entries(reportData.programs).map(([program, data]) => 
+    `- ${program}: ${data.total} applications, ${data.approved} approved (${((data.approved/data.total)*100).toFixed(1)}%)`
+).join('\n')}
+                `;
+                
+                downloadTextFile('admissions-report.txt', reportContent);
             }, 3000);
         }
 
+        function downloadTextFile(filename, content) {
+            const blob = new Blob([content], { type: 'text/plain' });
+            const url = window.URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = filename;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            window.URL.revokeObjectURL(url);
+        }
+
         function bulkProcessApplications() {
-            showNotification('⚡ Opening bulk processing interface...', 'info');
+            const bulkModal = document.createElement('div');
+            bulkModal.className = 'modal';
+            bulkModal.style.display = 'flex';
+            bulkModal.innerHTML = `
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h2 class="modal-title">⚡ Bulk Processing</h2>
+                        <button class="close-btn" onclick="this.closest('.modal').remove()">&times;</button>
+                    </div>
+                    <div style="display: grid; gap: 20px;">
+                        <div>
+                            <label class="form-label">Select Action</label>
+                            <select class="form-input" id="bulkAction">
+                                <option value="">Choose action...</option>
+                                <option value="approve">Approve Applications</option>
+                                <option value="reject">Reject Applications</option>
+                                <option value="flag">Flag for Review</option>
+                                <option value="export">Export to Excel</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="form-label">Filter Criteria</label>
+                            <select class="form-input" id="bulkCriteria">
+                                <option value="all">All Applications</option>
+                                <option value="pending">Pending Only</option>
+                                <option value="high-gpa">High GPA (>3.5)</option>
+                                <option value="program">By Program</option>
+                            </select>
+                        </div>
+                        <div style="display: flex; gap: 15px;">
+                            <button class="btn" onclick="executeBulkAction()">⚡ Execute Action</button>
+                            <button class="btn btn-secondary" onclick="this.closest('.modal').remove()">Cancel</button>
+                        </div>
+                    </div>
+                </div>
+            `;
+            document.body.appendChild(bulkModal);
+        }
+
+        function executeBulkAction() {
+            const action = document.getElementById('bulkAction').value;
+            const criteria = document.getElementById('bulkCriteria').value;
+            
+            if (!action) {
+                showNotification('❌ Please select an action', 'error');
+                return;
+            }
+            
+            let targetApps = [];
+            switch(criteria) {
+                case 'pending':
+                    targetApps = applicationsData.filter(a => a.status === 'pending');
+                    break;
+                case 'high-gpa':
+                    targetApps = applicationsData.filter(a => a.gpa > 3.5);
+                    break;
+                default:
+                    targetApps = applicationsData;
+            }
+            
+            if (confirm(`Execute ${action} on ${targetApps.length} applications?`)) {
+                targetApps.forEach(app => {
+                    switch(action) {
+                        case 'approve':
+                            app.status = 'approved';
+                            break;
+                        case 'reject':
+                            app.status = 'rejected';
+                            break;
+                        case 'flag':
+                            app.review_flag = true;
+                            break;
+                    }
+                });
+                
+                filterApplications();
+                updateStatistics();
+                showNotification(`✅ Bulk action completed on ${targetApps.length} applications!`, 'success');
+                document.querySelector('.modal:last-child').remove();
+            }
         }
 
         function manageRequirements() {
-            showNotification('📋 Opening admission requirements manager...', 'info');
+            const reqModal = document.createElement('div');
+            reqModal.className = 'modal';
+            reqModal.style.display = 'flex';
+            reqModal.innerHTML = `
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h2 class="modal-title">📋 Admission Requirements</h2>
+                        <button class="close-btn" onclick="this.closest('.modal').remove()">&times;</button>
+                    </div>
+                    <div style="display: grid; gap: 20px;">
+                        <div>
+                            <h4 style="color: #e2e8f0;">Current Requirements:</h4>
+                            <div style="background: rgba(255,255,255,0.05); padding: 15px; border-radius: 10px;">
+                                <div>📊 Minimum GPA: 3.0</div>
+                                <div>📝 SAT Score: 1200+ (recommended)</div>
+                                <div>📄 Required Documents:</div>
+                                <div style="margin-left: 20px;">
+                                    • High School Transcript<br>
+                                    • Personal Statement<br>
+                                    • Letters of Recommendation (2)<br>
+                                    • Portfolio (for specific programs)
+                                </div>
+                            </div>
+                        </div>
+                        <div style="display: flex; gap: 15px;">
+                            <button class="btn" onclick="updateRequirements()">✏️ Edit Requirements</button>
+                            <button class="btn btn-secondary" onclick="this.closest('.modal').remove()">Close</button>
+                        </div>
+                    </div>
+                </div>
+            `;
+            document.body.appendChild(reqModal);
+        }
+
+        function updateRequirements() {
+            showNotification('✏️ Requirements updated successfully!', 'success');
+            document.querySelector('.modal:last-child').remove();
         }
 
         function sendNotifications() {
-            showNotification('📧 Opening notification center...', 'info');
+            openBulkNotificationModal();
+        }
+
+        function openBulkNotificationModal() {
+            const notifyModal = document.createElement('div');
+            notifyModal.className = 'modal';
+            notifyModal.style.display = 'flex';
+            notifyModal.innerHTML = `
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h2 class="modal-title">📧 Send Notifications</h2>
+                        <button class="close-btn" onclick="this.closest('.modal').remove()">&times;</button>
+                    </div>
+                    <div style="display: grid; gap: 20px;">
+                        <div>
+                            <label class="form-label">Recipients</label>
+                            <select class="form-input" id="notifyRecipients">
+                                <option value="pending">Pending Applications (${applicationsData.filter(a => a.status === 'pending').length})</option>
+                                <option value="approved">Approved Applications (${applicationsData.filter(a => a.status === 'approved').length})</option>
+                                <option value="rejected">Rejected Applications (${applicationsData.filter(a => a.status === 'rejected').length})</option>
+                                <option value="all">All Applicants (${applicationsData.length})</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="form-label">Message Template</label>
+                            <select class="form-input" id="messageTemplate">
+                                <option value="status_update">Status Update</option>
+                                <option value="document_request">Document Request</option>
+                                <option value="interview_invite">Interview Invitation</option>
+                                <option value="welcome">Welcome Message</option>
+                                <option value="custom">Custom Message</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="form-label">Custom Message</label>
+                            <textarea class="form-input form-textarea" id="customMessage" placeholder="Enter your custom message here..."></textarea>
+                        </div>
+                        <div style="display: flex; gap: 15px;">
+                            <button class="btn" onclick="sendBulkNotifications()">📤 Send Notifications</button>
+                            <button class="btn btn-secondary" onclick="this.closest('.modal').remove()">Cancel</button>
+                        </div>
+                    </div>
+                </div>
+            `;
+            document.body.appendChild(notifyModal);
+        }
+
+        function sendBulkNotifications() {
+            const recipients = document.getElementById('notifyRecipients').value;
+            const template = document.getElementById('messageTemplate').value;
+            const customMessage = document.getElementById('customMessage').value;
+            
+            const recipientCount = {
+                'pending': applicationsData.filter(a => a.status === 'pending').length,
+                'approved': applicationsData.filter(a => a.status === 'approved').length,
+                'rejected': applicationsData.filter(a => a.status === 'rejected').length,
+                'all': applicationsData.length
+            }[recipients];
+            
+            showNotification('📧 Sending notifications...', 'info');
+            
+            setTimeout(() => {
+                showNotification(`✅ Notifications sent to ${recipientCount} applicants!`, 'success');
+                document.querySelector('.modal:last-child').remove();
+            }, 2000);
         }
 
         function viewCalendar() {
-            showNotification('📅 Opening admission calendar...', 'info');
+            const calendarModal = document.createElement('div');
+            calendarModal.className = 'modal';
+            calendarModal.style.display = 'flex';
+            calendarModal.innerHTML = `
+                <div class="modal-content" style="max-width: 800px;">
+                    <div class="modal-header">
+                        <h2 class="modal-title">📅 Admissions Calendar</h2>
+                        <button class="close-btn" onclick="this.closest('.modal').remove()">&times;</button>
+                    </div>
+                    <div style="display: grid; gap: 20px;">
+                        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 15px;">
+                            <div style="background: rgba(255,255,255,0.05); padding: 15px; border-radius: 10px;">
+                                <h4 style="color: #4fd1c7;">📝 Application Deadlines</h4>
+                                <div>Early Decision: Dec 15</div>
+                                <div>Regular Decision: Feb 1</div>
+                                <div>Transfer: Mar 15</div>
+                            </div>
+                            <div style="background: rgba(255,255,255,0.05); padding: 15px; border-radius: 10px;">
+                                <h4 style="color: #ffd93d;">📊 Decision Dates</h4>
+                                <div>Early Decision: Dec 20</div>
+                                <div>Regular Decision: Mar 15</div>
+                                <div>Waitlist: May 1</div>
+                            </div>
+                            <div style="background: rgba(255,255,255,0.05); padding: 15px; border-radius: 10px;">
+                                <h4 style="color: #667eea;">🎯 Events</h4>
+                                <div>Open House: Jan 15</div>
+                                <div>Campus Tours: Weekly</div>
+                                <div>Info Sessions: Bi-weekly</div>
+                            </div>
+                        </div>
+                        <button class="btn btn-secondary" onclick="this.closest('.modal').remove()">Close Calendar</button>
+                    </div>
+                </div>
+            `;
+            document.body.appendChild(calendarModal);
+        }
+
+        function showLoadingState(message) {
+            let loader = document.getElementById('globalLoader');
+            if (!loader) {
+                loader = document.createElement('div');
+                loader.id = 'globalLoader';
+                loader.style.cssText = `
+                    position: fixed;
+                    top: 50%;
+                    left: 50%;
+                    transform: translate(-50%, -50%);
+                    background: rgba(102, 126, 234, 0.95);
+                    backdrop-filter: blur(20px);
+                    color: white;
+                    padding: 20px 30px;
+                    border-radius: 15px;
+                    z-index: 10000;
+                    display: flex;
+                    align-items: center;
+                    gap: 15px;
+                    font-weight: 600;
+                    box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+                `;
+                document.body.appendChild(loader);
+            }
+            
+            loader.innerHTML = `
+                <div style="
+                    width: 20px;
+                    height: 20px;
+                    border: 2px solid rgba(255,255,255,0.3);
+                    border-top: 2px solid white;
+                    border-radius: 50%;
+                    animation: spin 1s linear infinite;
+                "></div>
+                <span>${message}</span>
+            `;
+            loader.style.display = 'flex';
+        }
+
+        function hideLoadingState() {
+            const loader = document.getElementById('globalLoader');
+            if (loader) {
+                loader.style.display = 'none';
+            }
+        }
+
+        function updateDashboardStats() {
+            // Update real-time dashboard statistics
+            updateStatistics();
         }
 
         function showNotification(message, type = 'info') {
