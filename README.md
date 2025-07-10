@@ -1,18 +1,18 @@
 # Waldorf Colleges and Universities Management System
 
-A comprehensive university management system with modern UI and integrated functionality across all departments.
+A comprehensive university management system with modern UI, integrated functionality across all departments, and advanced features for academic administration.
 
 ## 🎓 System Overview
 
-The Waldorf Colleges and Universities Management System is a full-featured academic management platform that seamlessly integrates student services, faculty management, administrative functions, and institutional operations.
+The Waldorf Colleges and Universities Management System is a full-featured academic management platform that seamlessly integrates student services, faculty management, administrative functions, and institutional operations. Built with modern technologies and best practices for educational institutions.
 
 ## 🚀 Quick Start
 
 ### Prerequisites
 - Python 3.8+
-- Virtual Environment (recommended)
 - PostgreSQL (for production)
-- Redis (for session management)
+- Redis (for session management and caching)
+- Node.js (for mobile app development)
 
 ### Installation
 
@@ -34,7 +34,24 @@ source venv/bin/activate # Unix/MacOS
 pip install -r requirements.txt
 ```
 
-4. **Initialize database**:
+4. **Configure environment**:
+Create `.env` file with:
+```env
+FLASK_APP=app.py
+FLASK_ENV=development
+DB_MODE=sqlite  # or postgresql
+DB_HOST=localhost
+DB_PORT=5432
+DB_NAME=waldorf_db
+DB_USER=postgres
+DB_PASSWORD=your_password
+MAIL_SERVER=smtp.gmail.com
+MAIL_PORT=587
+MAIL_USERNAME=your_email
+MAIL_PASSWORD=your_password
+```
+
+5. **Initialize database**:
 ```bash
 python init_database.py
 ```
@@ -46,7 +63,6 @@ python init_database.py
 .\start_dev.bat  # Windows
 ./start_dev.sh   # Unix/MacOS
 ```
-The development server will start at `http://localhost:5000`
 
 2. **Production Mode**:
 ```bash
@@ -54,64 +70,108 @@ The development server will start at `http://localhost:5000`
 ./start_prod.sh   # Unix/MacOS
 ```
 
-3. **Default Login Credentials**:
+3. **Default Credentials**:
 - Student: `alice123/student123`
 - Faculty: `prof001/faculty123`
 - Admin: `admin001/admin123`
+- HR: `HR001/human123`
+- Research: `RD001/research123`
 
-## 🌟 Features
+## 🌟 Core Features
 
 ### 👨‍🎓 Student Portal
-- **Course Management**
-  - Real-time enrollment with waitlist support
-  - Interactive course catalog with advanced search
+- Course Management
+  - Real-time enrollment
+  - Interactive course catalog
   - Prerequisites verification
-  - Credit hour tracking
-  - Schedule planning tools
+  - Credit tracking
+  - Schedule planning
 
-- **Academic Records**
-  - Comprehensive grade reports
-  - Official transcript generation
+- Academic Records
+  - Grade reports
+  - Transcript generation
   - Attendance tracking
-  - Degree progress monitoring
-  - Academic standing updates
+  - Degree progress
+  - Academic standing
 
-- **Financial Management**
-  - Tuition payment processing
-  - Financial aid tracking
-  - Scholarship management
+- Financial Management
+  - Tuition payments
+  - Financial aid
+  - Scholarships
   - Payment plans
   - Transaction history
 
 ### 👨‍🏫 Faculty Portal
-- **Course Administration**
+- Course Administration
   - Grade submission
   - Attendance tracking
-  - Course materials management
-  - Student performance analytics
-  - Office hours scheduling
+  - Course materials
+  - Performance analytics
+  - Office hours
 
 ### 📊 Administrative Departments
-- **Admissions**: Application processing, enrollment tracking
-- **Registrar**: Course scheduling, academic records
-- **Finance**: Student accounts, payment processing
-- **Library**: Resource catalog, digital collections
-- **Campus Services**: Facility management, events
-- **HR**: Staff management, payroll processing
+- Admissions
+- Registrar
+- Finance
+- Library
+- Campus Services
+- HR Management
+- Research & Development
+
+## 🔥 Latest Features (v3.2)
+
+### 🗄️ PostgreSQL Integration
+- Seamless database migration
+- Multi-database support
+- Data integrity checks
+- Automated backups
+- Performance optimization
+
+### 📊 Advanced Reporting Dashboard
+- Custom report builder
+- Interactive visualizations
+- Data analytics
+- Export functionality
+- Saved templates
+- Department-specific metrics
+
+### 📱 Mobile Application
+- React Native implementation
+- Cross-platform support
+- Offline capabilities
+- Push notifications
+- Biometric authentication
+- Real-time updates
+
+### 📧 Email Notification System
+- Template-based notifications
+- HTML email support
+- Bulk notifications
+- Scheduled sending
+- Event-triggered alerts
+- Customizable templates
+
+### 📁 Document Management
+- Secure file storage
+- Metadata management
+- Version control
+- Search functionality
+- Category organization
+- Access control
+- Archive support
 
 ## 💻 Technical Features
 
 ### 🎨 Modern UI/UX
 - Glassmorphism design with Waldorf UI Framework v3.2
-- Responsive layouts for all devices
-- Dark/light theme support
+- Responsive layouts
+- Dark/light theme
 - Interactive dashboards
 - Real-time notifications
-- Modern animations and transitions
+- Modern animations
 
 ### 🔒 Security
-- Role-based access control
-- Secure authentication
+- Role-based access
 - Session management with Redis
 - Data encryption
 - Audit logging
@@ -122,65 +182,53 @@ The development server will start at `http://localhost:5000`
 
 ### Environment Modes
 
-1. **Development Mode** (`start_dev.bat/sh`):
-- Debug mode enabled
-- Auto-reload on code changes
-- Full error reporting
-- Interactive debugger
-- Access on all interfaces
+1. **Development** (`start_dev.bat/sh`):
+- Debug mode
+- Auto-reload
 - SQLite database
+- Full error reporting
+- Local mail server
 
-2. **Production Mode** (`start_prod.bat/sh`):
+2. **Production** (`start_prod.bat/sh`):
 - Gunicorn WSGI server
-- Production optimizations
-- Error logging
-- Security enhancements
-- Performance tuning
 - PostgreSQL database
-- Redis session store
+- Redis caching
+- Error logging
+- Mail server integration
 
-3. **Test Mode** (`start_test.bat/sh`):
-- Runs test suite
+3. **Test** (`start_test.bat/sh`):
+- Automated testing
 - Coverage reports
 - Performance tests
 - Security checks
-- Isolated test database
-
-### Access Points
-- Local: `http://127.0.0.1:5000`
-- Network: `http://192.168.100.4:5000`
-- All interfaces: `0.0.0.0:5000`
-
-### Key URLs
-- Student Dashboard: `/student_dashboard`
-- Course Enrollment: `/course_enrollment`
-- Academic Reports: `/student/reports`
-- Faculty Portal: `/faculty_dashboard`
-- Admin Panel: `/admin`
 
 ## 📦 Dependencies
 
 Core dependencies (see `requirements.txt` for full list):
 - Flask 2.3.3
-- Flask-SQLAlchemy 3.1.1
-- Flask-Login 0.6.2
-- Gunicorn 21.2.0
 - SQLAlchemy 2.0.20
-- Werkzeug 2.3.7
+- PostgreSQL 2.9.7
 - Redis 5.0.0
 - Celery 5.3.4
+- React Native
+- Additional processing libraries
 
-## 🔄 Latest Updates
+## 🔄 Updates & Maintenance
 
-### Version 3.2.0
-- Added production deployment configurations with Gunicorn
-- Enhanced security with Redis session management
-- Implemented Celery for background tasks
-- Updated UI with Waldorf UI Framework v3.2
-- Added comprehensive deployment documentation
-- Improved development and production startup scripts
-- Enhanced error handling and logging
-- Added database backup functionality
+### Latest Changes (v3.2.0)
+- Added PostgreSQL migration support
+- Implemented advanced reporting dashboard
+- Added React Native mobile application
+- Enhanced email notification system
+- Added document management system
+- Improved UI with Waldorf Framework v3.2
+
+### Upcoming Features (v3.3.0)
+- AI-powered analytics
+- Blockchain certificates
+- Virtual classroom integration
+- Advanced research tools
+- Mobile app enhancements
 
 ## 📄 Documentation
 
