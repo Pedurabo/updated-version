@@ -1,0 +1,334 @@
+{% extends "dashboard.html" %}
+
+{% block title %}Research & Development Dashboard - Waldorf University{% endblock %}
+
+{% block content %}
+<div class="waldorf-container">
+    <div class="page-header">
+        <h1>Research & Development Dashboard</h1>
+        <p class="text-muted">Welcome, {{ rd_name }}</p>
+    </div>
+
+    <!-- Quick Actions -->
+    <div class="quick-actions">
+        <h2>Quick Actions</h2>
+        <div class="action-grid">
+            <a href="#" class="action-card" data-bs-toggle="modal" data-bs-target="#newProjectModal">
+                <i class="fas fa-flask"></i>
+                <span>New Research Project</span>
+            </a>
+            <a href="#" class="action-card" data-bs-toggle="modal" data-bs-target="#grantModal">
+                <i class="fas fa-hand-holding-usd"></i>
+                <span>Grant Management</span>
+            </a>
+            <a href="#" class="action-card" data-bs-toggle="modal" data-bs-target="#publicationModal">
+                <i class="fas fa-book"></i>
+                <span>Publications</span>
+            </a>
+            <a href="#" class="action-card" data-bs-toggle="modal" data-bs-target="#collaborationModal">
+                <i class="fas fa-users"></i>
+                <span>Research Collaborations</span>
+            </a>
+        </div>
+    </div>
+
+    <!-- Research Overview -->
+    <div class="card-grid">
+        <div class="status-card">
+            <div class="card-icon">
+                <i class="fas fa-project-diagram"></i>
+            </div>
+            <div class="card-content">
+                <h3>Active Projects</h3>
+                <div class="stat">{{ active_projects_count }}</div>
+            </div>
+        </div>
+        <div class="status-card">
+            <div class="card-icon">
+                <i class="fas fa-file-alt"></i>
+            </div>
+            <div class="card-content">
+                <h3>Publications</h3>
+                <div class="stat">{{ publications_count }}</div>
+            </div>
+        </div>
+        <div class="status-card">
+            <div class="card-icon">
+                <i class="fas fa-dollar-sign"></i>
+            </div>
+            <div class="card-content">
+                <h3>Active Grants</h3>
+                <div class="stat">{{ active_grants_count }}</div>
+            </div>
+        </div>
+        <div class="status-card">
+            <div class="card-icon">
+                <i class="fas fa-handshake"></i>
+            </div>
+            <div class="card-content">
+                <h3>Collaborations</h3>
+                <div class="stat">{{ collaborations_count }}</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Research Projects -->
+    <div class="row mt-4">
+        <div class="col-md-8">
+            <div class="card">
+                <div class="card-header">
+                    <h3>Research Projects</h3>
+                    <div class="header-actions">
+                        <input type="text" class="form-control" placeholder="Search projects...">
+                        <button class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#newProjectModal">
+                            <i class="fas fa-plus"></i> New Project
+                        </button>
+                    </div>
+                </div>
+                <div class="card-body">
+                    <table class="table">
+                        <thead>
+                            <tr>
+                                <th>Project ID</th>
+                                <th>Title</th>
+                                <th>Principal Investigator</th>
+                                <th>Status</th>
+                                <th>Funding</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for project in research_projects %}
+                            <tr>
+                                <td>{{ project.id }}</td>
+                                <td>{{ project.title }}</td>
+                                <td>{{ project.pi }}</td>
+                                <td>
+                                    <span class="badge bg-{{ project.status|lower == 'active' and 'success' or 'warning' }}">
+                                        {{ project.status }}
+                                    </span>
+                                </td>
+                                <td>${{ project.funding }}</td>
+                                <td>
+                                    <button class="btn btn-sm btn-info" onclick="viewProject('{{ project.id }}')">
+                                        <i class="fas fa-eye"></i>
+                                    </button>
+                                    <button class="btn btn-sm btn-primary" onclick="editProject('{{ project.id }}')">
+                                        <i class="fas fa-edit"></i>
+                                    </button>
+                                    <button class="btn btn-sm btn-danger" onclick="deleteProject('{{ project.id }}')">
+                                        <i class="fas fa-trash"></i>
+                                    </button>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <!-- Research Metrics -->
+            <div class="card mb-4">
+                <div class="card-header">
+                    <h3>Research Metrics</h3>
+                </div>
+                <div class="card-body">
+                    <canvas id="researchMetrics"></canvas>
+                </div>
+            </div>
+
+            <!-- Recent Publications -->
+            <div class="card">
+                <div class="card-header">
+                    <h3>Recent Publications</h3>
+                </div>
+                <div class="card-body">
+                    <div class="publication-list">
+                        {% for pub in recent_publications %}
+                        <div class="publication-item">
+                            <h5>{{ pub.title }}</h5>
+                            <p>{{ pub.authors }}</p>
+                            <small class="text-muted">{{ pub.journal }} ({{ pub.year }})</small>
+                            <div class="publication-metrics">
+                                <span><i class="fas fa-quote-right"></i> {{ pub.citations }}</span>
+                                <span><i class="fas fa-download"></i> {{ pub.downloads }}</span>
+                            </div>
+                        </div>
+                        {% endfor %}
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- New Project Modal -->
+<div class="modal fade" id="newProjectModal" tabindex="-1">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">New Research Project</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <form id="newProjectForm">
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <label class="form-label">Project Title</label>
+                                <input type="text" class="form-control" name="title" required>
+                            </div>
+                            <div class="mb-3">
+                                <label class="form-label">Principal Investigator</label>
+                                <select class="form-select" name="pi" required>
+                                    <option value="">Select PI</option>
+                                    {% for f in faculty %}
+                                    <option value="{{ f.id }}">{{ f.name }}</option>
+                                    {% endfor %}
+                                </select>
+                            </div>
+                            <div class="mb-3">
+                                <label class="form-label">Start Date</label>
+                                <input type="date" class="form-control" name="start_date" required>
+                            </div>
+                            <div class="mb-3">
+                                <label class="form-label">End Date</label>
+                                <input type="date" class="form-control" name="end_date" required>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <label class="form-label">Funding Amount</label>
+                                <input type="number" class="form-control" name="funding" required>
+                            </div>
+                            <div class="mb-3">
+                                <label class="form-label">Funding Source</label>
+                                <input type="text" class="form-control" name="funding_source" required>
+                            </div>
+                            <div class="mb-3">
+                                <label class="form-label">Research Area</label>
+                                <select class="form-select" name="research_area" required>
+                                    <option value="">Select Area</option>
+                                    <option value="stem">STEM</option>
+                                    <option value="humanities">Humanities</option>
+                                    <option value="social_sciences">Social Sciences</option>
+                                    <option value="business">Business</option>
+                                </select>
+                            </div>
+                            <div class="mb-3">
+                                <label class="form-label">Project Status</label>
+                                <select class="form-select" name="status" required>
+                                    <option value="planning">Planning</option>
+                                    <option value="active">Active</option>
+                                    <option value="completed">Completed</option>
+                                    <option value="suspended">Suspended</option>
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Project Description</label>
+                        <textarea class="form-control" name="description" rows="4" required></textarea>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                <button type="button" class="btn btn-primary" onclick="submitProject()">Create Project</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Grant Management Modal -->
+<div class="modal fade" id="grantModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Grant Management</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <ul class="nav nav-tabs" id="grantTabs">
+                    <li class="nav-item">
+                        <a class="nav-link active" data-bs-toggle="tab" href="#activeGrants">Active Grants</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" data-bs-toggle="tab" href="#proposals">Grant Proposals</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" data-bs-toggle="tab" href="#reports">Grant Reports</a>
+                    </li>
+                </ul>
+                <div class="tab-content mt-3">
+                    <div class="tab-pane fade show active" id="activeGrants">
+                        <!-- Active Grants Content -->
+                    </div>
+                    <div class="tab-pane fade" id="proposals">
+                        <!-- Proposals Content -->
+                    </div>
+                    <div class="tab-pane fade" id="reports">
+                        <!-- Reports Content -->
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+{% endblock %}
+
+{% block scripts %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+// Initialize research metrics chart
+const ctx = document.getElementById('researchMetrics').getContext('2d');
+new Chart(ctx, {
+    type: 'bar',
+    data: {
+        labels: ['Publications', 'Citations', 'Grants', 'Projects'],
+        datasets: [{
+            label: 'Research Metrics',
+            data: [{{ publications_count }}, {{ total_citations }}, {{ active_grants_count }}, {{ active_projects_count }}],
+            backgroundColor: [
+                'rgba(74, 144, 226, 0.2)',
+                'rgba(80, 200, 120, 0.2)',
+                'rgba(241, 196, 15, 0.2)',
+                'rgba(155, 89, 182, 0.2)'
+            ],
+            borderColor: [
+                'rgba(74, 144, 226, 1)',
+                'rgba(80, 200, 120, 1)',
+                'rgba(241, 196, 15, 1)',
+                'rgba(155, 89, 182, 1)'
+            ],
+            borderWidth: 1
+        }]
+    },
+    options: {
+        scales: {
+            y: {
+                beginAtZero: true
+            }
+        }
+    }
+});
+
+function viewProject(id) {
+    // Implement view project details
+}
+
+function editProject(id) {
+    // Implement edit project
+}
+
+function deleteProject(id) {
+    // Implement delete project
+}
+
+function submitProject() {
+    // Implement add new project
+}
+</script>
+{% endblock %} 

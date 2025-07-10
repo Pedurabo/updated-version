@@ -1,0 +1,373 @@
+{% extends "dashboard.html" %}
+
+{% block title %}HR Management Dashboard - Waldorf University{% endblock %}
+
+{% block content %}
+<div class="waldorf-container">
+    <div class="page-header">
+        <h1>HR Management Dashboard</h1>
+        <p class="text-muted">Welcome, {{ hr_name }}</p>
+    </div>
+
+    <!-- Quick Actions -->
+    <div class="quick-actions">
+        <h2>Quick Actions</h2>
+        <div class="action-grid">
+            <a href="#" class="action-card" data-bs-toggle="modal" data-bs-target="#addEmployeeModal">
+                <i class="fas fa-user-plus"></i>
+                <span>Add Employee</span>
+            </a>
+            <a href="#" class="action-card" data-bs-toggle="modal" data-bs-target="#payrollModal">
+                <i class="fas fa-money-check-alt"></i>
+                <span>Process Payroll</span>
+            </a>
+            <a href="#" class="action-card" data-bs-toggle="modal" data-bs-target="#benefitsModal">
+                <i class="fas fa-heart"></i>
+                <span>Benefits Management</span>
+            </a>
+            <a href="#" class="action-card" data-bs-toggle="modal" data-bs-target="#reportsModal">
+                <i class="fas fa-chart-bar"></i>
+                <span>HR Reports</span>
+            </a>
+        </div>
+    </div>
+
+    <!-- Employee Overview -->
+    <div class="card-grid">
+        <div class="status-card">
+            <div class="card-icon">
+                <i class="fas fa-users"></i>
+            </div>
+            <div class="card-content">
+                <h3>Total Employees</h3>
+                <div class="stat">{{ employee_count }}</div>
+            </div>
+        </div>
+        <div class="status-card">
+            <div class="card-icon">
+                <i class="fas fa-user-graduate"></i>
+            </div>
+            <div class="card-content">
+                <h3>Faculty Members</h3>
+                <div class="stat">{{ faculty_count }}</div>
+            </div>
+        </div>
+        <div class="status-card">
+            <div class="card-icon">
+                <i class="fas fa-briefcase"></i>
+            </div>
+            <div class="card-content">
+                <h3>Staff Members</h3>
+                <div class="stat">{{ staff_count }}</div>
+            </div>
+        </div>
+        <div class="status-card">
+            <div class="card-icon">
+                <i class="fas fa-clock"></i>
+            </div>
+            <div class="card-content">
+                <h3>Open Positions</h3>
+                <div class="stat">{{ open_positions_count }}</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Employee Management -->
+    <div class="row mt-4">
+        <div class="col-md-8">
+            <div class="card">
+                <div class="card-header">
+                    <h3>Employee Directory</h3>
+                    <div class="header-actions">
+                        <input type="text" class="form-control" placeholder="Search employees...">
+                        <button class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#addEmployeeModal">
+                            <i class="fas fa-plus"></i> Add Employee
+                        </button>
+                    </div>
+                </div>
+                <div class="card-body">
+                    <table class="table">
+                        <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>Name</th>
+                                <th>Department</th>
+                                <th>Position</th>
+                                <th>Status</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for employee in employees %}
+                            <tr>
+                                <td>{{ employee.id }}</td>
+                                <td>{{ employee.name }}</td>
+                                <td>{{ employee.department }}</td>
+                                <td>{{ employee.position }}</td>
+                                <td>
+                                    <span class="badge bg-{{ employee.status|lower == 'active' and 'success' or 'warning' }}">
+                                        {{ employee.status }}
+                                    </span>
+                                </td>
+                                <td>
+                                    <button class="btn btn-sm btn-info" onclick="viewEmployee('{{ employee.id }}')">
+                                        <i class="fas fa-eye"></i>
+                                    </button>
+                                    <button class="btn btn-sm btn-primary" onclick="editEmployee('{{ employee.id }}')">
+                                        <i class="fas fa-edit"></i>
+                                    </button>
+                                    <button class="btn btn-sm btn-danger" onclick="deleteEmployee('{{ employee.id }}')">
+                                        <i class="fas fa-trash"></i>
+                                    </button>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <!-- Upcoming Events -->
+            <div class="card mb-4">
+                <div class="card-header">
+                    <h3>Upcoming Events</h3>
+                </div>
+                <div class="card-body">
+                    <ul class="list-group">
+                        {% for event in upcoming_events %}
+                        <li class="list-group-item">
+                            <div class="d-flex justify-content-between align-items-center">
+                                <div>
+                                    <h5>{{ event.title }}</h5>
+                                    <small class="text-muted">{{ event.date }}</small>
+                                </div>
+                                <span class="badge bg-primary">{{ event.type }}</span>
+                            </div>
+                        </li>
+                        {% endfor %}
+                    </ul>
+                </div>
+            </div>
+
+            <!-- Recent Activities -->
+            <div class="card">
+                <div class="card-header">
+                    <h3>Recent Activities</h3>
+                </div>
+                <div class="card-body">
+                    <div class="activity-feed">
+                        {% for activity in recent_activities %}
+                        <div class="activity-item">
+                            <span class="activity-icon bg-{{ activity.type }}">
+                                <i class="fas fa-{{ activity.icon }}"></i>
+                            </span>
+                            <div class="activity-content">
+                                <p>{{ activity.description }}</p>
+                                <small class="text-muted">{{ activity.timestamp }}</small>
+                            </div>
+                        </div>
+                        {% endfor %}
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Add Employee Modal -->
+<div class="modal fade" id="addEmployeeModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Add New Employee</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <form id="addEmployeeForm">
+                    <div class="mb-3">
+                        <label class="form-label">Employee ID</label>
+                        <input type="text" class="form-control" name="employee_id" required>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Full Name</label>
+                        <input type="text" class="form-control" name="name" required>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Department</label>
+                        <select class="form-select" name="department" required>
+                            <option value="">Select Department</option>
+                            <option value="faculty">Faculty</option>
+                            <option value="administration">Administration</option>
+                            <option value="staff">Staff</option>
+                        </select>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Position</label>
+                        <input type="text" class="form-control" name="position" required>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Email</label>
+                        <input type="email" class="form-control" name="email" required>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Phone</label>
+                        <input type="tel" class="form-control" name="phone">
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                <button type="button" class="btn btn-primary" onclick="submitEmployee()">Add Employee</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Payroll Modal -->
+<div class="modal fade" id="payrollModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Process Payroll</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <form id="payrollForm">
+                    <div class="mb-3">
+                        <label class="form-label">Pay Period</label>
+                        <select class="form-select" name="pay_period" required>
+                            <option value="">Select Pay Period</option>
+                            <option value="current">Current ({{ current_pay_period }})</option>
+                            <option value="previous">Previous</option>
+                            <option value="custom">Custom</option>
+                        </select>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Department</label>
+                        <select class="form-select" name="department">
+                            <option value="">All Departments</option>
+                            <option value="faculty">Faculty</option>
+                            <option value="administration">Administration</option>
+                            <option value="staff">Staff</option>
+                        </select>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                <button type="button" class="btn btn-primary" onclick="processPayroll()">Process Payroll</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Benefits Modal -->
+<div class="modal fade" id="benefitsModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Benefits Management</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <ul class="nav nav-tabs" id="benefitsTabs">
+                    <li class="nav-item">
+                        <a class="nav-link active" data-bs-toggle="tab" href="#healthInsurance">Health Insurance</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" data-bs-toggle="tab" href="#retirement">Retirement</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" data-bs-toggle="tab" href="#otherBenefits">Other Benefits</a>
+                    </li>
+                </ul>
+                <div class="tab-content mt-3">
+                    <div class="tab-pane fade show active" id="healthInsurance">
+                        <!-- Health Insurance Content -->
+                    </div>
+                    <div class="tab-pane fade" id="retirement">
+                        <!-- Retirement Content -->
+                    </div>
+                    <div class="tab-pane fade" id="otherBenefits">
+                        <!-- Other Benefits Content -->
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Reports Modal -->
+<div class="modal fade" id="reportsModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">HR Reports</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <div class="list-group">
+                    <a href="#" class="list-group-item list-group-item-action" onclick="generateReport('employee')">
+                        <div class="d-flex w-100 justify-content-between">
+                            <h5 class="mb-1">Employee Directory Report</h5>
+                            <small class="text-muted">Excel</small>
+                        </div>
+                        <p class="mb-1">Complete employee listing with contact information</p>
+                    </a>
+                    <a href="#" class="list-group-item list-group-item-action" onclick="generateReport('payroll')">
+                        <div class="d-flex w-100 justify-content-between">
+                            <h5 class="mb-1">Payroll Summary Report</h5>
+                            <small class="text-muted">PDF</small>
+                        </div>
+                        <p class="mb-1">Monthly payroll summary by department</p>
+                    </a>
+                    <a href="#" class="list-group-item list-group-item-action" onclick="generateReport('benefits')">
+                        <div class="d-flex w-100 justify-content-between">
+                            <h5 class="mb-1">Benefits Enrollment Report</h5>
+                            <small class="text-muted">Excel</small>
+                        </div>
+                        <p class="mb-1">Current benefits enrollment status</p>
+                    </a>
+                    <a href="#" class="list-group-item list-group-item-action" onclick="generateReport('attendance')">
+                        <div class="d-flex w-100 justify-content-between">
+                            <h5 class="mb-1">Attendance Report</h5>
+                            <small class="text-muted">PDF</small>
+                        </div>
+                        <p class="mb-1">Employee attendance and leave summary</p>
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+{% endblock %}
+
+{% block scripts %}
+<script>
+function viewEmployee(id) {
+    // Implement view employee details
+}
+
+function editEmployee(id) {
+    // Implement edit employee
+}
+
+function deleteEmployee(id) {
+    // Implement delete employee
+}
+
+function submitEmployee() {
+    // Implement add new employee
+}
+
+function processPayroll() {
+    // Implement payroll processing
+}
+
+function generateReport(type) {
+    // Implement report generation
+}
+</script>
+{% endblock %} 

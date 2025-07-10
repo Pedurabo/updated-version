@@ -209,6 +209,18 @@ if FLASK_AVAILABLE:
             'CS001': {'password': 'campus123', 'name': 'Mike Maintenance', 'role': 'Facilities Manager'},
             'CS002': {'password': 'services456', 'name': 'Sarah Security', 'role': 'Security Chief'},
             'CS003': {'password': 'support789', 'name': 'Alex Support', 'role': 'IT Support Manager'}
+        },
+        'research': {
+            'RD001': {'password': 'research123', 'name': 'Dr. John Doe', 'role': 'Research Director'},
+            'RD002': {'password': 'research456', 'name': 'Dr. Jane Smith', 'role': 'Senior Researcher'},
+            'RD003': {'password': 'research789', 'name': 'Dr. Robert Johnson', 'role': 'Research Scientist'},
+            'RD004': {'password': 'research012', 'name': 'Dr. Maria Garcia', 'role': 'Research Associate'},
+            'RD005': {'password': 'research345', 'name': 'Dr. David Lee', 'role': 'Research Fellow'}
+        },
+        'research': {
+            'RD001': {'password': 'research123', 'name': 'Dr. John Doe', 'role': 'Research Scientist'},
+            'RD002': {'password': 'research456', 'name': 'Dr. Jane Smith', 'role': 'Research Associate'},
+            'RD003': {'password': 'research789', 'name': 'Dr. Robert Johnson', 'role': 'Research Fellow'}
         }
     }
 
@@ -1774,45 +1786,200 @@ if FLASK_AVAILABLE:
 
     @app.route('/hr_login', methods=['POST'])
     def hr_login():
-        """HR staff login"""
-        staff_id = request.form.get('hr_id', '').strip()
+        """HR staff login with enhanced authentication"""
+        hr_id = request.form.get('hr_id', '').strip()
         password = request.form.get('password', '')
         
-        if staff_id in department_credentials['hr'] and department_credentials['hr'][staff_id]['password'] == password:
-            session['staff_id'] = staff_id
-            session['staff_name'] = department_credentials['hr'][staff_id]['name']
+        if hr_id in department_credentials['hr'] and department_credentials['hr'][hr_id]['password'] == password:
+            session['hr_id'] = hr_id
+            session['hr_name'] = department_credentials['hr'][hr_id]['name']
             session['is_logged_in'] = True
             session['user_type'] = 'hr'
-            session['role'] = department_credentials['hr'][staff_id]['role']
+            session['role'] = department_credentials['hr'][hr_id]['role']
             
-            flash(f'Welcome to HR Portal, {session["staff_name"]}!', 'success')
-            return redirect(url_for('hr_dashboard'))
+            flash(f'Welcome, {department_credentials["hr"][hr_id]["name"]}!', 'success')
+            return redirect(url_for('hr_management_dashboard'))
         else:
-            flash('Invalid HR credentials. Please try again.', 'error')
+            flash('Invalid HR ID or Password. Please try again.', 'error')
             return redirect(url_for('home'))
 
+    @app.route('/hr_management')
     @app.route('/hr_dashboard')
-    def hr_dashboard():
-        """Enhanced HR dashboard"""
+    def hr_management_dashboard():
+        """Comprehensive HR Management Dashboard"""
         if not session.get('is_logged_in') or session.get('user_type') != 'hr':
             flash('Please log in to access the HR dashboard.', 'error')
             return redirect(url_for('home'))
         
-        # HR statistics
-        hr_stats = {
-            'total_employees': len(faculty) + 25,  # Faculty + staff
-            'faculty_count': len(faculty),
-            'staff_count': 25,
-            'open_positions': 3,
-            'pending_evaluations': 12,
-            'benefits_enrollment': 98
-        }
+        # Get employee statistics
+        employee_count = len(faculty) + 50  # Adding staff count
+        faculty_count = len(faculty)
+        staff_count = 50  # Example staff count
+        open_positions_count = 5  # Example open positions
+        
+        # Sample upcoming events
+        upcoming_events = [
+            {'title': 'Faculty Orientation', 'date': 'Jan 15, 2025', 'type': 'Training'},
+            {'title': 'Benefits Enrollment', 'date': 'Jan 20, 2025', 'type': 'Benefits'},
+            {'title': 'Staff Meeting', 'date': 'Jan 25, 2025', 'type': 'Meeting'}
+        ]
+        
+        # Sample recent activities
+        recent_activities = [
+            {'type': 'success', 'icon': 'user-plus', 'description': 'New faculty member added', 'timestamp': '2 hours ago'},
+            {'type': 'info', 'icon': 'file-alt', 'description': 'Payroll processed', 'timestamp': '4 hours ago'},
+            {'type': 'warning', 'icon': 'exclamation', 'description': 'Benefits update required', 'timestamp': '1 day ago'}
+        ]
+        
+        # Get all employees (faculty + staff)
+        employees = []
+        
+        # Add faculty to employees list
+        for f in faculty:
+            employees.append({
+                'id': f['id'],
+                'name': f['name'],
+                'department': f['department'],
+                'position': f['title'],
+                'status': 'Active'
+            })
+        
+        # Add sample staff to employees list
+        staff = [
+            {'id': 'S001', 'name': 'John Admin', 'department': 'Administration', 'position': 'Administrator', 'status': 'Active'},
+            {'id': 'S002', 'name': 'Mary Support', 'department': 'IT', 'position': 'Support Specialist', 'status': 'Active'},
+            {'id': 'S003', 'name': 'James Maintenance', 'department': 'Facilities', 'position': 'Maintenance Manager', 'status': 'Active'}
+        ]
+        employees.extend(staff)
         
         return render_template('hr_management_dashboard.html',
-                             hr_stats=hr_stats,
-                             faculty=faculty,
-                             user_name=session.get('staff_name'),
-                             role=session.get('role'))
+                             hr_name=session.get('hr_name'),
+                             employee_count=employee_count,
+                             faculty_count=faculty_count,
+                             staff_count=staff_count,
+                             open_positions_count=open_positions_count,
+                             upcoming_events=upcoming_events,
+                             recent_activities=recent_activities,
+                             employees=employees,
+                             current_pay_period='January 1-15, 2025')
+
+    @app.route('/api/hr/employees')
+    def get_hr_employees():
+        """Get all employees data"""
+        if not session.get('is_logged_in') or session.get('user_type') != 'hr':
+            return jsonify({'error': 'Unauthorized'}), 401
+        
+        # Combine faculty and staff data
+        employees = []
+        
+        # Add faculty
+        for f in faculty:
+            employees.append({
+                'id': f['id'],
+                'name': f['name'],
+                'department': f['department'],
+                'position': f['title'],
+                'email': f['email'],
+                'phone': f['phone'],
+                'office': f['office'],
+                'hire_date': f['hire_date'],
+                'type': 'Faculty'
+            })
+        
+        # Add sample staff
+        staff = [
+            {
+                'id': 'S001',
+                'name': 'John Admin',
+                'department': 'Administration',
+                'position': 'Administrator',
+                'email': 'john.admin@waldorf.edu',
+                'phone': '555-0001',
+                'office': 'ADM-101',
+                'hire_date': '2020-01-15',
+                'type': 'Staff'
+            }
+        ]
+        employees.extend(staff)
+        
+        return jsonify(employees)
+
+    @app.route('/api/hr/employee/<employee_id>', methods=['GET', 'PUT', 'DELETE'])
+    def manage_employee(employee_id):
+        """Manage individual employee records"""
+        if not session.get('is_logged_in') or session.get('user_type') != 'hr':
+            return jsonify({'error': 'Unauthorized'}), 401
+        
+        if request.method == 'GET':
+            # Find employee in faculty or staff
+            employee = next((f for f in faculty if f['id'] == employee_id), None)
+            if not employee:
+                # Check in staff (sample data)
+                employee = next((s for s in [
+                    {
+                        'id': 'S001',
+                        'name': 'John Admin',
+                        'department': 'Administration',
+                        'position': 'Administrator',
+                        'email': 'john.admin@waldorf.edu',
+                        'phone': '555-0001',
+                        'office': 'ADM-101',
+                        'hire_date': '2020-01-15',
+                        'type': 'Staff'
+                    }
+                ] if s['id'] == employee_id), None)
+            
+            if employee:
+                return jsonify(employee)
+            return jsonify({'error': 'Employee not found'}), 404
+        
+        elif request.method == 'PUT':
+            data = request.get_json()
+            # Update employee data (implement database update)
+            return jsonify({'message': 'Employee updated successfully'})
+        
+        elif request.method == 'DELETE':
+            # Delete employee (implement database delete)
+            return jsonify({'message': 'Employee deleted successfully'})
+
+    @app.route('/api/hr/employee', methods=['POST'])
+    def add_employee():
+        """Add new employee"""
+        if not session.get('is_logged_in') or session.get('user_type') != 'hr':
+            return jsonify({'error': 'Unauthorized'}), 401
+        
+        data = request.get_json()
+        # Implement employee creation (database insert)
+        return jsonify({'message': 'Employee added successfully', 'id': 'NEW_ID'})
+
+    @app.route('/api/hr/payroll/process', methods=['POST'])
+    def process_payroll():
+        """Process payroll for selected period and department"""
+        if not session.get('is_logged_in') or session.get('user_type') != 'hr':
+            return jsonify({'error': 'Unauthorized'}), 401
+        
+        data = request.get_json()
+        # Implement payroll processing
+        return jsonify({'message': 'Payroll processed successfully'})
+
+    @app.route('/api/hr/reports/<report_type>')
+    def generate_hr_report(report_type):
+        """Generate HR reports"""
+        if not session.get('is_logged_in') or session.get('user_type') != 'hr':
+            return jsonify({'error': 'Unauthorized'}), 401
+        
+        # Implement report generation based on type
+        reports = {
+            'employee': {'title': 'Employee Directory Report', 'format': 'excel'},
+            'payroll': {'title': 'Payroll Summary Report', 'format': 'pdf'},
+            'benefits': {'title': 'Benefits Enrollment Report', 'format': 'excel'},
+            'attendance': {'title': 'Attendance Report', 'format': 'pdf'}
+        }
+        
+        if report_type in reports:
+            # Generate report (implement actual report generation)
+            return jsonify({'message': f'{reports[report_type]["title"]} generated successfully'})
+        return jsonify({'error': 'Invalid report type'}), 400
 
     # ============= ADMINISTRATIVE OFFICES SYSTEM =============
 
