@@ -6,11 +6,24 @@ A comprehensive university management system with modern UI and integrated funct
 
 The Waldorf Colleges and Universities Management System is a full-featured academic management platform that seamlessly integrates student services, faculty management, administrative functions, and institutional operations.
 
-## 🚀 Key Features
+## 🚀 Quick Start
+
+1. **Run the Application**:
+```bash
+.\run.bat
+```
+The server will start at `http://localhost:5000`
+
+2. **Login Credentials**:
+- Student: `alice123/student123`
+- Faculty: `prof001/faculty123`
+- Admin: `admin001/admin123`
+
+## 🌟 Features
 
 ### 👨‍🎓 Student Portal
 - **Course Management**
-  - Real-time course enrollment with waitlist support
+  - Real-time enrollment with waitlist support
   - Interactive course catalog with advanced search
   - Prerequisites verification
   - Credit hour tracking
@@ -38,56 +51,13 @@ The Waldorf Colleges and Universities Management System is a full-featured acade
   - Student performance analytics
   - Office hours scheduling
 
-- **Academic Tools**
-  - Curriculum planning
-  - Learning outcomes tracking
-  - Assessment management
-  - Student progress monitoring
-  - Department analytics
-
 ### 📊 Administrative Departments
-
-#### 🎯 Admissions
-- Application processing
-- Candidate evaluation
-- Document management
-- Enrollment tracking
-- Recruitment analytics
-
-#### 📚 Registrar
-- Course scheduling
-- Degree auditing
-- Academic records management
-- Enrollment verification
-- Graduation tracking
-
-#### 💰 Finance
-- Student accounts
-- Payment processing
-- Financial reporting
-- Budget management
-- Scholarship administration
-
-#### 📖 Library
-- Resource catalog
-- Borrowing management
-- Digital collections
-- Research assistance
-- Study room booking
-
-#### 🏢 Campus Services
-- Facility management
-- Event scheduling
-- Maintenance requests
-- Security services
-- Transportation coordination
-
-#### 👥 Human Resources
-- Staff management
-- Payroll processing
-- Benefits administration
-- Professional development
-- Performance evaluation
+- **Admissions**: Application processing, enrollment tracking
+- **Registrar**: Course scheduling, academic records
+- **Finance**: Student accounts, payment processing
+- **Library**: Resource catalog, digital collections
+- **Campus Services**: Facility management, events
+- **HR**: Staff management, payroll processing
 
 ## 💻 Technical Features
 
@@ -105,103 +75,93 @@ The Waldorf Colleges and Universities Management System is a full-featured acade
 - Data encryption
 - Audit logging
 
-### 🔧 System Architecture
-- Flask backend
-- SQLite database
-- RESTful API design
-- Modular components
-- Scalable structure
+## 🛠️ Development
 
-## 🛠️ Installation
+### Running the Application
 
-1. Clone the repository:
+1. **Development Mode**:
 ```bash
-git clone https://github.com/yourusername/waldorf-university-system.git
-cd waldorf-university-system
+.\start_dev.bat
 ```
+Features:
+- Debug mode enabled
+- Auto-reload active
+- Full error reporting
+- Interactive debugger
+- Access on all interfaces
 
-2. Create and activate virtual environment:
+2. **Production Mode**:
 ```bash
-python -m venv venv
-source venv/bin/activate  # Linux/Mac
-venv\Scripts\activate     # Windows
+.\start_prod.bat
 ```
+Features:
+- Production optimizations
+- Error logging
+- Security enhancements
+- Performance tuning
 
-3. Install dependencies:
+3. **Test Mode**:
 ```bash
-pip install -r requirements.txt
+.\start_test.bat
 ```
+Features:
+- Runs test suite
+- Coverage reports
+- Performance tests
+- Security checks
 
-4. Initialize the database:
-```bash
-python init_database.py
-```
+### Access Points
+- Local: `http://127.0.0.1:5000`
+- Network: `http://192.168.100.4:5000`
+- All interfaces: `0.0.0.0:5000`
 
-5. Start the application:
-```bash
-python app.py
-```
+### Key URLs
+- Student Dashboard: `/student_dashboard`
+- Course Enrollment: `/course_enrollment`
+- Academic Reports: `/student/reports`
+- Faculty Portal: `/faculty_dashboard`
+- Admin Panel: `/admin`
 
-## 👥 Demo Accounts
+## 📦 Dependencies
 
-### Student Access
-- Username: alice123
-- Password: student123
+- Flask 2.3.3
+- SQLAlchemy 2.0.20
+- Werkzeug 2.3.7
+- Additional requirements in `requirements.txt`
 
-### Faculty Access
-- Username: prof001
-- Password: faculty123
+## 🔄 Updates
 
-### Administrative Access
-- Admissions: admin001/admissions123
-- Registrar: reg001/registrar123
-- Finance: fin001/finance123
-- Library: lib001/library123
-- Campus Services: campus001/services123
-- HR: hr001/staff123
+### Latest Changes
+- Added modern course enrollment portal
+- Implemented comprehensive academic reports
+- Enhanced transcript functionality
+- Added real-time enrollment status
+- Improved UI with glassmorphism design
+- Added production deployment configurations
+- Enhanced security features
 
-## 🔄 API Endpoints
+## 📄 Documentation
 
-### Student APIs
-- `/api/student/courses` - Course management
-- `/api/student/grades` - Grade access
-- `/api/student/attendance` - Attendance tracking
-- `/api/student/transcript` - Transcript generation
-- `/api/student/financial` - Financial information
-
-### Faculty APIs
-- `/api/faculty/courses` - Course management
-- `/api/faculty/grades` - Grade submission
-- `/api/faculty/attendance` - Attendance tracking
-- `/api/faculty/analytics` - Performance analytics
-
-### Administrative APIs
-- `/api/admissions/*` - Admissions management
-- `/api/registrar/*` - Academic records
-- `/api/finance/*` - Financial operations
-- `/api/library/*` - Library services
-- `/api/campus/*` - Campus services
-- `/api/hr/*` - HR management
-
-## 📱 Mobile Support
-- Responsive design for all devices
-- Touch-optimized interfaces
-- Mobile-friendly workflows
-- Offline capabilities
-- Push notifications
-
-## 🔄 Updates and Maintenance
-- Regular security patches
-- Feature updates
-- Performance optimization
-- Bug fixes
-- User feedback integration
-
-## 📄 License
-This project is licensed under the MIT License - see the LICENSE file for details.
+- [Deployment Guide](DEPLOYMENT.md)
+- [API Documentation](API.md)
+- [Security Guidelines](SECURITY.md)
+- [Contributing Guidelines](CONTRIBUTING.md)
 
 ## 🤝 Contributing
-Contributions are welcome! Please read our contributing guidelines for details on our code of conduct and the process for submitting pull requests.
 
-## 📞 Support
-For support, email support@waldorfuniversity.edu or open an issue in the repository. 
+1. Fork the repository
+2. Create your feature branch
+3. Commit your changes
+4. Push to the branch
+5. Create a Pull Request
+
+## 📝 License
+
+This project is licensed under the MIT License - see the [LICENSE](LICENSE) file for details.
+
+## 👥 Support
+
+For support:
+- Technical issues: tech@waldorfuniversity.edu
+- Security concerns: security@waldorfuniversity.edu
+- Emergency support: +1 (555) 123-4567 

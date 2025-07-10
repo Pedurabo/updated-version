@@ -3767,13 +3767,49 @@ if FLASK_AVAILABLE:
         if not session.get('is_logged_in') or session.get('user_type') != 'student':
             return jsonify({'error': 'Unauthorized'}), 403
         
-        schedule = {
-            'weekly_schedule': [
-                {'time': '9:00-9:50', 'monday': 'CS 101', 'tuesday': '-', 'wednesday': 'CS 101', 'thursday': '-', 'friday': 'CS 101'},
-                {'time': '11:00-11:50', 'monday': 'MATH 201', 'tuesday': 'PHYS 101', 'wednesday': 'MATH 201', 'thursday': 'PHYS 101', 'friday': 'MATH 201'},
-                {'time': '2:00-3:15', 'monday': '-', 'tuesday': 'BIO 101', 'wednesday': '-', 'thursday': 'BIO 101', 'friday': '-'}
-            ]
-        }
+        schedule = [
+            {
+                'time': '8:00 AM - 9:15 AM',
+                'monday': 'CS 201 - Data Structures',
+                'tuesday': None,
+                'wednesday': 'CS 201 - Data Structures',
+                'thursday': None,
+                'friday': 'CS 201 - Data Structures'
+            },
+            {
+                'time': '9:30 AM - 10:45 AM',
+                'monday': 'MATH 301 - Linear Algebra',
+                'tuesday': 'PHYS 201 - Modern Physics',
+                'wednesday': 'MATH 301 - Linear Algebra',
+                'thursday': 'PHYS 201 - Modern Physics',
+                'friday': 'MATH 301 - Linear Algebra'
+            },
+            {
+                'time': '11:00 AM - 12:15 PM',
+                'monday': None,
+                'tuesday': 'BIO 301 - Molecular Biology',
+                'wednesday': None,
+                'thursday': 'BIO 301 - Molecular Biology',
+                'friday': None
+            },
+            {
+                'time': '1:00 PM - 2:15 PM',
+                'monday': 'CHEM 301 - Organic Chemistry',
+                'tuesday': None,
+                'wednesday': 'CHEM 301 - Organic Chemistry',
+                'thursday': None,
+                'friday': 'CHEM 301 - Organic Chemistry'
+            },
+            {
+                'time': '2:30 PM - 3:45 PM',
+                'monday': None,
+                'tuesday': 'ENG 201 - Software Engineering',
+                'wednesday': None,
+                'thursday': 'ENG 201 - Software Engineering',
+                'friday': None
+            }
+        ]
+        
         return jsonify({'success': True, 'schedule': schedule})
 
     @app.route('/api/student/timetable')

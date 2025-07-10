@@ -1,0 +1,3 @@
+@echo off
+echo Starting Waldorf University Management System...
+python app.py 
