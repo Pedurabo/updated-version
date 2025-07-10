@@ -8,13 +8,53 @@ The Waldorf Colleges and Universities Management System is a full-featured acade
 
 ## 🚀 Quick Start
 
-1. **Run the Application**:
-```bash
-.\run.bat
-```
-The server will start at `http://localhost:5000`
+### Prerequisites
+- Python 3.8+
+- Virtual Environment (recommended)
+- PostgreSQL (for production)
+- Redis (for session management)
 
-2. **Login Credentials**:
+### Installation
+
+1. **Clone the repository**:
+```bash
+git clone <repository-url>
+cd waldorf-universities
+```
+
+2. **Set up virtual environment**:
+```bash
+python -m venv venv
+.\venv\Scripts\activate  # Windows
+source venv/bin/activate # Unix/MacOS
+```
+
+3. **Install dependencies**:
+```bash
+pip install -r requirements.txt
+```
+
+4. **Initialize database**:
+```bash
+python init_database.py
+```
+
+### Running the Application
+
+1. **Development Mode**:
+```bash
+.\start_dev.bat  # Windows
+./start_dev.sh   # Unix/MacOS
+```
+The development server will start at `http://localhost:5000`
+
+2. **Production Mode**:
+```bash
+.\start_prod.bat  # Windows
+./start_prod.sh   # Unix/MacOS
+```
+
+3. **Default Login Credentials**:
 - Student: `alice123/student123`
 - Faculty: `prof001/faculty123`
 - Admin: `admin001/admin123`
@@ -62,53 +102,49 @@ The server will start at `http://localhost:5000`
 ## 💻 Technical Features
 
 ### 🎨 Modern UI/UX
-- Glassmorphism design
-- Responsive layouts
+- Glassmorphism design with Waldorf UI Framework v3.2
+- Responsive layouts for all devices
 - Dark/light theme support
 - Interactive dashboards
 - Real-time notifications
+- Modern animations and transitions
 
 ### 🔒 Security
 - Role-based access control
 - Secure authentication
-- Session management
+- Session management with Redis
 - Data encryption
 - Audit logging
+- CSRF protection
+- Rate limiting
 
 ## 🛠️ Development
 
-### Running the Application
+### Environment Modes
 
-1. **Development Mode**:
-```bash
-.\start_dev.bat
-```
-Features:
+1. **Development Mode** (`start_dev.bat/sh`):
 - Debug mode enabled
-- Auto-reload active
+- Auto-reload on code changes
 - Full error reporting
 - Interactive debugger
 - Access on all interfaces
+- SQLite database
 
-2. **Production Mode**:
-```bash
-.\start_prod.bat
-```
-Features:
+2. **Production Mode** (`start_prod.bat/sh`):
+- Gunicorn WSGI server
 - Production optimizations
 - Error logging
 - Security enhancements
 - Performance tuning
+- PostgreSQL database
+- Redis session store
 
-3. **Test Mode**:
-```bash
-.\start_test.bat
-```
-Features:
+3. **Test Mode** (`start_test.bat/sh`):
 - Runs test suite
 - Coverage reports
 - Performance tests
 - Security checks
+- Isolated test database
 
 ### Access Points
 - Local: `http://127.0.0.1:5000`
@@ -124,35 +160,41 @@ Features:
 
 ## 📦 Dependencies
 
+Core dependencies (see `requirements.txt` for full list):
 - Flask 2.3.3
+- Flask-SQLAlchemy 3.1.1
+- Flask-Login 0.6.2
+- Gunicorn 21.2.0
 - SQLAlchemy 2.0.20
 - Werkzeug 2.3.7
-- Additional requirements in `requirements.txt`
+- Redis 5.0.0
+- Celery 5.3.4
 
-## 🔄 Updates
+## 🔄 Latest Updates
 
-### Latest Changes
-- Added modern course enrollment portal
-- Implemented comprehensive academic reports
-- Enhanced transcript functionality
-- Added real-time enrollment status
-- Improved UI with glassmorphism design
-- Added production deployment configurations
-- Enhanced security features
+### Version 3.2.0
+- Added production deployment configurations with Gunicorn
+- Enhanced security with Redis session management
+- Implemented Celery for background tasks
+- Updated UI with Waldorf UI Framework v3.2
+- Added comprehensive deployment documentation
+- Improved development and production startup scripts
+- Enhanced error handling and logging
+- Added database backup functionality
 
 ## 📄 Documentation
 
-- [Deployment Guide](DEPLOYMENT.md)
-- [API Documentation](API.md)
-- [Security Guidelines](SECURITY.md)
-- [Contributing Guidelines](CONTRIBUTING.md)
+- [Deployment Guide](DEPLOYMENT.md) - Comprehensive deployment instructions
+- [API Documentation](API.md) - API endpoints and usage
+- [Security Guidelines](SECURITY.md) - Security best practices
+- [Contributing Guidelines](CONTRIBUTING.md) - How to contribute
 
 ## 🤝 Contributing
 
 1. Fork the repository
-2. Create your feature branch
-3. Commit your changes
-4. Push to the branch
+2. Create your feature branch (`git checkout -b feature/AmazingFeature`)
+3. Commit your changes (`git commit -m 'Add some AmazingFeature'`)
+4. Push to the branch (`git push origin feature/AmazingFeature`)
 5. Create a Pull Request
 
 ## 📝 License

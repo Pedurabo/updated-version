@@ -1,0 +1,533 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Library Dashboard - Waldorf University</title>
+    <link href="/static/css/waldorf-ui-framework.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <style>
+        .library-stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .stat-card {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: 15px;
+            padding: 1.5rem;
+            text-align: center;
+            transition: all 0.3s ease;
+        }
+
+        .stat-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.1);
+        }
+
+        .stat-number {
+            font-size: 2.5rem;
+            font-weight: bold;
+            color: var(--primary);
+            margin: 0.5rem 0;
+        }
+
+        .stat-label {
+            color: var(--text-secondary);
+            font-size: 0.9rem;
+        }
+
+        .library-actions {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .action-card {
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 15px;
+            padding: 1.5rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .action-card:hover {
+            transform: translateY(-3px);
+            background: rgba(255, 255, 255, 0.1);
+        }
+
+        .action-header {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            margin-bottom: 1rem;
+        }
+
+        .action-icon {
+            font-size: 1.5rem;
+            color: var(--primary);
+        }
+
+        .action-title {
+            font-size: 1.2rem;
+            font-weight: 600;
+            color: var(--text-primary);
+        }
+
+        .action-description {
+            color: var(--text-secondary);
+            font-size: 0.9rem;
+            line-height: 1.5;
+        }
+
+        .recent-activity {
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 15px;
+            padding: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .activity-list {
+            margin-top: 1rem;
+        }
+
+        .activity-item {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            padding: 1rem;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .activity-icon {
+            font-size: 1.2rem;
+            color: var(--primary);
+        }
+
+        .activity-details {
+            flex: 1;
+        }
+
+        .activity-title {
+            color: var(--text-primary);
+            font-weight: 500;
+        }
+
+        .activity-time {
+            color: var(--text-secondary);
+            font-size: 0.8rem;
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.8);
+            z-index: 1000;
+        }
+
+        .modal-content {
+            position: relative;
+            background: var(--surface);
+            margin: 5% auto;
+            padding: 2rem;
+            width: 90%;
+            max-width: 800px;
+            border-radius: 15px;
+            box-shadow: 0 15px 30px rgba(0, 0, 0, 0.2);
+        }
+
+        .close-modal {
+            position: absolute;
+            top: 1rem;
+            right: 1rem;
+            font-size: 1.5rem;
+            color: var(--text-secondary);
+            cursor: pointer;
+            transition: color 0.3s ease;
+        }
+
+        .close-modal:hover {
+            color: var(--text-primary);
+        }
+
+        .search-bar {
+            display: flex;
+            gap: 1rem;
+            margin-bottom: 2rem;
+        }
+
+        .search-input {
+            flex: 1;
+            padding: 0.8rem 1.2rem;
+            background: rgba(255, 255, 255, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: 8px;
+            color: var(--text-primary);
+        }
+
+        .search-input:focus {
+            outline: none;
+            border-color: var(--primary);
+        }
+
+        .filter-dropdown {
+            padding: 0.8rem 1.2rem;
+            background: rgba(255, 255, 255, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: 8px;
+            color: var(--text-primary);
+        }
+
+        .notification {
+            position: fixed;
+            bottom: 2rem;
+            right: 2rem;
+            padding: 1rem 2rem;
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            border-radius: 8px;
+            color: var(--text-primary);
+            transform: translateX(200%);
+            transition: transform 0.3s ease;
+            z-index: 1000;
+        }
+
+        .notification.show {
+            transform: translateX(0);
+        }
+    </style>
+</head>
+<body class="waldorf-theme-dark">
+    <div class="waldorf-container">
+        <header class="waldorf-nav">
+            <div class="nav-content">
+                <div class="nav-brand">
+                    <i class="fas fa-book nav-logo"></i>
+                    <span class="nav-title">Library Dashboard</span>
+                </div>
+                <div class="nav-links">
+                    <a href="#" class="nav-link active" onclick="showSection('overview')">Overview</a>
+                    <a href="#" class="nav-link" onclick="showSection('catalog')">Catalog</a>
+                    <a href="#" class="nav-link" onclick="showSection('loans')">Loans</a>
+                    <a href="#" class="nav-link" onclick="showSection('resources')">Resources</a>
+                    <a href="#" class="nav-link" onclick="showSection('settings')">Settings</a>
+                </div>
+            </div>
+        </header>
+
+        <main>
+            <div class="search-bar">
+                <input type="text" class="search-input" placeholder="Search books, resources, or users...">
+                <select class="filter-dropdown">
+                    <option value="all">All Categories</option>
+                    <option value="books">Books</option>
+                    <option value="journals">Journals</option>
+                    <option value="digital">Digital Resources</option>
+                    <option value="media">Media</option>
+                </select>
+                <button class="btn btn-primary" onclick="performSearch()">
+                    <i class="fas fa-search"></i> Search
+                </button>
+            </div>
+
+            <div class="library-stats">
+                <div class="stat-card">
+                    <i class="fas fa-book-open fa-2x" style="color: #4fd1c7;"></i>
+                    <div class="stat-number">12,458</div>
+                    <div class="stat-label">Total Books</div>
+                </div>
+                <div class="stat-card">
+                    <i class="fas fa-users fa-2x" style="color: #667eea;"></i>
+                    <div class="stat-number">3,721</div>
+                    <div class="stat-label">Active Users</div>
+                </div>
+                <div class="stat-card">
+                    <i class="fas fa-laptop fa-2x" style="color: #ffd93d;"></i>
+                    <div class="stat-number">5,892</div>
+                    <div class="stat-label">Digital Resources</div>
+                </div>
+                <div class="stat-card">
+                    <i class="fas fa-clock fa-2x" style="color: #ff6b6b;"></i>
+                    <div class="stat-number">284</div>
+                    <div class="stat-label">Current Loans</div>
+                </div>
+            </div>
+
+            <div class="library-actions">
+                <div class="action-card" onclick="showCatalogManagement()">
+                    <div class="action-header">
+                        <i class="fas fa-books action-icon"></i>
+                        <div class="action-title">Catalog Management</div>
+                    </div>
+                    <p class="action-description">
+                        Add, edit, or remove books and resources from the library catalog.
+                    </p>
+                </div>
+                <div class="action-card" onclick="showLoanManagement()">
+                    <div class="action-header">
+                        <i class="fas fa-exchange-alt action-icon"></i>
+                        <div class="action-title">Loan Management</div>
+                    </div>
+                    <p class="action-description">
+                        Process loans, returns, and manage reservations.
+                    </p>
+                </div>
+                <div class="action-card" onclick="showUserManagement()">
+                    <div class="action-header">
+                        <i class="fas fa-user-cog action-icon"></i>
+                        <div class="action-title">User Management</div>
+                    </div>
+                    <p class="action-description">
+                        Manage library users, permissions, and access levels.
+                    </p>
+                </div>
+                <div class="action-card" onclick="showReports()">
+                    <div class="action-header">
+                        <i class="fas fa-chart-bar action-icon"></i>
+                        <div class="action-title">Reports & Analytics</div>
+                    </div>
+                    <p class="action-description">
+                        View usage statistics and generate custom reports.
+                    </p>
+                </div>
+            </div>
+
+            <div class="recent-activity">
+                <h3><i class="fas fa-history"></i> Recent Activity</h3>
+                <div class="activity-list">
+                    <div class="activity-item">
+                        <i class="fas fa-book-reader activity-icon"></i>
+                        <div class="activity-details">
+                            <div class="activity-title">New book loan: "Data Structures and Algorithms"</div>
+                            <div class="activity-time">5 minutes ago</div>
+                        </div>
+                    </div>
+                    <div class="activity-item">
+                        <i class="fas fa-undo activity-icon"></i>
+                        <div class="activity-details">
+                            <div class="activity-title">Book return: "Introduction to Psychology"</div>
+                            <div class="activity-time">15 minutes ago</div>
+                        </div>
+                    </div>
+                    <div class="activity-item">
+                        <i class="fas fa-plus activity-icon"></i>
+                        <div class="activity-details">
+                            <div class="activity-title">New resource added: "Machine Learning Fundamentals"</div>
+                            <div class="activity-time">1 hour ago</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Modals -->
+    <div id="catalogModal" class="modal">
+        <div class="modal-content">
+            <span class="close-modal" onclick="closeModal('catalogModal')">&times;</span>
+            <h2><i class="fas fa-books"></i> Catalog Management</h2>
+            <div id="catalogContent"></div>
+        </div>
+    </div>
+
+    <div id="loanModal" class="modal">
+        <div class="modal-content">
+            <span class="close-modal" onclick="closeModal('loanModal')">&times;</span>
+            <h2><i class="fas fa-exchange-alt"></i> Loan Management</h2>
+            <div id="loanContent"></div>
+        </div>
+    </div>
+
+    <div id="userModal" class="modal">
+        <div class="modal-content">
+            <span class="close-modal" onclick="closeModal('userModal')">&times;</span>
+            <h2><i class="fas fa-user-cog"></i> User Management</h2>
+            <div id="userContent"></div>
+        </div>
+    </div>
+
+    <div id="reportsModal" class="modal">
+        <div class="modal-content">
+            <span class="close-modal" onclick="closeModal('reportsModal')">&times;</span>
+            <h2><i class="fas fa-chart-bar"></i> Reports & Analytics</h2>
+            <div id="reportsContent"></div>
+        </div>
+    </div>
+
+    <div class="notification" id="notification"></div>
+
+    <script>
+        // Show notification
+        function showNotification(message, type = 'info') {
+            const notification = document.getElementById('notification');
+            notification.textContent = message;
+            notification.className = `notification show ${type}`;
+            setTimeout(() => {
+                notification.className = 'notification';
+            }, 3000);
+        }
+
+        // Modal management
+        function showModal(modalId) {
+            document.getElementById(modalId).style.display = 'block';
+        }
+
+        function closeModal(modalId) {
+            document.getElementById(modalId).style.display = 'none';
+        }
+
+        // Search functionality
+        function performSearch() {
+            const searchInput = document.querySelector('.search-input').value;
+            const filterValue = document.querySelector('.filter-dropdown').value;
+            showNotification(`Searching for "${searchInput}" in ${filterValue}...`);
+            // Implement search logic here
+        }
+
+        // Section navigation
+        function showSection(section) {
+            document.querySelectorAll('.nav-link').forEach(link => {
+                link.classList.remove('active');
+            });
+            event.target.classList.add('active');
+            showNotification(`Navigating to ${section}...`);
+            // Implement section navigation logic here
+        }
+
+        // Catalog Management
+        function showCatalogManagement() {
+            const content = `
+                <div class="search-bar">
+                    <input type="text" class="search-input" placeholder="Search catalog...">
+                    <button class="btn btn-primary" onclick="searchCatalog()">Search</button>
+                    <button class="btn btn-secondary" onclick="addNewBook()">Add New Book</button>
+                </div>
+                <div class="catalog-list">
+                    <!-- Catalog items will be loaded here -->
+                </div>
+            `;
+            document.getElementById('catalogContent').innerHTML = content;
+            showModal('catalogModal');
+            loadCatalogItems();
+        }
+
+        // Loan Management
+        function showLoanManagement() {
+            const content = `
+                <div class="search-bar">
+                    <input type="text" class="search-input" placeholder="Search loans...">
+                    <button class="btn btn-primary" onclick="searchLoans()">Search</button>
+                    <button class="btn btn-secondary" onclick="processNewLoan()">New Loan</button>
+                </div>
+                <div class="loan-list">
+                    <!-- Loan items will be loaded here -->
+                </div>
+            `;
+            document.getElementById('loanContent').innerHTML = content;
+            showModal('loanModal');
+            loadLoanItems();
+        }
+
+        // User Management
+        function showUserManagement() {
+            const content = `
+                <div class="search-bar">
+                    <input type="text" class="search-input" placeholder="Search users...">
+                    <button class="btn btn-primary" onclick="searchUsers()">Search</button>
+                    <button class="btn btn-secondary" onclick="addNewUser()">Add New User</button>
+                </div>
+                <div class="user-list">
+                    <!-- User items will be loaded here -->
+                </div>
+            `;
+            document.getElementById('userContent').innerHTML = content;
+            showModal('userModal');
+            loadUserItems();
+        }
+
+        // Reports & Analytics
+        function showReports() {
+            const content = `
+                <div class="reports-filters">
+                    <select class="filter-dropdown" onchange="generateReport(this.value)">
+                        <option value="usage">Usage Statistics</option>
+                        <option value="popular">Popular Books</option>
+                        <option value="overdue">Overdue Items</option>
+                        <option value="financial">Financial Reports</option>
+                    </select>
+                    <button class="btn btn-primary" onclick="exportReport()">Export Report</button>
+                </div>
+                <div class="report-content">
+                    <!-- Report content will be loaded here -->
+                </div>
+            `;
+            document.getElementById('reportsContent').innerHTML = content;
+            showModal('reportsModal');
+            loadDefaultReport();
+        }
+
+        // Data loading functions
+        async function loadCatalogItems() {
+            try {
+                const response = await fetch('/api/library/catalog');
+                const data = await response.json();
+                // Implement catalog display logic
+            } catch (error) {
+                showNotification('Error loading catalog items', 'error');
+            }
+        }
+
+        async function loadLoanItems() {
+            try {
+                const response = await fetch('/api/library/loans');
+                const data = await response.json();
+                // Implement loan display logic
+            } catch (error) {
+                showNotification('Error loading loan items', 'error');
+            }
+        }
+
+        async function loadUserItems() {
+            try {
+                const response = await fetch('/api/library/users');
+                const data = await response.json();
+                // Implement user display logic
+            } catch (error) {
+                showNotification('Error loading user items', 'error');
+            }
+        }
+
+        async function loadDefaultReport() {
+            try {
+                const response = await fetch('/api/library/reports/usage');
+                const data = await response.json();
+                // Implement report display logic
+            } catch (error) {
+                showNotification('Error loading report', 'error');
+            }
+        }
+
+        // Initialize
+        document.addEventListener('DOMContentLoaded', function() {
+            // Load initial data
+            showNotification('Welcome to Library Dashboard', 'info');
+        });
+
+        // Close modals when clicking outside
+        window.onclick = function(event) {
+            if (event.target.classList.contains('modal')) {
+                event.target.style.display = 'none';
+            }
+        }
+    </script>
+</body>
+</html> 

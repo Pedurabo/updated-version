@@ -1,235 +1,126 @@
-# Waldorf University Management System - Deployment Guide
+# Waldorf University Management System Deployment Guide
 
-## Production Deployment Steps
+## Development Setup
 
-### 1. System Requirements
+1. Clone the repository
+2. Create and activate a virtual environment:
+   ```bash
+   python -m venv venv
+   # On Windows:
+   .\venv\Scripts\activate
+   # On Unix/MacOS:
+   source venv/bin/activate
+   ```
+3. Install dependencies:
+   ```bash
+   pip install -r requirements.txt
+   ```
+4. Start the development server:
+   ```bash
+   # On Windows:
+   .\start_dev.bat
+   # On Unix/MacOS:
+   ./start_dev.sh
+   ```
+   The development server will be available at http://localhost:5000
 
+## Production Deployment
+
+### Prerequisites
 - Python 3.8+
-- PostgreSQL 12+
-- Redis 6+
-- Nginx
-- Supervisor
+- Supervisor (for process management)
+- Redis (for Celery task queue)
+- PostgreSQL (recommended for production database)
 
-### 2. Installation
+### Steps
 
-```bash
-# Create and activate virtual environment
-python -m venv venv
-source venv/bin/activate  # Linux/Mac
-venv\Scripts\activate     # Windows
-
-# Install dependencies
-pip install -r requirements.txt
-```
-
-### 3. Environment Setup
-
-1. Copy `.env.example` to `.env`
-2. Update environment variables:
-   - Set `FLASK_ENV=production`
-   - Set strong `SECRET_KEY`
-   - Configure database URL
-   - Set email settings
-   - Configure Redis
-   - Set security parameters
-
-### 4. Database Setup
-
-```bash
-# Initialize database
-python run.py init-db
-
-# Run migrations
-flask db upgrade
-```
-
-### 5. Gunicorn Setup
-
-```bash
-# Test Gunicorn
-gunicorn -c gunicorn_config.py wsgi:app
-
-# Configure Supervisor
-sudo cp supervisor.conf /etc/supervisor/conf.d/waldorf_university.conf
-sudo supervisorctl reread
-sudo supervisorctl update
-sudo supervisorctl start waldorf_university
-```
-
-### 6. Nginx Configuration
-
-```nginx
-server {
-    listen 80;
-    server_name your-domain.com;
-
-    location / {
-        proxy_pass http://127.0.0.1:5000;
-        proxy_set_header Host $host;
-        proxy_set_header X-Real-IP $remote_addr;
-        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
-        proxy_set_header X-Forwarded-Proto $scheme;
-    }
-
-    location /static {
-        alias /path/to/waldorf_university/static;
-        expires 30d;
-    }
-
-    location /uploads {
-        alias /path/to/waldorf_university/uploads;
-        internal;
-    }
-}
-```
-
-### 7. SSL/TLS Setup
-
-```bash
-# Install Certbot
-sudo apt install certbot python3-certbot-nginx
-
-# Get SSL certificate
-sudo certbot --nginx -d your-domain.com
-```
-
-### 8. Security Checklist
-
-- [ ] Set secure permissions on files/directories
-- [ ] Configure firewall rules
-- [ ] Enable HTTPS only
-- [ ] Set secure cookie settings
-- [ ] Configure CORS properly
-- [ ] Set up rate limiting
-- [ ] Enable CSRF protection
-- [ ] Configure security headers
-
-### 9. Monitoring Setup
-
-1. Configure logging:
+1. Set up the production environment:
    ```bash
-   mkdir -p /var/log/waldorf_university
-   chown -R www-data:www-data /var/log/waldorf_university
+   python -m venv venv
+   source venv/bin/activate  # or .\venv\Scripts\activate on Windows
+   pip install -r requirements.txt
    ```
 
-2. Set up monitoring tools:
-   - Prometheus for metrics
-   - Grafana for visualization
-   - ELK Stack for log analysis
+2. Configure the environment variables:
+   - Create a `.env` file in the project root
+   - Set the following variables:
+     ```
+     FLASK_APP=app.py
+     FLASK_ENV=production
+     DATABASE_URL=postgresql://user:password@localhost/waldorf_db
+     SECRET_KEY=your-secure-secret-key
+     ```
 
-### 10. Backup Strategy
-
-1. Database backups:
+3. Initialize the database:
    ```bash
-   # Daily backup script
-   pg_dump waldorf_db > /backups/waldorf_$(date +%Y%m%d).sql
+   python init_database.py
    ```
 
-2. File backups:
+4. Configure Supervisor:
+   - Copy `supervisor.conf` to `/etc/supervisor/conf.d/waldorf.conf`
+   - Update paths in the configuration file
+   - Restart Supervisor:
+     ```bash
+     sudo supervisorctl reread
+     sudo supervisorctl update
+     sudo supervisorctl start waldorf_university
+     ```
+
+5. Start the production server:
    ```bash
-   # Backup uploads and configurations
-   rsync -av /path/to/waldorf_university/uploads /backups/
+   # On Windows:
+   .\start_prod.bat
+   # On Unix/MacOS:
+   ./start_prod.sh
    ```
 
-### 11. Scaling Considerations
+### SSL/HTTPS Setup
 
-- Configure Redis for session management
-- Set up Celery for background tasks
-- Use CDN for static assets
-- Configure caching properly
-- Consider load balancing for high traffic
+1. Obtain SSL certificates (e.g., from Let's Encrypt)
+2. Update `gunicorn_config.py`:
+   - Uncomment and set `keyfile` and `certfile` paths
+   - Update `bind` to use HTTPS port (usually 443)
 
-### 12. Maintenance
+### Monitoring
 
-1. Regular updates:
-   ```bash
-   # Update dependencies
-   pip install --upgrade -r requirements.txt
-   
-   # Run database migrations
-   flask db upgrade
-   ```
+- Check application logs:
+  ```bash
+  tail -f /var/log/supervisor/waldorf_university.log
+  ```
+- Monitor Celery workers:
+  ```bash
+  tail -f /var/log/supervisor/waldorf_celery.log
+  ```
 
-2. Log rotation:
-   ```bash
-   # Configure logrotate
-   sudo cp logrotate.conf /etc/logrotate.d/waldorf_university
-   ```
+### Backup
 
-### 13. Troubleshooting
+- Regular database backups are stored in the `backups/` directory
+- Configure cron jobs for automated backups:
+  ```bash
+  0 0 * * * /path/to/project/backup_database.sh
+  ```
 
-Common issues and solutions:
+## Troubleshooting
 
-1. Application not starting:
-   - Check logs: `tail -f /var/log/supervisor/waldorf_university.log`
-   - Verify permissions
-   - Check configuration files
+1. If the server doesn't start:
+   - Check if port 5000 is already in use
+   - Verify virtual environment is activated
+   - Check log files for errors
 
 2. Database connection issues:
-   - Verify database URL
-   - Check PostgreSQL logs
-   - Test connection manually
+   - Verify PostgreSQL is running
+   - Check database credentials
+   - Ensure database exists and is accessible
 
-3. Static files not loading:
-   - Check Nginx configuration
-   - Verify file permissions
-   - Clear browser cache
+3. Permission errors:
+   - Check file/directory permissions
+   - Verify user permissions for log directories
 
-### 14. Performance Optimization
+## Security Considerations
 
-1. Enable caching:
-   ```python
-   # Configure Redis cache
-   CACHE_TYPE = 'redis'
-   CACHE_REDIS_URL = 'redis://localhost:6379/0'
-   ```
-
-2. Optimize database:
-   - Add indexes
-   - Configure connection pool
-   - Set up query caching
-
-3. Static file handling:
-   - Enable compression
-   - Set proper cache headers
-   - Use CDN for large files
-
-### 15. Monitoring Commands
-
-```bash
-# Check application status
-sudo supervisorctl status waldorf_university
-
-# View logs
-tail -f /var/log/supervisor/waldorf_university.log
-
-# Monitor system resources
-htop
-
-# Check Nginx status
-sudo systemctl status nginx
-```
-
-### 16. Rollback Procedure
-
-1. Database rollback:
-   ```bash
-   # Revert last migration
-   flask db downgrade
-   ```
-
-2. Application rollback:
-   ```bash
-   # Switch to previous version
-   git checkout <previous-tag>
-   
-   # Restart application
-   sudo supervisorctl restart waldorf_university
-   ```
-
-### 17. Contact Information
-
-For support:
-- Technical issues: tech@waldorfuniversity.edu
-- Security concerns: security@waldorfuniversity.edu
-- Emergency support: +1 (555) 123-4567 
+1. Always use HTTPS in production
+2. Keep dependencies updated
+3. Use strong passwords and secret keys
+4. Regularly backup the database
+5. Monitor system resources and logs
+6. Follow security best practices for Flask applications 
