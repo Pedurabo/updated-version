@@ -1,11 +1,12 @@
 #!/usr/bin/env python3
 """
 Waldorf Colleges and Universities Management System - Web Application
-Flask web app that runs in Chrome browser
+Comprehensive Flask web app with complete management systems
+Now with SQLite Database Integration
 """
 
 try:
-    from flask import Flask, render_template, request, redirect, url_for, flash, jsonify
+    from flask import Flask, render_template, request, redirect, url_for, flash, jsonify, session
     FLASK_AVAILABLE = True
 except ImportError:
     FLASK_AVAILABLE = False
@@ -13,7 +14,22 @@ except ImportError:
 import os
 import platform
 import ctypes
-from datetime import datetime
+from datetime import datetime, timedelta
+import json
+import random # Added for bulk_contact and record_payment
+
+# Import database module for persistent data storage
+try:
+    from database import (
+        db, get_all_students, get_all_faculty, get_all_courses,
+        get_student_by_id, get_faculty_by_id, get_course_by_id
+    )
+    DATABASE_AVAILABLE = True
+    print("✅ Database module loaded successfully!")
+except ImportError as e:
+    DATABASE_AVAILABLE = False
+    print(f"⚠️  Database module not available: {e}")
+    print("   Using fallback in-memory data...")
 
 
 def check_admin_privileges():

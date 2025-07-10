@@ -5,32 +5,25 @@ Comprehensive Flask web app with complete management systems
 Now with SQLite Database Integration
 """
 
-try:
-    from flask import Flask, render_template, request, redirect, url_for, flash, jsonify, session
-    FLASK_AVAILABLE = True
-except ImportError:
-    FLASK_AVAILABLE = False
-
+from flask import Flask, render_template, request, redirect, url_for, flash, jsonify, session
+from flask_sqlalchemy import SQLAlchemy
+from flask_login import LoginManager
+from config import config
+from auth.sso import sso_bp
+from analytics.ml_engine import MLEngine
+from institutions.multi_tenant import init_multi_tenant
+from api.swagger import init_swagger
 import os
 import platform
 import ctypes
 from datetime import datetime, timedelta
 import json
-import random # Added for bulk_contact and record_payment
+import random
 
-# Import database module for persistent data storage
-try:
-    from database import (
-        db, get_all_students, get_all_faculty, get_all_courses,
-        get_student_by_id, get_faculty_by_id, get_course_by_id
-    )
-    DATABASE_AVAILABLE = True
-    print("✅ Database module loaded successfully!")
-except ImportError as e:
-    DATABASE_AVAILABLE = False
-    print(f"⚠️  Database module not available: {e}")
-    print("   Using fallback in-memory data...")
-
+# Initialize extensions
+db = SQLAlchemy()
+login_manager = LoginManager()
+ml_engine = MLEngine()
 
 def check_admin_privileges():
     """Check if running with admin privileges"""
@@ -42,10 +35,101 @@ def check_admin_privileges():
     except:
         return False
 
-def is_finance_staff():
-    """Helper to check if the current session is a finance staff member"""
-    return session.get('user_type') == 'finance' and session.get('is_logged_in')
+def create_app(config_name='default'):
+    """Create Flask application."""
+    app = Flask(__name__, static_folder='static', static_url_path='/static')
+    
+    # Load configuration
+    app.config.from_object(config[config_name])
+    config[config_name].init_app(app) if hasattr(config[config_name], 'init_app') else None
+    
+    # Set secret key
+    app.secret_key = app.config.get('SECRET_KEY', 'dev-secret-key-change-in-production')
+    
+    # Initialize extensions
+    db.init_app(app)
+    login_manager.init_app(app)
+    
+    # Initialize multi-tenant support
+    init_multi_tenant(app)
+    
+    # Initialize Swagger documentation
+    init_swagger(app)
+    
+    # Register blueprints
+    app.register_blueprint(sso_bp, url_prefix='/auth')
+    
+    # Initialize machine learning engine
+    with app.app_context():
+        ml_engine.init_models()
+    
+    # Import all the routes
+    from . import (
+        student_routes, faculty_routes, course_routes,
+        finance_routes, library_routes, admin_routes,
+        api_routes
+    )
+    
+    # Register route blueprints
+    app.register_blueprint(student_routes.bp)
+    app.register_blueprint(faculty_routes.bp)
+    app.register_blueprint(course_routes.bp)
+    app.register_blueprint(finance_routes.bp)
+    app.register_blueprint(library_routes.bp)
+    app.register_blueprint(admin_routes.bp)
+    app.register_blueprint(api_routes.bp)
+    
+    @app.route('/', methods=['GET', 'POST'])
+    def home():
+        """Main homepage with integrated student login"""
+        if request.method == 'POST':
+            # Handle student login from homepage
+            student_id = request.form.get('student_id', '').strip()
+            password = request.form.get('password', '')
+            
+            if student_id in department_credentials['students'] and department_credentials['students'][student_id]['password'] == password:
+                session['student_id'] = student_id
+                session['student_name'] = department_credentials['students'][student_id]['name']
+                session['is_logged_in'] = True
+                session['user_type'] = 'student'
+                
+                flash(f'Welcome back, {department_credentials["students"][student_id]["name"]}!', 'success')
+                return redirect(url_for('student_routes.dashboard'))
+            else:
+                flash('Invalid Student ID or Password. Please try again.', 'error')
+        
+        # GET request - show homepage
+        is_admin = check_admin_privileges()
+        system_info = {
+            'os': f"{platform.system()} {platform.release()}",
+            'user': os.getlogin(),
+            'python_version': platform.python_version(),
+            'admin_status': 'ENABLED' if is_admin else 'DISABLED'
+        }
+        return render_template('dashboard.html', 
+                             system_info=system_info, 
+                             is_admin=is_admin)
+    
+    @app.errorhandler(404)
+    def not_found_error(error):
+        """Handle 404 errors"""
+        return render_template('404.html'), 404
+    
+    @app.errorhandler(500)
+    def internal_error(error):
+        """Handle 500 errors"""
+        db.session.rollback()
+        return render_template('500.html'), 500
+    
+    return app
 
+if __name__ == '__main__':
+    app = create_app()
+    print("🚀 Starting Waldorf Management System Web Server...")
+    print("💻 Admin Privileges: ✅ ENABLED" if check_admin_privileges() else "💻 Admin Privileges: ❌ DISABLED")
+    print("🌐 Open Chrome and go to: http://localhost:5000")
+    print("🛑 Press Ctrl+C to stop the server")
+    app.run(debug=True)
 
 if FLASK_AVAILABLE:
     app = Flask(__name__, static_folder='static', static_url_path='/static')
