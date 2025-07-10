@@ -1,0 +1,993 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Course Enrollment - Waldorf University</title>
+    <link href="/static/css/waldorf-ui-framework.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    
+    <style>
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%);
+            min-height: 100vh;
+            color: #e2e8f0;
+            margin: 0;
+            padding: 0;
+        }
+
+        .header {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(20px);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+            padding: 1rem 0;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .header-content {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 0 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: #667eea;
+        }
+
+        .back-btn {
+            background: rgba(255, 255, 255, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            color: #e2e8f0;
+            padding: 0.5rem 1rem;
+            border-radius: 8px;
+            text-decoration: none;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .back-btn:hover {
+            background: rgba(255, 255, 255, 0.2);
+            transform: translateY(-1px);
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 2rem;
+        }
+
+        .page-title {
+            text-align: center;
+            font-size: 2.5rem;
+            font-weight: 800;
+            margin-bottom: 0.5rem;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .page-subtitle {
+            text-align: center;
+            color: #a0aec0;
+            margin-bottom: 3rem;
+            font-size: 1.1rem;
+        }
+
+        .search-filters {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 20px;
+            padding: 2rem;
+            margin-bottom: 2rem;
+        }
+
+        .search-row {
+            display: grid;
+            grid-template-columns: 2fr 1fr 1fr auto auto;
+            gap: 1rem;
+            align-items: end;
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .form-label {
+            color: #e2e8f0;
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+        }
+
+        .form-input, .form-select {
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: 8px;
+            padding: 0.75rem;
+            color: #e2e8f0;
+            font-size: 1rem;
+        }
+
+        .form-input:focus, .form-select:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 2px rgba(102, 126, 234, 0.2);
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+            border: none;
+            padding: 0.75rem 1.5rem;
+            border-radius: 8px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px rgba(102, 126, 234, 0.3);
+        }
+
+        .btn-secondary {
+            background: rgba(255, 255, 255, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            color: #e2e8f0;
+            padding: 0.75rem 1.5rem;
+            border-radius: 8px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .btn-secondary:hover {
+            background: rgba(255, 255, 255, 0.2);
+        }
+
+        .enrollment-status {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 20px;
+            padding: 2rem;
+            margin-bottom: 2rem;
+        }
+
+        .status-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1.5rem;
+        }
+
+        .status-card {
+            text-align: center;
+            padding: 1.5rem;
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 12px;
+        }
+
+        .status-number {
+            font-size: 2rem;
+            font-weight: 700;
+            color: #667eea;
+            display: block;
+        }
+
+        .status-label {
+            color: #a0aec0;
+            margin-top: 0.5rem;
+        }
+
+        .courses-grid {
+            display: grid;
+            gap: 1.5rem;
+        }
+
+        .course-card {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 20px;
+            padding: 2rem;
+            transition: all 0.3s ease;
+        }
+
+        .course-card:hover {
+            transform: translateY(-5px);
+            border-color: rgba(102, 126, 234, 0.5);
+            box-shadow: 0 15px 30px rgba(0, 0, 0, 0.2);
+        }
+
+        .course-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 1rem;
+        }
+
+        .course-title {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: #e2e8f0;
+            margin-bottom: 0.5rem;
+        }
+
+        .course-code {
+            color: #667eea;
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+        }
+
+        .course-instructor {
+            color: #a0aec0;
+            font-size: 0.9rem;
+        }
+
+        .availability-badge {
+            padding: 0.5rem 1rem;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            font-weight: 600;
+        }
+
+        .available {
+            background: rgba(76, 209, 199, 0.2);
+            color: #4fd1c7;
+            border: 1px solid rgba(76, 209, 199, 0.3);
+        }
+
+        .waitlist {
+            background: rgba(255, 217, 61, 0.2);
+            color: #ffd93d;
+            border: 1px solid rgba(255, 217, 61, 0.3);
+        }
+
+        .full {
+            background: rgba(255, 107, 107, 0.2);
+            color: #ff6b6b;
+            border: 1px solid rgba(255, 107, 107, 0.3);
+        }
+
+        .course-details {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1rem;
+            margin: 1.5rem 0;
+        }
+
+        .detail-item {
+            background: rgba(255, 255, 255, 0.05);
+            padding: 1rem;
+            border-radius: 8px;
+        }
+
+        .detail-label {
+            color: #a0aec0;
+            font-size: 0.85rem;
+            margin-bottom: 0.25rem;
+        }
+
+        .detail-value {
+            color: #e2e8f0;
+            font-weight: 600;
+        }
+
+        .course-description {
+            color: #a0aec0;
+            line-height: 1.6;
+            margin: 1rem 0;
+        }
+
+        .course-actions {
+            display: flex;
+            gap: 1rem;
+            justify-content: flex-end;
+            margin-top: 1.5rem;
+        }
+
+        .btn-enroll {
+            background: linear-gradient(135deg, #4fd1c7, #4facfe);
+            color: white;
+            border: none;
+            padding: 0.75rem 1.5rem;
+            border-radius: 8px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .btn-enroll:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px rgba(79, 209, 199, 0.3);
+        }
+
+        .btn-enroll:disabled {
+            background: rgba(255, 255, 255, 0.1);
+            color: #a0aec0;
+            cursor: not-allowed;
+        }
+
+        .btn-waitlist {
+            background: linear-gradient(135deg, #ffd93d, #ff9a56);
+            color: #1a1a2e;
+        }
+
+        .btn-waitlist:hover {
+            box-shadow: 0 10px 25px rgba(255, 217, 61, 0.3);
+        }
+
+        .prerequisites {
+            margin-top: 1rem;
+            padding: 1rem;
+            background: rgba(255, 217, 61, 0.1);
+            border: 1px solid rgba(255, 217, 61, 0.2);
+            border-radius: 8px;
+        }
+
+        .prerequisites-title {
+            color: #ffd93d;
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+        }
+
+        .prerequisites-list {
+            color: #a0aec0;
+            font-size: 0.9rem;
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 1000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.8);
+            backdrop-filter: blur(10px);
+        }
+
+        .modal-content {
+            background: rgba(26, 26, 46, 0.95);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            margin: 5% auto;
+            padding: 0;
+            border-radius: 20px;
+            width: 90%;
+            max-width: 600px;
+            box-shadow: 0 25px 50px rgba(0, 0, 0, 0.5);
+        }
+
+        .modal-header {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+            padding: 2rem;
+            border-radius: 20px 20px 0 0;
+            text-align: center;
+        }
+
+        .modal-body {
+            padding: 2rem;
+            color: #e2e8f0;
+        }
+
+        .close {
+            color: white;
+            float: right;
+            font-size: 28px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: color 0.2s;
+        }
+
+        .close:hover {
+            color: #ddd;
+        }
+
+        @media (max-width: 768px) {
+            .search-row {
+                grid-template-columns: 1fr;
+                gap: 1rem;
+            }
+            
+            .course-header {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 1rem;
+            }
+            
+            .course-actions {
+                justify-content: flex-start;
+                flex-wrap: wrap;
+            }
+        }
+    </style>
+</head>
+<body>
+    <header class="header">
+        <div class="header-content">
+            <div class="logo">
+                <i class="fas fa-graduation-cap"></i>
+                Course Enrollment
+            </div>
+            <a href="/student_dashboard" class="back-btn">
+                <i class="fas fa-arrow-left"></i>
+                Back to Dashboard
+            </a>
+        </div>
+    </header>
+
+    <div class="container">
+        <h1 class="page-title">Course Enrollment</h1>
+        <p class="page-subtitle">Find and enroll in courses for Spring 2025 semester</p>
+
+        <!-- Current Enrollment Status -->
+        <div class="enrollment-status">
+            <h3 style="color: #667eea; margin-bottom: 1.5rem; text-align: center;">
+                <i class="fas fa-chart-bar"></i> Current Enrollment Status
+            </h3>
+            <div class="status-grid">
+                <div class="status-card">
+                    <span class="status-number" id="enrolled-count">4</span>
+                    <div class="status-label">Enrolled Courses</div>
+                </div>
+                <div class="status-card">
+                    <span class="status-number" id="credit-hours">12</span>
+                    <div class="status-label">Credit Hours</div>
+                </div>
+                <div class="status-card">
+                    <span class="status-number" id="max-credits">18</span>
+                    <div class="status-label">Max Allowed</div>
+                </div>
+                <div class="status-card">
+                    <span class="status-number" id="remaining-spots">6</span>
+                    <div class="status-label">Remaining</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Search and Filters -->
+        <div class="search-filters">
+            <h3 style="color: #667eea; margin-bottom: 1.5rem;">
+                <i class="fas fa-search"></i> Find Courses
+            </h3>
+            <div class="search-row">
+                <div class="form-group">
+                    <label class="form-label">Search Courses</label>
+                    <input type="text" id="course-search" class="form-input" placeholder="Course name, code, or instructor...">
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Department</label>
+                    <select id="department-filter" class="form-select">
+                        <option value="">All Departments</option>
+                        <option value="Computer Science">Computer Science</option>
+                        <option value="Mathematics">Mathematics</option>
+                        <option value="Physics">Physics</option>
+                        <option value="Chemistry">Chemistry</option>
+                        <option value="Biology">Biology</option>
+                        <option value="Engineering">Engineering</option>
+                        <option value="Business">Business</option>
+                        <option value="Psychology">Psychology</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Availability</label>
+                    <select id="availability-filter" class="form-select">
+                        <option value="">All Courses</option>
+                        <option value="available">Available</option>
+                        <option value="waitlist">Waitlist Available</option>
+                        <option value="full">Full Courses</option>
+                    </select>
+                </div>
+                <button class="btn-primary" onclick="searchCourses()">
+                    <i class="fas fa-search"></i> Search
+                </button>
+                <button class="btn-secondary" onclick="clearFilters()">
+                    <i class="fas fa-times"></i> Clear
+                </button>
+            </div>
+        </div>
+
+        <!-- Available Courses -->
+        <div id="courses-container" class="courses-grid">
+            <!-- Courses will be loaded here -->
+        </div>
+    </div>
+
+    <!-- Enrollment Confirmation Modal -->
+    <div id="enrollModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <span class="close" onclick="closeModal('enrollModal')">&times;</span>
+                <h2><i class="fas fa-check-circle"></i> Confirm Enrollment</h2>
+            </div>
+            <div class="modal-body">
+                <div id="enrollment-details"></div>
+                <div style="margin-top: 2rem; display: flex; gap: 1rem; justify-content: center;">
+                    <button class="btn-primary" onclick="confirmEnrollment()">
+                        <i class="fas fa-check"></i> Confirm Enrollment
+                    </button>
+                    <button class="btn-secondary" onclick="closeModal('enrollModal')">
+                        <i class="fas fa-times"></i> Cancel
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let availableCourses = [];
+        let selectedCourse = null;
+
+        document.addEventListener('DOMContentLoaded', function() {
+            loadAvailableCourses();
+            updateEnrollmentStatus();
+        });
+
+        async function loadAvailableCourses() {
+            try {
+                const response = await fetch('/api/student/available_courses');
+                if (response.ok) {
+                    const data = await response.json();
+                    availableCourses = data.courses;
+                    displayCourses(availableCourses);
+                } else {
+                    // Fallback to sample data
+                    loadSampleCourses();
+                }
+            } catch (error) {
+                console.error('Error loading courses:', error);
+                loadSampleCourses();
+            }
+        }
+
+        function loadSampleCourses() {
+            availableCourses = [
+                {
+                    id: 'CS201',
+                    name: 'Data Structures and Algorithms',
+                    department: 'Computer Science',
+                    credits: 4,
+                    instructor: 'Dr. Sarah Johnson',
+                    schedule: 'MWF 10:00-10:50 AM',
+                    room: 'CS-201',
+                    capacity: 30,
+                    enrolled: 22,
+                    waitlist: 3,
+                    status: 'available',
+                    description: 'Advanced study of data structures, algorithms, and their implementation in modern programming languages.',
+                    prerequisites: ['CS 101: Introduction to Computer Science'],
+                    semester: 'Spring 2025'
+                },
+                {
+                    id: 'MATH301',
+                    name: 'Linear Algebra',
+                    department: 'Mathematics',
+                    credits: 3,
+                    instructor: 'Dr. Michael Brown',
+                    schedule: 'TTh 1:00-2:15 PM',
+                    room: 'MATH-301',
+                    capacity: 25,
+                    enrolled: 20,
+                    waitlist: 0,
+                    status: 'available',
+                    description: 'Vector spaces, linear transformations, matrices, eigenvalues and eigenvectors.',
+                    prerequisites: ['MATH 201: Calculus II'],
+                    semester: 'Spring 2025'
+                },
+                {
+                    id: 'PHYS201',
+                    name: 'Modern Physics',
+                    department: 'Physics',
+                    credits: 4,
+                    instructor: 'Dr. Emily Davis',
+                    schedule: 'MWF 2:00-2:50 PM',
+                    room: 'PHYS-201',
+                    capacity: 20,
+                    enrolled: 20,
+                    waitlist: 5,
+                    status: 'waitlist',
+                    description: 'Introduction to quantum mechanics, relativity, and atomic physics.',
+                    prerequisites: ['PHYS 101: General Physics I', 'MATH 201: Calculus II'],
+                    semester: 'Spring 2025'
+                },
+                {
+                    id: 'CHEM301',
+                    name: 'Organic Chemistry',
+                    department: 'Chemistry',
+                    credits: 4,
+                    instructor: 'Prof. Robert Miller',
+                    schedule: 'MWF 9:00-9:50 AM + Lab',
+                    room: 'CHEM-301',
+                    capacity: 18,
+                    enrolled: 18,
+                    waitlist: 0,
+                    status: 'full',
+                    description: 'Study of carbon-based compounds, their structures, properties, and reactions.',
+                    prerequisites: ['CHEM 101: General Chemistry', 'CHEM 102: General Chemistry II'],
+                    semester: 'Spring 2025'
+                },
+                {
+                    id: 'BIO301',
+                    name: 'Molecular Biology',
+                    department: 'Biology',
+                    credits: 4,
+                    instructor: 'Dr. Lisa Anderson',
+                    schedule: 'TTh 10:00-11:15 AM + Lab',
+                    room: 'BIO-301',
+                    capacity: 24,
+                    enrolled: 16,
+                    waitlist: 2,
+                    status: 'available',
+                    description: 'Molecular mechanisms of gene expression, protein synthesis, and cellular processes.',
+                    prerequisites: ['BIO 101: General Biology', 'CHEM 101: General Chemistry'],
+                    semester: 'Spring 2025'
+                },
+                {
+                    id: 'ENG201',
+                    name: 'Software Engineering',
+                    department: 'Computer Science',
+                    credits: 3,
+                    instructor: 'Dr. James Wilson',
+                    schedule: 'MWF 11:00-11:50 AM',
+                    room: 'CS-301',
+                    capacity: 28,
+                    enrolled: 14,
+                    waitlist: 0,
+                    status: 'available',
+                    description: 'Software development lifecycle, design patterns, testing, and project management.',
+                    prerequisites: ['CS 101: Introduction to Computer Science', 'CS 201: Data Structures'],
+                    semester: 'Spring 2025'
+                }
+            ];
+            displayCourses(availableCourses);
+        }
+
+        function displayCourses(courses) {
+            const container = document.getElementById('courses-container');
+            
+            if (courses.length === 0) {
+                container.innerHTML = `
+                    <div style="text-align: center; padding: 3rem; color: #a0aec0;">
+                        <i class="fas fa-search" style="font-size: 3rem; margin-bottom: 1rem; opacity: 0.5;"></i>
+                        <h3>No courses found</h3>
+                        <p>Try adjusting your search criteria</p>
+                    </div>
+                `;
+                return;
+            }
+
+            container.innerHTML = courses.map(course => `
+                <div class="course-card" data-course-id="${course.id}">
+                    <div class="course-header">
+                        <div>
+                            <div class="course-code">${course.id}</div>
+                            <div class="course-title">${course.name}</div>
+                            <div class="course-instructor">${course.instructor}</div>
+                        </div>
+                        <div class="availability-badge ${course.status}">
+                            ${getStatusText(course.status)}
+                        </div>
+                    </div>
+                    
+                    <div class="course-details">
+                        <div class="detail-item">
+                            <div class="detail-label">Credits</div>
+                            <div class="detail-value">${course.credits}</div>
+                        </div>
+                        <div class="detail-item">
+                            <div class="detail-label">Schedule</div>
+                            <div class="detail-value">${course.schedule}</div>
+                        </div>
+                        <div class="detail-item">
+                            <div class="detail-label">Room</div>
+                            <div class="detail-value">${course.room}</div>
+                        </div>
+                        <div class="detail-item">
+                            <div class="detail-label">Enrollment</div>
+                            <div class="detail-value">${course.enrolled}/${course.capacity}</div>
+                        </div>
+                    </div>
+                    
+                    <div class="course-description">
+                        ${course.description}
+                    </div>
+                    
+                    ${course.prerequisites.length > 0 ? `
+                        <div class="prerequisites">
+                            <div class="prerequisites-title">
+                                <i class="fas fa-exclamation-triangle"></i> Prerequisites
+                            </div>
+                            <div class="prerequisites-list">
+                                ${course.prerequisites.join(', ')}
+                            </div>
+                        </div>
+                    ` : ''}
+                    
+                    <div class="course-actions">
+                        <button class="btn-secondary" onclick="viewCourseDetails('${course.id}')">
+                            <i class="fas fa-info-circle"></i> Details
+                        </button>
+                        ${getEnrollButton(course)}
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function getStatusText(status) {
+            switch(status) {
+                case 'available': return 'Available';
+                case 'waitlist': return 'Waitlist';
+                case 'full': return 'Full';
+                default: return 'Unknown';
+            }
+        }
+
+        function getEnrollButton(course) {
+            switch(course.status) {
+                case 'available':
+                    return `<button class="btn-enroll" onclick="enrollInCourse('${course.id}')">
+                                <i class="fas fa-plus"></i> Enroll
+                            </button>`;
+                case 'waitlist':
+                    return `<button class="btn-enroll btn-waitlist" onclick="joinWaitlist('${course.id}')">
+                                <i class="fas fa-clock"></i> Join Waitlist
+                            </button>`;
+                case 'full':
+                    return `<button class="btn-enroll" disabled>
+                                <i class="fas fa-times"></i> Full
+                            </button>`;
+                default:
+                    return '';
+            }
+        }
+
+        function searchCourses() {
+            const searchTerm = document.getElementById('course-search').value.toLowerCase();
+            const departmentFilter = document.getElementById('department-filter').value;
+            const availabilityFilter = document.getElementById('availability-filter').value;
+
+            let filteredCourses = availableCourses.filter(course => {
+                const matchesSearch = !searchTerm || 
+                    course.name.toLowerCase().includes(searchTerm) ||
+                    course.id.toLowerCase().includes(searchTerm) ||
+                    course.instructor.toLowerCase().includes(searchTerm);
+                
+                const matchesDepartment = !departmentFilter || course.department === departmentFilter;
+                const matchesAvailability = !availabilityFilter || course.status === availabilityFilter;
+
+                return matchesSearch && matchesDepartment && matchesAvailability;
+            });
+
+            displayCourses(filteredCourses);
+        }
+
+        function clearFilters() {
+            document.getElementById('course-search').value = '';
+            document.getElementById('department-filter').value = '';
+            document.getElementById('availability-filter').value = '';
+            displayCourses(availableCourses);
+        }
+
+        function enrollInCourse(courseId) {
+            selectedCourse = availableCourses.find(course => course.id === courseId);
+            if (!selectedCourse) return;
+
+            const enrollmentDetails = document.getElementById('enrollment-details');
+            enrollmentDetails.innerHTML = `
+                <div style="text-align: center; margin-bottom: 2rem;">
+                    <h3 style="color: #667eea; margin-bottom: 1rem;">${selectedCourse.name}</h3>
+                    <p style="color: #a0aec0;">${selectedCourse.id} • ${selectedCourse.credits} Credits</p>
+                </div>
+                
+                <div style="background: rgba(255,255,255,0.05); padding: 1.5rem; border-radius: 12px; margin-bottom: 2rem;">
+                    <div style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 1rem;">
+                        <div>
+                            <strong>Instructor:</strong><br>
+                            <span style="color: #a0aec0;">${selectedCourse.instructor}</span>
+                        </div>
+                        <div>
+                            <strong>Schedule:</strong><br>
+                            <span style="color: #a0aec0;">${selectedCourse.schedule}</span>
+                        </div>
+                        <div>
+                            <strong>Room:</strong><br>
+                            <span style="color: #a0aec0;">${selectedCourse.room}</span>
+                        </div>
+                        <div>
+                            <strong>Credits:</strong><br>
+                            <span style="color: #a0aec0;">${selectedCourse.credits}</span>
+                        </div>
+                    </div>
+                </div>
+                
+                <div style="background: rgba(76, 209, 199, 0.1); border: 1px solid rgba(76, 209, 199, 0.2); padding: 1rem; border-radius: 8px; text-align: center;">
+                    <i class="fas fa-info-circle" style="color: #4fd1c7; margin-right: 0.5rem;"></i>
+                    You will be enrolled immediately upon confirmation.
+                </div>
+            `;
+
+            openModal('enrollModal');
+        }
+
+        function joinWaitlist(courseId) {
+            selectedCourse = availableCourses.find(course => course.id === courseId);
+            if (!selectedCourse) return;
+
+            const enrollmentDetails = document.getElementById('enrollment-details');
+            enrollmentDetails.innerHTML = `
+                <div style="text-align: center; margin-bottom: 2rem;">
+                    <h3 style="color: #ffd93d; margin-bottom: 1rem;">${selectedCourse.name}</h3>
+                    <p style="color: #a0aec0;">${selectedCourse.id} • ${selectedCourse.credits} Credits</p>
+                </div>
+                
+                <div style="background: rgba(255,255,255,0.05); padding: 1.5rem; border-radius: 12px; margin-bottom: 2rem;">
+                    <div style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 1rem;">
+                        <div>
+                            <strong>Instructor:</strong><br>
+                            <span style="color: #a0aec0;">${selectedCourse.instructor}</span>
+                        </div>
+                        <div>
+                            <strong>Schedule:</strong><br>
+                            <span style="color: #a0aec0;">${selectedCourse.schedule}</span>
+                        </div>
+                        <div>
+                            <strong>Current Waitlist:</strong><br>
+                            <span style="color: #a0aec0;">${selectedCourse.waitlist} students</span>
+                        </div>
+                        <div>
+                            <strong>Credits:</strong><br>
+                            <span style="color: #a0aec0;">${selectedCourse.credits}</span>
+                        </div>
+                    </div>
+                </div>
+                
+                <div style="background: rgba(255, 217, 61, 0.1); border: 1px solid rgba(255, 217, 61, 0.2); padding: 1rem; border-radius: 8px; text-align: center;">
+                    <i class="fas fa-clock" style="color: #ffd93d; margin-right: 0.5rem;"></i>
+                    You will be added to the waitlist. You'll be notified if a spot becomes available.
+                </div>
+            `;
+
+            openModal('enrollModal');
+        }
+
+        async function confirmEnrollment() {
+            if (!selectedCourse) return;
+
+            try {
+                const response = await fetch('/api/student/enroll_course', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({
+                        course_id: selectedCourse.id,
+                        action: selectedCourse.status === 'available' ? 'enroll' : 'waitlist'
+                    })
+                });
+
+                if (response.ok) {
+                    const data = await response.json();
+                    showNotification(data.message, 'success');
+                    closeModal('enrollModal');
+                    
+                    // Update enrollment status
+                    updateEnrollmentStatus();
+                    
+                    // Refresh course list
+                    loadAvailableCourses();
+                } else {
+                    const error = await response.json();
+                    showNotification(error.message || 'Enrollment failed', 'error');
+                }
+            } catch (error) {
+                console.error('Enrollment error:', error);
+                showNotification('Enrollment request could not be processed', 'error');
+            }
+        }
+
+        function updateEnrollmentStatus() {
+            // Update enrollment status numbers
+            fetch('/api/student/enrollment_status')
+                .then(response => response.json())
+                .then(data => {
+                    if (data.success) {
+                        document.getElementById('enrolled-count').textContent = data.enrolled_courses;
+                        document.getElementById('credit-hours').textContent = data.credit_hours;
+                        document.getElementById('remaining-spots').textContent = data.max_credits - data.credit_hours;
+                    }
+                })
+                .catch(error => console.error('Error updating status:', error));
+        }
+
+        function viewCourseDetails(courseId) {
+            const course = availableCourses.find(c => c.id === courseId);
+            if (!course) return;
+
+            // In a real implementation, this would show a detailed course view
+            showNotification(`Viewing details for ${course.name}`, 'info');
+        }
+
+        function openModal(modalId) {
+            const modal = document.getElementById(modalId);
+            modal.style.display = 'block';
+            setTimeout(() => modal.classList.add('show'), 10);
+        }
+
+        function closeModal(modalId) {
+            const modal = document.getElementById(modalId);
+            modal.classList.remove('show');
+            setTimeout(() => modal.style.display = 'none', 300);
+        }
+
+        function showNotification(message, type = 'info') {
+            const notification = document.createElement('div');
+            notification.style.cssText = `
+                position: fixed;
+                top: 20px;
+                right: 20px;
+                background: rgba(255, 255, 255, 0.1);
+                backdrop-filter: blur(20px);
+                border: 1px solid rgba(255, 255, 255, 0.2);
+                border-radius: 12px;
+                padding: 15px 20px;
+                color: #e2e8f0;
+                font-weight: 500;
+                z-index: 1000;
+                transform: translateX(400px);
+                transition: transform 0.3s ease;
+                max-width: 350px;
+            `;
+            
+            const iconMap = {
+                'success': '<i class="fas fa-check-circle" style="color: #4fd1c7; margin-right: 8px;"></i>',
+                'error': '<i class="fas fa-exclamation-circle" style="color: #ff6b6b; margin-right: 8px;"></i>',
+                'info': '<i class="fas fa-info-circle" style="color: #667eea; margin-right: 8px;"></i>'
+            };
+            
+            notification.innerHTML = iconMap[type] + message;
+            document.body.appendChild(notification);
+
+            setTimeout(() => {
+                notification.style.transform = 'translateX(0)';
+            }, 100);
+
+            setTimeout(() => {
+                notification.style.transform = 'translateX(400px)';
+                setTimeout(() => {
+                    if (document.body.contains(notification)) {
+                        document.body.removeChild(notification);
+                    }
+                }, 300);
+            }, 4000);
+        }
+
+        // Add keyboard shortcuts
+        document.addEventListener('keydown', function(e) {
+            if (e.key === 'Escape') {
+                closeModal('enrollModal');
+            }
+            if (e.ctrlKey && e.key === 'f') {
+                e.preventDefault();
+                document.getElementById('course-search').focus();
+            }
+        });
+    </script>
+</body>
+</html> 

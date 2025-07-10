@@ -442,6 +442,15 @@ if FLASK_AVAILABLE:
         
         return render_template('student_announcements.html', announcements=announcements)
 
+    @app.route('/course_enrollment')
+    def course_enrollment():
+        """Course enrollment portal for students"""
+        if not session.get('is_logged_in') or session.get('user_type') != 'student':
+            flash('Please log in to access course enrollment.', 'error')
+            return redirect(url_for('home'))
+        
+        return render_template('student_courses_enroll.html')
+
     # ============= FACULTY MANAGEMENT SYSTEM =============
     
     @app.route('/faculty_login', methods=['POST'])
@@ -527,7 +536,7 @@ if FLASK_AVAILABLE:
     @app.route('/finance_login', methods=['POST'])
     def finance_login():
         """Finance staff login"""
-        staff_id = request.form.get('staff_id', '').strip()
+        staff_id = request.form.get('finance_id', '').strip()
         password = request.form.get('password', '')
         
         if staff_id in department_credentials['finance'] and department_credentials['finance'][staff_id]['password'] == password:
@@ -944,7 +953,7 @@ if FLASK_AVAILABLE:
     @app.route('/library_login', methods=['POST'])
     def library_login():
         """Library staff login"""
-        staff_id = request.form.get('staff_id', '').strip()
+        staff_id = request.form.get('library_id', '').strip()
         password = request.form.get('password', '')
         
         if staff_id in department_credentials['library'] and department_credentials['library'][staff_id]['password'] == password:
@@ -998,7 +1007,7 @@ if FLASK_AVAILABLE:
     @app.route('/campus_services_login', methods=['POST'])
     def campus_services_login():
         """Campus Services staff login"""
-        staff_id = request.form.get('staff_id', '').strip()
+        staff_id = request.form.get('campus_id', '').strip()
         password = request.form.get('password', '')
         
         if staff_id in department_credentials['campus_services'] and department_credentials['campus_services'][staff_id]['password'] == password:
@@ -1042,7 +1051,7 @@ if FLASK_AVAILABLE:
     @app.route('/admissions_login', methods=['POST'])
     def admissions_login():
         """Admissions staff login"""
-        staff_id = request.form.get('staff_id', '').strip()
+        staff_id = request.form.get('admissions_id', '').strip()
         password = request.form.get('password', '')
         
         if staff_id in department_credentials['admissions'] and department_credentials['admissions'][staff_id]['password'] == password:
@@ -1425,7 +1434,7 @@ if FLASK_AVAILABLE:
     @app.route('/registrar_login', methods=['POST'])
     def registrar_login():
         """Registrar staff login"""
-        staff_id = request.form.get('staff_id', '').strip()
+        staff_id = request.form.get('registrar_id', '').strip()
         password = request.form.get('password', '')
         
         if staff_id in department_credentials['registrar'] and department_credentials['registrar'][staff_id]['password'] == password:
@@ -1672,11 +1681,6 @@ if FLASK_AVAILABLE:
         """UI Framework Showcase Page"""
         return render_template('ui_showcase.html')
 
-    @app.route('/bootstrap_showcase')
-    def bootstrap_showcase():
-        """Modern Bootstrap 5.3+ Showcase with Dynamic Dark Mode"""
-        return render_template('bootstrap-dark-mode.html')
-
     @app.route('/api/registrar/add_student', methods=['POST'])
     def registrar_add_student():
         """Add new student record through registrar portal"""
@@ -1771,7 +1775,7 @@ if FLASK_AVAILABLE:
     @app.route('/hr_login', methods=['POST'])
     def hr_login():
         """HR staff login"""
-        staff_id = request.form.get('staff_id', '').strip()
+        staff_id = request.form.get('hr_id', '').strip()
         password = request.form.get('password', '')
         
         if staff_id in department_credentials['hr'] and department_credentials['hr'][staff_id]['password'] == password:
@@ -3734,6 +3738,355 @@ if FLASK_AVAILABLE:
             'success': True,
             'summary': summary
         })
+
+    @app.route('/api/student/courses')
+    def student_courses_api():
+        """Get student's enrolled courses with grades"""
+        if not session.get('is_logged_in') or session.get('user_type') != 'student':
+            return jsonify({'error': 'Unauthorized'}), 403
+        
+        student_id = session.get('student_id')
+        student_courses = []
+        for course in courses:
+            student_course = {
+                'id': course['id'],
+                'name': course['name'],
+                'instructor': course['instructor'],
+                'credits': course['credits'],
+                'schedule': course['schedule'],
+                'room': course.get('room', 'TBA'),
+                'grade': random.choice(['A', 'A-', 'B+', 'B', 'In Progress'])
+            }
+            student_courses.append(student_course)
+        
+        return jsonify({'success': True, 'courses': student_courses})
+
+    @app.route('/api/student/schedule')
+    def student_schedule_api():
+        """Get student's weekly schedule"""
+        if not session.get('is_logged_in') or session.get('user_type') != 'student':
+            return jsonify({'error': 'Unauthorized'}), 403
+        
+        schedule = {
+            'weekly_schedule': [
+                {'time': '9:00-9:50', 'monday': 'CS 101', 'tuesday': '-', 'wednesday': 'CS 101', 'thursday': '-', 'friday': 'CS 101'},
+                {'time': '11:00-11:50', 'monday': 'MATH 201', 'tuesday': 'PHYS 101', 'wednesday': 'MATH 201', 'thursday': 'PHYS 101', 'friday': 'MATH 201'},
+                {'time': '2:00-3:15', 'monday': '-', 'tuesday': 'BIO 101', 'wednesday': '-', 'thursday': 'BIO 101', 'friday': '-'}
+            ]
+        }
+        return jsonify({'success': True, 'schedule': schedule})
+
+    @app.route('/api/student/timetable')
+    def student_timetable_api():
+        """Get student's detailed timetable"""
+        if not session.get('is_logged_in') or session.get('user_type') != 'student':
+            return jsonify({'error': 'Unauthorized'}), 403
+        
+        timetable = {
+            'current_semester': 'Spring 2025',
+            'last_updated': datetime.now().strftime('%Y-%m-%d'),
+            'classes': [
+                {'day': 'Monday', 'time': '9:00-9:50', 'course': 'CS 101', 'room': 'CS-101', 'instructor': 'Dr. Johnson'},
+                {'day': 'Monday', 'time': '11:00-11:50', 'course': 'MATH 201', 'room': 'MATH-102', 'instructor': 'Dr. Brown'},
+                {'day': 'Tuesday', 'time': '11:00-11:50', 'course': 'PHYS 101', 'room': 'PHYS-101', 'instructor': 'Dr. Davis'},
+                {'day': 'Tuesday', 'time': '2:00-3:15', 'course': 'BIO 101', 'room': 'BIO-101', 'instructor': 'Dr. Anderson'}
+            ]
+        }
+        return jsonify({'success': True, 'timetable': timetable})
+
+    @app.route('/api/student/attendance')
+    def student_attendance_api():
+        """Get student's attendance records"""
+        if not session.get('is_logged_in') or session.get('user_type') != 'student':
+            return jsonify({'error': 'Unauthorized'}), 403
+        
+        attendance = {
+            'overall_percentage': 92,
+            'days_present': 42,
+            'days_absent': 3,
+            'total_days': 45,
+            'recent_records': [
+                {'date': '2025-01-10', 'course': 'CS 101', 'status': 'Present'},
+                {'date': '2025-01-10', 'course': 'MATH 201', 'status': 'Present'},
+                {'date': '2025-01-09', 'course': 'PHYS 101', 'status': 'Absent'},
+                {'date': '2025-01-09', 'course': 'BIO 101', 'status': 'Present'},
+                {'date': '2025-01-08', 'course': 'CS 101', 'status': 'Present'}
+            ]
+        }
+        return jsonify({'success': True, 'attendance': attendance})
+
+    @app.route('/api/student/attendance/mark', methods=['POST'])
+    def mark_student_attendance():
+        """Mark attendance for current session"""
+        if not session.get('is_logged_in') or session.get('user_type') != 'student':
+            return jsonify({'error': 'Unauthorized'}), 403
+        
+        current_time = datetime.now()
+        current_hour = current_time.hour
+        marked_courses = []
+        
+        if 9 <= current_hour <= 17:
+            marked_courses = ['CS 101', 'MATH 201']
+            
+        return jsonify({
+            'success': True,
+            'message': f'Attendance marked for {len(marked_courses)} courses',
+            'courses_marked': marked_courses,
+            'timestamp': current_time.strftime('%Y-%m-%d %H:%M:%S')
+        })
+
+    @app.route('/api/student/transcript')
+    def student_transcript_api():
+        """Get student's transcript data"""
+        if not session.get('is_logged_in') or session.get('user_type') != 'student':
+            return jsonify({'error': 'Unauthorized'}), 403
+        
+        student_id = session.get('student_id')
+        current_student = next((s for s in students if s['id'] == student_id), None)
+        
+        transcript = {
+            'student_id': student_id,
+            'student_name': current_student['name'] if current_student else 'Student Name',
+            'major': current_student['major'] if current_student else 'Computer Science',
+            'gpa': current_student['gpa'] if current_student else 3.8,
+            'credits_earned': (current_student['year'] * 30) if current_student else 90,
+            'academic_standing': 'Good Standing',
+            'courses': [
+                {'course_id': 'CS 101', 'title': 'Intro to Computer Science', 'credits': 3, 'grade': 'A', 'term': 'Fall 2024'},
+                {'course_id': 'MATH 201', 'title': 'Calculus II', 'credits': 4, 'grade': 'A-', 'term': 'Fall 2024'},
+                {'course_id': 'PHYS 101', 'title': 'General Physics I', 'credits': 4, 'grade': 'B+', 'term': 'Fall 2024'},
+                {'course_id': 'BIO 101', 'title': 'General Biology', 'credits': 4, 'grade': 'A', 'term': 'Spring 2024'},
+                {'course_id': 'CHEM 101', 'title': 'General Chemistry', 'credits': 4, 'grade': 'B+', 'term': 'Spring 2024'}
+            ]
+        }
+        return jsonify({'success': True, 'transcript': transcript})
+
+    @app.route('/api/student/grades')
+    def student_grades_api():
+        """Get current semester grades"""
+        if not session.get('is_logged_in') or session.get('user_type') != 'student':
+            return jsonify({'error': 'Unauthorized'}), 403
+        
+        grades = {
+            'semester': 'Spring 2025',
+            'current_gpa': 3.8,
+            'total_credits': 15,
+            'courses': [
+                {
+                    'course_id': 'CS 101',
+                    'course_name': 'Intro to Computer Science',
+                    'current_grade': 'A-',
+                    'percentage': 92,
+                    'breakdown': {'assignments': 95, 'midterm': 88, 'projects': 94, 'participation': 100}
+                },
+                {
+                    'course_id': 'MATH 201',
+                    'course_name': 'Calculus II',
+                    'current_grade': 'B+',
+                    'percentage': 87,
+                    'breakdown': {'homework': 92, 'quizzes': 85, 'midterm': 84, 'participation': 90}
+                },
+                {
+                    'course_id': 'PHYS 101',
+                    'course_name': 'General Physics I',
+                    'current_grade': 'A',
+                    'percentage': 95,
+                    'breakdown': {'labs': 98, 'homework': 93, 'exam1': 94, 'participation': 96}
+                }
+            ]
+        }
+        return jsonify({'success': True, 'grades': grades})
+
+    @app.route('/api/student/available_courses')
+    def get_available_courses():
+        """Get available courses for enrollment"""
+        if not session.get('is_logged_in') or session.get('user_type') != 'student':
+            return jsonify({'error': 'Unauthorized'}), 403
+        
+        # Sample available courses data
+        available_courses = [
+            {
+                'id': 'CS201',
+                'name': 'Data Structures and Algorithms',
+                'department': 'Computer Science',
+                'credits': 4,
+                'instructor': 'Dr. Sarah Johnson',
+                'schedule': 'MWF 10:00-10:50 AM',
+                'room': 'CS-201',
+                'capacity': 30,
+                'enrolled': 22,
+                'waitlist': 3,
+                'status': 'available',
+                'description': 'Advanced study of data structures, algorithms, and their implementation.',
+                'prerequisites': ['CS 101: Introduction to Computer Science'],
+                'semester': 'Spring 2025'
+            },
+            {
+                'id': 'MATH301',
+                'name': 'Linear Algebra',
+                'department': 'Mathematics',
+                'credits': 3,
+                'instructor': 'Dr. Michael Brown',
+                'schedule': 'TTh 1:00-2:15 PM',
+                'room': 'MATH-301',
+                'capacity': 25,
+                'enrolled': 20,
+                'waitlist': 0,
+                'status': 'available',
+                'description': 'Vector spaces, linear transformations, matrices, eigenvalues.',
+                'prerequisites': ['MATH 201: Calculus II'],
+                'semester': 'Spring 2025'
+            },
+            {
+                'id': 'PHYS201',
+                'name': 'Modern Physics',
+                'department': 'Physics',
+                'credits': 4,
+                'instructor': 'Dr. Emily Davis',
+                'schedule': 'MWF 2:00-2:50 PM',
+                'room': 'PHYS-201',
+                'capacity': 20,
+                'enrolled': 20,
+                'waitlist': 5,
+                'status': 'waitlist',
+                'description': 'Introduction to quantum mechanics, relativity, and atomic physics.',
+                'prerequisites': ['PHYS 101: General Physics I', 'MATH 201: Calculus II'],
+                'semester': 'Spring 2025'
+            }
+        ]
+        
+        return jsonify({'success': True, 'courses': available_courses})
+
+    @app.route('/api/student/enroll_course', methods=['POST'])
+    def enroll_in_course():
+        """Enroll student in a course"""
+        if not session.get('is_logged_in') or session.get('user_type') != 'student':
+            return jsonify({'error': 'Unauthorized'}), 403
+        
+        data = request.get_json()
+        course_id = data.get('course_id')
+        action = data.get('action')  # 'enroll' or 'waitlist'
+        
+        student_id = session.get('student_id')
+        
+        # Simulate enrollment processing
+        if action == 'enroll':
+            message = f'Successfully enrolled in {course_id}!'
+        else:
+            message = f'Added to waitlist for {course_id}. You will be notified if a spot opens.'
+        
+        return jsonify({
+            'success': True,
+            'message': message,
+            'course_id': course_id,
+            'action': action,
+            'timestamp': datetime.now().strftime('%Y-%m-%d %H:%M:%S')
+        })
+
+    @app.route('/api/student/enrollment_status')
+    def get_enrollment_status():
+        """Get current enrollment status"""
+        if not session.get('is_logged_in') or session.get('user_type') != 'student':
+            return jsonify({'error': 'Unauthorized'}), 403
+        
+        # Sample enrollment status
+        status = {
+            'enrolled_courses': 4,
+            'credit_hours': 12,
+            'max_credits': 18,
+            'waitlisted_courses': 1,
+            'semester': 'Spring 2025'
+        }
+        
+        return jsonify({'success': True, **status})
+
+    @app.route('/api/student/reports')
+    def get_student_reports():
+        """Get comprehensive student reports"""
+        if not session.get('is_logged_in') or session.get('user_type') != 'student':
+            return jsonify({'error': 'Unauthorized'}), 403
+        
+        student_id = session.get('student_id')
+        current_student = next((s for s in students if s['id'] == student_id), None)
+        
+        reports = {
+            'academic_summary': {
+                'current_gpa': current_student['gpa'] if current_student else 3.8,
+                'cumulative_gpa': 3.75,
+                'total_credits': 90,
+                'credits_needed': 30,
+                'expected_graduation': 'May 2026',
+                'academic_standing': 'Good Standing',
+                'dean_list_semesters': ['Fall 2023', 'Spring 2024']
+            },
+            'semester_reports': [
+                {
+                    'semester': 'Fall 2024',
+                    'gpa': 3.8,
+                    'credits': 15,
+                    'courses_taken': 5,
+                    'dean_list': True,
+                    'courses': [
+                        {'code': 'CS 101', 'name': 'Intro to Computer Science', 'grade': 'A', 'credits': 3},
+                        {'code': 'MATH 201', 'name': 'Calculus II', 'grade': 'A-', 'credits': 4},
+                        {'code': 'PHYS 101', 'name': 'General Physics I', 'grade': 'B+', 'credits': 4},
+                        {'code': 'ENG 101', 'name': 'English Composition', 'grade': 'A', 'credits': 3},
+                        {'code': 'HIST 101', 'name': 'World History', 'grade': 'B+', 'credits': 3}
+                    ]
+                },
+                {
+                    'semester': 'Spring 2024',
+                    'gpa': 3.6,
+                    'credits': 15,
+                    'courses_taken': 5,
+                    'dean_list': False,
+                    'courses': [
+                        {'code': 'BIO 101', 'name': 'General Biology', 'grade': 'A', 'credits': 4},
+                        {'code': 'CHEM 101', 'name': 'General Chemistry', 'grade': 'B+', 'credits': 4},
+                        {'code': 'MATH 101', 'name': 'Calculus I', 'grade': 'B', 'credits': 4},
+                        {'code': 'PSYC 101', 'name': 'Introduction to Psychology', 'grade': 'A-', 'credits': 3}
+                    ]
+                }
+            ],
+            'degree_progress': {
+                'major_requirements': {
+                    'completed': 18,
+                    'total': 36,
+                    'percentage': 50
+                },
+                'general_education': {
+                    'completed': 24,
+                    'total': 30,
+                    'percentage': 80
+                },
+                'electives': {
+                    'completed': 9,
+                    'total': 15,
+                    'percentage': 60
+                },
+                'total_progress': {
+                    'completed': 90,
+                    'total': 120,
+                    'percentage': 75
+                }
+            },
+            'attendance_summary': {
+                'overall_percentage': 92,
+                'total_days': 145,
+                'present': 133,
+                'absent': 12,
+                'excused_absences': 3,
+                'unexcused_absences': 9
+            },
+            'financial_summary': {
+                'account_balance': 2450.00,
+                'total_paid': 12550.00,
+                'scholarships_received': 5000.00,
+                'financial_aid': 3000.00
+            }
+        }
+        
+        return jsonify({'success': True, 'reports': reports})
 
     # Global variables for payment tracking
     if 'student_finances' not in globals():

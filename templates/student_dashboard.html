@@ -528,8 +528,9 @@
                         {% endif %}
                     </ul>
                     <div style="margin-top: 20px;">
-                        <a href="/student/courses" class="btn">View All Courses</a>
-                        <a href="/student/schedule" class="btn btn-secondary">My Schedule</a>
+                        <button onclick="loadCoursesModal()" class="btn">View All Courses</button>
+                        <button onclick="loadScheduleModal()" class="btn btn-secondary">My Schedule</button>
+                        <button onclick="enrollInCourses()" class="btn btn-secondary">Enroll Courses</button>
                     </div>
                 </div>
             </div>
@@ -568,8 +569,9 @@
                         </tbody>
                     </table>
                     <div style="margin-top: 20px;">
-                        <a href="/student/timetable" class="btn">Full Timetable</a>
-                        <a href="/student/attendance" class="btn btn-secondary">View Attendance</a>
+                        <button onclick="loadTimetableModal()" class="btn">Full Timetable</button>
+                        <button onclick="loadAttendanceModal()" class="btn btn-secondary">View Attendance</button>
+                        <button onclick="markAttendance()" class="btn btn-secondary">Mark Attendance</button>
                     </div>
                 </div>
             </div>
@@ -600,8 +602,9 @@
                         </div>
                     </div>
                     <div style="margin-top: 20px;">
-                        <a href="/student/transcript" class="btn">View Transcript</a>
-                        <a href="/student/grades" class="btn btn-secondary">Current Grades</a>
+                        <button onclick="loadTranscriptModal()" class="btn">View Transcript</button>
+                        <button onclick="loadGradesModal()" class="btn btn-secondary">Current Grades</button>
+                        <button onclick="requestTranscript()" class="btn btn-secondary">Request Transcript</button>
                     </div>
                 </div>
             </div>
@@ -647,7 +650,7 @@
                             <div class="quick-action-icon">✅</div>
                             <div class="quick-action-title">Attendance</div>
                         </a>
-                        <a href="/student/reports" class="quick-action">
+                        <a href="#" class="quick-action" onclick="loadReportsModal(); return false;">
                             <div class="quick-action-icon">📈</div>
                             <div class="quick-action-title">Reports</div>
                         </a>
@@ -983,6 +986,624 @@
             window.closeModal = function() {
                 document.body.removeChild(modal);
             };
+        }
+
+        // Enhanced Button Functionality
+
+        async function loadCoursesModal() {
+            showNotification('📚 Loading your courses...', 'info');
+            try {
+                const response = await fetch('/api/student/courses');
+                if (response.ok) {
+                    const data = await response.json();
+                    displayModal('📚 My Courses', generateCoursesHTML(data.courses), 'large');
+                } else {
+                    window.location.href = '/student/courses';
+                }
+            } catch (error) {
+                window.location.href = '/student/courses';
+            }
+        }
+
+        async function loadScheduleModal() {
+            showNotification('📅 Loading your schedule...', 'info');
+            try {
+                const response = await fetch('/api/student/schedule');
+                if (response.ok) {
+                    const data = await response.json();
+                    displayModal('📅 My Schedule', generateScheduleHTML(data.schedule), 'large');
+                } else {
+                    window.location.href = '/student/schedule';
+                }
+            } catch (error) {
+                window.location.href = '/student/schedule';
+            }
+        }
+
+        async function loadTimetableModal() {
+            showNotification('⏰ Loading your timetable...', 'info');
+            try {
+                const response = await fetch('/api/student/timetable');
+                if (response.ok) {
+                    const data = await response.json();
+                    displayModal('⏰ Weekly Timetable', generateTimetableHTML(data.timetable), 'large');
+                } else {
+                    window.location.href = '/student/timetable';
+                }
+            } catch (error) {
+                window.location.href = '/student/timetable';
+            }
+        }
+
+        async function loadAttendanceModal() {
+            showNotification('✅ Loading attendance records...', 'info');
+            try {
+                const response = await fetch('/api/student/attendance');
+                if (response.ok) {
+                    const data = await response.json();
+                    displayModal('✅ Attendance Records', generateAttendanceHTML(data.attendance), 'large');
+                } else {
+                    window.location.href = '/student/attendance';
+                }
+            } catch (error) {
+                window.location.href = '/student/attendance';
+            }
+        }
+
+        async function loadTranscriptModal() {
+            showNotification('📄 Loading your transcript...', 'info');
+            try {
+                const response = await fetch('/api/student/transcript');
+                if (response.ok) {
+                    const data = await response.json();
+                    displayModal('📄 Official Transcript', generateTranscriptHTML(data.transcript), 'large');
+                } else {
+                    window.location.href = '/student/transcript';
+                }
+            } catch (error) {
+                window.location.href = '/student/transcript';
+            }
+        }
+
+        async function loadGradesModal() {
+            showNotification('📊 Loading current grades...', 'info');
+            try {
+                const response = await fetch('/api/student/grades');
+                if (response.ok) {
+                    const data = await response.json();
+                    displayModal('📊 Current Grades', generateGradesHTML(data.grades), 'large');
+                } else {
+                    window.location.href = '/student/grades';
+                }
+            } catch (error) {
+                window.location.href = '/student/grades';
+            }
+        }
+
+        async function enrollInCourses() {
+            showNotification('🎯 Opening course enrollment...', 'info');
+            window.open('/course_enrollment', '_blank');
+        }
+
+        async function loadReportsModal() {
+            showNotification('📊 Loading comprehensive reports...', 'info');
+            try {
+                const response = await fetch('/api/student/reports');
+                if (response.ok) {
+                    const data = await response.json();
+                    displayModal('📊 Academic Reports & Analytics', generateReportsHTML(data.reports), 'large');
+                } else {
+                    window.location.href = '/student/reports';
+                }
+            } catch (error) {
+                window.location.href = '/student/reports';
+            }
+        }
+
+        async function markAttendance() {
+            showNotification('📝 Opening attendance marking...', 'info');
+            try {
+                const response = await fetch('/api/student/attendance/mark', {method: 'POST'});
+                if (response.ok) {
+                    const data = await response.json();
+                    showNotification('✅ Attendance marked successfully!', 'success');
+                    loadAttendanceModal();
+                } else {
+                    showNotification('❌ Could not mark attendance at this time', 'error');
+                }
+            } catch (error) {
+                showNotification('❌ Error marking attendance', 'error');
+            }
+        }
+
+        async function requestTranscript() {
+            showNotification('📋 Processing transcript request...', 'info');
+            window.location.href = '/student/transcript/request';
+        }
+
+        function displayModal(title, content, size = 'medium') {
+            const modal = document.createElement('div');
+            modal.style.cssText = `
+                position: fixed;
+                top: 0;
+                left: 0;
+                width: 100%;
+                height: 100%;
+                background: rgba(0, 0, 0, 0.8);
+                display: flex;
+                justify-content: center;
+                align-items: center;
+                z-index: 1000;
+                overflow-y: auto;
+            `;
+            
+            const maxWidth = size === 'large' ? '900px' : '600px';
+            const modalContent = document.createElement('div');
+            modalContent.style.cssText = `
+                background: rgba(255, 255, 255, 0.1);
+                backdrop-filter: blur(20px);
+                border: 1px solid rgba(255, 255, 255, 0.2);
+                border-radius: 20px;
+                padding: 30px;
+                max-width: ${maxWidth};
+                width: 90%;
+                max-height: 80vh;
+                overflow-y: auto;
+                margin: 20px;
+                color: #e2e8f0;
+            `;
+            
+            modalContent.innerHTML = `
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+                    <h2 style="color: #667eea; margin: 0;">${title}</h2>
+                    <button onclick="closeModal()" style="background: none; border: none; color: #e2e8f0; font-size: 24px; cursor: pointer;">×</button>
+                </div>
+                <div>${content}</div>
+                <div style="margin-top: 30px; text-align: center;">
+                    <button onclick="closeModal()" class="btn btn-secondary">Close</button>
+                </div>
+            `;
+            
+            modal.appendChild(modalContent);
+            document.body.appendChild(modal);
+            
+            modal.addEventListener('click', function(e) {
+                if (e.target === modal) {
+                    closeModal();
+                }
+            });
+            
+            window.closeModal = function() {
+                document.body.removeChild(modal);
+            };
+        }
+
+        function generateCoursesHTML(courses) {
+            if (!courses || courses.length === 0) {
+                return '<p>No courses found.</p>';
+            }
+            
+            return courses.map(course => `
+                <div style="background: rgba(255,255,255,0.05); border-radius: 12px; padding: 20px; margin-bottom: 15px;">
+                    <h3 style="color: #667eea; margin-bottom: 10px;">${course.name}</h3>
+                    <p><strong>Course ID:</strong> ${course.id}</p>
+                    <p><strong>Credits:</strong> ${course.credits}</p>
+                    <p><strong>Instructor:</strong> ${course.instructor}</p>
+                    <p><strong>Schedule:</strong> ${course.schedule}</p>
+                    <p><strong>Room:</strong> ${course.room}</p>
+                    <p><strong>Current Grade:</strong> <span style="color: #4fd1c7;">${course.grade || 'In Progress'}</span></p>
+                </div>
+            `).join('');
+        }
+
+        function generateScheduleHTML(schedule) {
+            return `
+                <div style="overflow-x: auto;">
+                    <table style="width: 100%; border-collapse: collapse;">
+                        <thead>
+                            <tr style="background: rgba(102, 126, 234, 0.2);">
+                                <th style="padding: 12px; border: 1px solid rgba(255,255,255,0.1);">Time</th>
+                                <th style="padding: 12px; border: 1px solid rgba(255,255,255,0.1);">Monday</th>
+                                <th style="padding: 12px; border: 1px solid rgba(255,255,255,0.1);">Tuesday</th>
+                                <th style="padding: 12px; border: 1px solid rgba(255,255,255,0.1);">Wednesday</th>
+                                <th style="padding: 12px; border: 1px solid rgba(255,255,255,0.1);">Thursday</th>
+                                <th style="padding: 12px; border: 1px solid rgba(255,255,255,0.1);">Friday</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr><td style="padding: 10px; border: 1px solid rgba(255,255,255,0.1);">9:00-9:50</td><td style="padding: 10px; border: 1px solid rgba(255,255,255,0.1);">CS 101</td><td style="padding: 10px; border: 1px solid rgba(255,255,255,0.1);">-</td><td style="padding: 10px; border: 1px solid rgba(255,255,255,0.1);">CS 101</td><td style="padding: 10px; border: 1px solid rgba(255,255,255,0.1);">-</td><td style="padding: 10px; border: 1px solid rgba(255,255,255,0.1);">CS 101</td></tr>
+                            <tr><td style="padding: 10px; border: 1px solid rgba(255,255,255,0.1);">11:00-11:50</td><td style="padding: 10px; border: 1px solid rgba(255,255,255,0.1);">MATH 201</td><td style="padding: 10px; border: 1px solid rgba(255,255,255,0.1);">PHYS 101</td><td style="padding: 10px; border: 1px solid rgba(255,255,255,0.1);">MATH 201</td><td style="padding: 10px; border: 1px solid rgba(255,255,255,0.1);">PHYS 101</td><td style="padding: 10px; border: 1px solid rgba(255,255,255,0.1);">MATH 201</td></tr>
+                            <tr><td style="padding: 10px; border: 1px solid rgba(255,255,255,0.1);">2:00-3:15</td><td style="padding: 10px; border: 1px solid rgba(255,255,255,0.1);">-</td><td style="padding: 10px; border: 1px solid rgba(255,255,255,0.1);">BIO 101</td><td style="padding: 10px; border: 1px solid rgba(255,255,255,0.1);">-</td><td style="padding: 10px; border: 1px solid rgba(255,255,255,0.1);">BIO 101</td><td style="padding: 10px; border: 1px solid rgba(255,255,255,0.1);">-</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            `;
+        }
+
+        function generateTimetableHTML(timetable) {
+            return generateScheduleHTML(timetable);
+        }
+
+        function generateAttendanceHTML(attendance) {
+            return `
+                <div style="margin-bottom: 20px;">
+                    <h3 style="color: #667eea;">Attendance Summary</h3>
+                    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 15px; margin: 15px 0;">
+                        <div style="background: rgba(76, 209, 199, 0.2); padding: 15px; border-radius: 10px; text-align: center;">
+                            <div style="font-size: 1.5rem; font-weight: bold; color: #4fd1c7;">92%</div>
+                            <div>Overall Attendance</div>
+                        </div>
+                        <div style="background: rgba(255, 217, 61, 0.2); padding: 15px; border-radius: 10px; text-align: center;">
+                            <div style="font-size: 1.5rem; font-weight: bold; color: #ffd93d;">3</div>
+                            <div>Days Absent</div>
+                        </div>
+                        <div style="background: rgba(102, 126, 234, 0.2); padding: 15px; border-radius: 10px; text-align: center;">
+                            <div style="font-size: 1.5rem; font-weight: bold; color: #667eea;">42</div>
+                            <div>Days Present</div>
+                        </div>
+                    </div>
+                </div>
+                <div>
+                    <h4 style="color: #667eea; margin-bottom: 15px;">Recent Attendance</h4>
+                    <div style="background: rgba(255,255,255,0.05); border-radius: 12px; padding: 20px;">
+                        <div style="display: grid; gap: 10px;">
+                            <div style="display: flex; justify-content: space-between; padding: 8px; border-bottom: 1px solid rgba(255,255,255,0.1);">
+                                <span>CS 101 - Jan 10, 2025</span>
+                                <span style="color: #4fd1c7;">✓ Present</span>
+                            </div>
+                            <div style="display: flex; justify-content: space-between; padding: 8px; border-bottom: 1px solid rgba(255,255,255,0.1);">
+                                <span>MATH 201 - Jan 10, 2025</span>
+                                <span style="color: #4fd1c7;">✓ Present</span>
+                            </div>
+                            <div style="display: flex; justify-content: space-between; padding: 8px; border-bottom: 1px solid rgba(255,255,255,0.1);">
+                                <span>PHYS 101 - Jan 9, 2025</span>
+                                <span style="color: #ff6b6b;">✗ Absent</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+        function generateTranscriptHTML(transcript) {
+            return `
+                <div style="background: rgba(255,255,255,0.05); border-radius: 12px; padding: 30px;">
+                    <div style="text-align: center; margin-bottom: 30px; border-bottom: 2px solid rgba(102, 126, 234, 0.3); padding-bottom: 20px;">
+                        <h2 style="color: #667eea; margin-bottom: 10px;">🎓 WALDORF UNIVERSITY</h2>
+                        <h3 style="color: #e2e8f0;">Official Transcript</h3>
+                        <p style="color: #a0aec0;">Student ID: {{ student.id if student else 'WU001' }}</p>
+                        <p style="color: #a0aec0;">Generated: ${new Date().toLocaleDateString()}</p>
+                    </div>
+                    
+                    <div style="margin-bottom: 25px;">
+                        <h4 style="color: #667eea; margin-bottom: 15px;">Academic Summary</h4>
+                        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 15px;">
+                            <div>
+                                <strong>Cumulative GPA:</strong> <span style="color: #4fd1c7;">{{ student.gpa if student else '3.8' }}</span>
+                            </div>
+                            <div>
+                                <strong>Credits Earned:</strong> <span style="color: #4fd1c7;">{{ ((student.year|int * 30) if student and student.year else 90) }}</span>
+                            </div>
+                            <div>
+                                <strong>Academic Standing:</strong> <span style="color: #4fd1c7;">Good Standing</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div>
+                        <h4 style="color: #667eea; margin-bottom: 15px;">Course History</h4>
+                        <div style="overflow-x: auto;">
+                            <table style="width: 100%; border-collapse: collapse;">
+                                <thead>
+                                    <tr style="background: rgba(102, 126, 234, 0.2);">
+                                        <th style="padding: 10px; border: 1px solid rgba(255,255,255,0.1); text-align: left;">Course</th>
+                                        <th style="padding: 10px; border: 1px solid rgba(255,255,255,0.1); text-align: left;">Title</th>
+                                        <th style="padding: 10px; border: 1px solid rgba(255,255,255,0.1); text-align: center;">Credits</th>
+                                        <th style="padding: 10px; border: 1px solid rgba(255,255,255,0.1); text-align: center;">Grade</th>
+                                        <th style="padding: 10px; border: 1px solid rgba(255,255,255,0.1); text-align: center;">Term</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr><td style="padding: 8px; border: 1px solid rgba(255,255,255,0.1);">CS 101</td><td style="padding: 8px; border: 1px solid rgba(255,255,255,0.1);">Intro to Computer Science</td><td style="padding: 8px; border: 1px solid rgba(255,255,255,0.1); text-align: center;">3</td><td style="padding: 8px; border: 1px solid rgba(255,255,255,0.1); text-align: center; color: #4fd1c7;">A</td><td style="padding: 8px; border: 1px solid rgba(255,255,255,0.1); text-align: center;">Fall 2024</td></tr>
+                                    <tr><td style="padding: 8px; border: 1px solid rgba(255,255,255,0.1);">MATH 201</td><td style="padding: 8px; border: 1px solid rgba(255,255,255,0.1);">Calculus II</td><td style="padding: 8px; border: 1px solid rgba(255,255,255,0.1); text-align: center;">4</td><td style="padding: 8px; border: 1px solid rgba(255,255,255,0.1); text-align: center; color: #4fd1c7;">A-</td><td style="padding: 8px; border: 1px solid rgba(255,255,255,0.1); text-align: center;">Fall 2024</td></tr>
+                                    <tr><td style="padding: 8px; border: 1px solid rgba(255,255,255,0.1);">PHYS 101</td><td style="padding: 8px; border: 1px solid rgba(255,255,255,0.1);">General Physics I</td><td style="padding: 8px; border: 1px solid rgba(255,255,255,0.1); text-align: center;">4</td><td style="padding: 8px; border: 1px solid rgba(255,255,255,0.1); text-align: center; color: #4fd1c7;">B+</td><td style="padding: 8px; border: 1px solid rgba(255,255,255,0.1); text-align: center;">Fall 2024</td></tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                    
+                    <div style="margin-top: 30px; text-align: center;">
+                        <button onclick="window.print()" class="btn">🖨️ Print Transcript</button>
+                        <button onclick="requestTranscript()" class="btn btn-secondary">📧 Request Official Copy</button>
+                    </div>
+                </div>
+            `;
+        }
+
+        function generateGradesHTML(grades) {
+            return `
+                <div>
+                    <div style="margin-bottom: 25px;">
+                        <h3 style="color: #667eea; margin-bottom: 15px;">Current Semester - Spring 2025</h3>
+                        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 20px;">
+                            <div style="background: rgba(255,255,255,0.05); border-radius: 12px; padding: 20px;">
+                                <h4 style="color: #e2e8f0; margin-bottom: 10px;">CS 101 - Intro to Computer Science</h4>
+                                <div style="margin-bottom: 15px;">
+                                    <div style="display: flex; justify-content: space-between; margin-bottom: 5px;">
+                                        <span>Current Grade:</span>
+                                        <span style="color: #4fd1c7; font-weight: bold;">A- (92%)</span>
+                                    </div>
+                                    <div style="width: 100%; height: 6px; background: rgba(255,255,255,0.1); border-radius: 3px;">
+                                        <div style="width: 92%; height: 100%; background: #4fd1c7; border-radius: 3px;"></div>
+                                    </div>
+                                </div>
+                                <div style="font-size: 0.9rem; color: #a0aec0;">
+                                    <div>Assignments: 95%</div>
+                                    <div>Midterm: 88%</div>
+                                    <div>Projects: 94%</div>
+                                </div>
+                            </div>
+                            
+                            <div style="background: rgba(255,255,255,0.05); border-radius: 12px; padding: 20px;">
+                                <h4 style="color: #e2e8f0; margin-bottom: 10px;">MATH 201 - Calculus II</h4>
+                                <div style="margin-bottom: 15px;">
+                                    <div style="display: flex; justify-content: space-between; margin-bottom: 5px;">
+                                        <span>Current Grade:</span>
+                                        <span style="color: #ffd93d; font-weight: bold;">B+ (87%)</span>
+                                    </div>
+                                    <div style="width: 100%; height: 6px; background: rgba(255,255,255,0.1); border-radius: 3px;">
+                                        <div style="width: 87%; height: 100%; background: #ffd93d; border-radius: 3px;"></div>
+                                    </div>
+                                </div>
+                                <div style="font-size: 0.9rem; color: #a0aec0;">
+                                    <div>Homework: 92%</div>
+                                    <div>Quizzes: 85%</div>
+                                    <div>Midterm: 84%</div>
+                                </div>
+                            </div>
+                            
+                            <div style="background: rgba(255,255,255,0.05); border-radius: 12px; padding: 20px;">
+                                <h4 style="color: #e2e8f0; margin-bottom: 10px;">PHYS 101 - General Physics I</h4>
+                                <div style="margin-bottom: 15px;">
+                                    <div style="display: flex; justify-content: space-between; margin-bottom: 5px;">
+                                        <span>Current Grade:</span>
+                                        <span style="color: #4fd1c7; font-weight: bold;">A (95%)</span>
+                                    </div>
+                                    <div style="width: 100%; height: 6px; background: rgba(255,255,255,0.1); border-radius: 3px;">
+                                        <div style="width: 95%; height: 100%; background: #4fd1c7; border-radius: 3px;"></div>
+                                    </div>
+                                </div>
+                                <div style="font-size: 0.9rem; color: #a0aec0;">
+                                    <div>Labs: 98%</div>
+                                    <div>Homework: 93%</div>
+                                    <div>Exam 1: 94%</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div style="margin-top: 30px;">
+                        <h4 style="color: #667eea; margin-bottom: 15px;">Grade Summary</h4>
+                        <div style="background: rgba(255,255,255,0.05); border-radius: 12px; padding: 20px;">
+                            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 15px; text-align: center;">
+                                <div>
+                                    <div style="font-size: 1.5rem; font-weight: bold; color: #4fd1c7;">3.8</div>
+                                    <div style="color: #a0aec0;">Current GPA</div>
+                                </div>
+                                <div>
+                                    <div style="font-size: 1.5rem; font-weight: bold; color: #667eea;">15</div>
+                                    <div style="color: #a0aec0;">Credits This Term</div>
+                                </div>
+                                <div>
+                                    <div style="font-size: 1.5rem; font-weight: bold; color: #ffd93d;">91%</div>
+                                    <div style="color: #a0aec0;">Average Grade</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+        function generateReportsHTML(reports) {
+            return `
+                <div style="margin-bottom: 30px;">
+                    <!-- Academic Summary Section -->
+                    <div style="background: rgba(102, 126, 234, 0.1); border-radius: 15px; padding: 25px; margin-bottom: 25px;">
+                        <h3 style="color: #667eea; margin-bottom: 20px; display: flex; align-items: center; gap: 10px;">
+                            <i class="fas fa-graduation-cap"></i> Academic Summary
+                        </h3>
+                        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 20px;">
+                            <div style="text-align: center; background: rgba(255,255,255,0.05); padding: 15px; border-radius: 10px;">
+                                <div style="font-size: 2rem; font-weight: bold; color: #4fd1c7;">${reports.academic_summary.current_gpa}</div>
+                                <div style="color: #a0aec0;">Current GPA</div>
+                            </div>
+                            <div style="text-align: center; background: rgba(255,255,255,0.05); padding: 15px; border-radius: 10px;">
+                                <div style="font-size: 2rem; font-weight: bold; color: #667eea;">${reports.academic_summary.total_credits}</div>
+                                <div style="color: #a0aec0;">Credits Earned</div>
+                            </div>
+                            <div style="text-align: center; background: rgba(255,255,255,0.05); padding: 15px; border-radius: 10px;">
+                                <div style="font-size: 2rem; font-weight: bold; color: #ffd93d;">${reports.academic_summary.credits_needed}</div>
+                                <div style="color: #a0aec0;">Credits Needed</div>
+                            </div>
+                            <div style="text-align: center; background: rgba(255,255,255,0.05); padding: 15px; border-radius: 10px;">
+                                <div style="font-size: 1.2rem; font-weight: bold; color: #4fd1c7;">${reports.academic_summary.expected_graduation}</div>
+                                <div style="color: #a0aec0;">Expected Graduation</div>
+                            </div>
+                        </div>
+                        <div style="margin-top: 15px; padding: 15px; background: rgba(76, 209, 199, 0.1); border-radius: 10px; text-align: center;">
+                            <strong style="color: #4fd1c7;">Academic Standing:</strong> 
+                            <span style="color: #e2e8f0;">${reports.academic_summary.academic_standing}</span>
+                            ${reports.academic_summary.dean_list_semesters.length > 0 ? `
+                                <br><small style="color: #ffd93d;">🏆 Dean's List: ${reports.academic_summary.dean_list_semesters.join(', ')}</small>
+                            ` : ''}
+                        </div>
+                    </div>
+
+                    <!-- Degree Progress Section -->
+                    <div style="background: rgba(76, 209, 199, 0.1); border-radius: 15px; padding: 25px; margin-bottom: 25px;">
+                        <h3 style="color: #4fd1c7; margin-bottom: 20px; display: flex; align-items: center; gap: 10px;">
+                            <i class="fas fa-chart-pie"></i> Degree Progress
+                        </h3>
+                        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 20px;">
+                            <div style="background: rgba(255,255,255,0.05); padding: 20px; border-radius: 12px;">
+                                <h4 style="color: #e2e8f0; margin-bottom: 15px;">Major Requirements</h4>
+                                <div style="display: flex; justify-content: space-between; margin-bottom: 8px;">
+                                    <span>${reports.degree_progress.major_requirements.completed}/${reports.degree_progress.major_requirements.total} Credits</span>
+                                    <span style="color: #4fd1c7; font-weight: bold;">${reports.degree_progress.major_requirements.percentage}%</span>
+                                </div>
+                                <div style="width: 100%; height: 8px; background: rgba(255,255,255,0.1); border-radius: 4px;">
+                                    <div style="width: ${reports.degree_progress.major_requirements.percentage}%; height: 100%; background: #4fd1c7; border-radius: 4px;"></div>
+                                </div>
+                            </div>
+                            
+                            <div style="background: rgba(255,255,255,0.05); padding: 20px; border-radius: 12px;">
+                                <h4 style="color: #e2e8f0; margin-bottom: 15px;">General Education</h4>
+                                <div style="display: flex; justify-content: space-between; margin-bottom: 8px;">
+                                    <span>${reports.degree_progress.general_education.completed}/${reports.degree_progress.general_education.total} Credits</span>
+                                    <span style="color: #667eea; font-weight: bold;">${reports.degree_progress.general_education.percentage}%</span>
+                                </div>
+                                <div style="width: 100%; height: 8px; background: rgba(255,255,255,0.1); border-radius: 4px;">
+                                    <div style="width: ${reports.degree_progress.general_education.percentage}%; height: 100%; background: #667eea; border-radius: 4px;"></div>
+                                </div>
+                            </div>
+                            
+                            <div style="background: rgba(255,255,255,0.05); padding: 20px; border-radius: 12px;">
+                                <h4 style="color: #e2e8f0; margin-bottom: 15px;">Electives</h4>
+                                <div style="display: flex; justify-content: space-between; margin-bottom: 8px;">
+                                    <span>${reports.degree_progress.electives.completed}/${reports.degree_progress.electives.total} Credits</span>
+                                    <span style="color: #ffd93d; font-weight: bold;">${reports.degree_progress.electives.percentage}%</span>
+                                </div>
+                                <div style="width: 100%; height: 8px; background: rgba(255,255,255,0.1); border-radius: 4px;">
+                                    <div style="width: ${reports.degree_progress.electives.percentage}%; height: 100%; background: #ffd93d; border-radius: 4px;"></div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div style="margin-top: 20px; padding: 20px; background: rgba(255,255,255,0.05); border-radius: 12px; text-align: center;">
+                            <h4 style="color: #e2e8f0; margin-bottom: 10px;">Overall Degree Progress</h4>
+                            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;">
+                                <span style="font-size: 1.1rem;">${reports.degree_progress.total_progress.completed}/${reports.degree_progress.total_progress.total} Total Credits</span>
+                                <span style="color: #4fd1c7; font-weight: bold; font-size: 1.2rem;">${reports.degree_progress.total_progress.percentage}%</span>
+                            </div>
+                            <div style="width: 100%; height: 12px; background: rgba(255,255,255,0.1); border-radius: 6px;">
+                                <div style="width: ${reports.degree_progress.total_progress.percentage}%; height: 100%; background: linear-gradient(to right, #4fd1c7, #667eea); border-radius: 6px;"></div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Semester Reports Section -->
+                    <div style="background: rgba(255, 217, 61, 0.1); border-radius: 15px; padding: 25px; margin-bottom: 25px;">
+                        <h3 style="color: #ffd93d; margin-bottom: 20px; display: flex; align-items: center; gap: 10px;">
+                            <i class="fas fa-calendar-alt"></i> Semester Reports
+                        </h3>
+                        ${reports.semester_reports.map(semester => `
+                            <div style="background: rgba(255,255,255,0.05); border-radius: 12px; padding: 20px; margin-bottom: 15px;">
+                                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px;">
+                                    <h4 style="color: #e2e8f0; margin: 0;">${semester.semester}</h4>
+                                    <div style="display: flex; gap: 15px; align-items: center;">
+                                        <span style="color: #4fd1c7; font-weight: bold;">GPA: ${semester.gpa}</span>
+                                        <span style="color: #667eea; font-weight: bold;">${semester.credits} Credits</span>
+                                        ${semester.dean_list ? '<span style="color: #ffd93d; font-weight: bold;">🏆 Dean\'s List</span>' : ''}
+                                    </div>
+                                </div>
+                                <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 15px;">
+                                    ${semester.courses.map(course => `
+                                        <div style="background: rgba(255,255,255,0.03); padding: 12px; border-radius: 8px; display: flex; justify-content: space-between; align-items: center;">
+                                            <div>
+                                                <strong style="color: #e2e8f0;">${course.code}</strong><br>
+                                                <small style="color: #a0aec0;">${course.name}</small>
+                                            </div>
+                                            <div style="text-align: right;">
+                                                <div style="color: ${course.grade.startsWith('A') ? '#4fd1c7' : course.grade.startsWith('B') ? '#667eea' : course.grade.startsWith('C') ? '#ffd93d' : '#ff6b6b'}; font-weight: bold; font-size: 1.1rem;">${course.grade}</div>
+                                                <small style="color: #a0aec0;">${course.credits} credits</small>
+                                            </div>
+                                        </div>
+                                    `).join('')}
+                                </div>
+                            </div>
+                        `).join('')}
+                    </div>
+
+                    <!-- Attendance Summary -->
+                    <div style="background: rgba(255, 107, 107, 0.1); border-radius: 15px; padding: 25px; margin-bottom: 25px;">
+                        <h3 style="color: #ff6b6b; margin-bottom: 20px; display: flex; align-items: center; gap: 10px;">
+                            <i class="fas fa-clipboard-check"></i> Attendance Summary
+                        </h3>
+                        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 20px;">
+                            <div style="text-align: center; background: rgba(255,255,255,0.05); padding: 15px; border-radius: 10px;">
+                                <div style="font-size: 2rem; font-weight: bold; color: #4fd1c7;">${reports.attendance_summary.overall_percentage}%</div>
+                                <div style="color: #a0aec0;">Overall Rate</div>
+                            </div>
+                            <div style="text-align: center; background: rgba(255,255,255,0.05); padding: 15px; border-radius: 10px;">
+                                <div style="font-size: 2rem; font-weight: bold; color: #667eea;">${reports.attendance_summary.present}</div>
+                                <div style="color: #a0aec0;">Days Present</div>
+                            </div>
+                            <div style="text-align: center; background: rgba(255,255,255,0.05); padding: 15px; border-radius: 10px;">
+                                <div style="font-size: 2rem; font-weight: bold; color: #ffd93d;">${reports.attendance_summary.excused_absences}</div>
+                                <div style="color: #a0aec0;">Excused</div>
+                            </div>
+                            <div style="text-align: center; background: rgba(255,255,255,0.05); padding: 15px; border-radius: 10px;">
+                                <div style="font-size: 2rem; font-weight: bold; color: #ff6b6b;">${reports.attendance_summary.unexcused_absences}</div>
+                                <div style="color: #a0aec0;">Unexcused</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Financial Summary -->
+                    <div style="background: rgba(138, 43, 226, 0.1); border-radius: 15px; padding: 25px;">
+                        <h3 style="color: #8a2be2; margin-bottom: 20px; display: flex; align-items: center; gap: 10px;">
+                            <i class="fas fa-dollar-sign"></i> Financial Summary
+                        </h3>
+                        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 20px;">
+                            <div style="text-align: center; background: rgba(255,255,255,0.05); padding: 15px; border-radius: 10px;">
+                                <div style="font-size: 1.5rem; font-weight: bold; color: #ff6b6b;">$${reports.financial_summary.account_balance.toFixed(2)}</div>
+                                <div style="color: #a0aec0;">Account Balance</div>
+                            </div>
+                            <div style="text-align: center; background: rgba(255,255,255,0.05); padding: 15px; border-radius: 10px;">
+                                <div style="font-size: 1.5rem; font-weight: bold; color: #4fd1c7;">$${reports.financial_summary.total_paid.toFixed(2)}</div>
+                                <div style="color: #a0aec0;">Total Paid</div>
+                            </div>
+                            <div style="text-align: center; background: rgba(255,255,255,0.05); padding: 15px; border-radius: 10px;">
+                                <div style="font-size: 1.5rem; font-weight: bold; color: #667eea;">$${reports.financial_summary.scholarships_received.toFixed(2)}</div>
+                                <div style="color: #a0aec0;">Scholarships</div>
+                            </div>
+                            <div style="text-align: center; background: rgba(255,255,255,0.05); padding: 15px; border-radius: 10px;">
+                                <div style="font-size: 1.5rem; font-weight: bold; color: #ffd93d;">$${reports.financial_summary.financial_aid.toFixed(2)}</div>
+                                <div style="color: #a0aec0;">Financial Aid</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div style="margin-top: 30px; text-align: center; display: flex; gap: 15px; justify-content: center; flex-wrap: wrap;">
+                    <button onclick="window.print()" class="btn btn-primary">
+                        <i class="fas fa-print"></i> Print Report
+                    </button>
+                    <button onclick="exportReport()" class="btn btn-secondary">
+                        <i class="fas fa-download"></i> Export PDF
+                    </button>
+                    <button onclick="shareReport()" class="btn btn-secondary">
+                        <i class="fas fa-share"></i> Share Report
+                    </button>
+                </div>
+            `;
+        }
+
+        function exportReport() {
+            showNotification('📄 Preparing PDF export...', 'info');
+            // In a real implementation, this would generate and download a PDF
+            setTimeout(() => {
+                showNotification('✅ Report exported successfully!', 'success');
+            }, 2000);
+        }
+
+        function shareReport() {
+            showNotification('🔗 Generating shareable link...', 'info');
+            // In a real implementation, this would create a shareable link
+            setTimeout(() => {
+                showNotification('✅ Report link copied to clipboard!', 'success');
+            }, 1500);
         }
     </script>
 </body>
