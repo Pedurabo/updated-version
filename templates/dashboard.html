@@ -1,758 +1,1052 @@
 <!DOCTYPE html>
-<html lang="en" data-bs-theme="dark">
+<html lang="en">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Waldorf University - Access Dashboard</title>
+    <title>Waldorf University - Unified Campus Management Portal</title>
     
-    <!-- Bootstrap 5.3+ CSS with Dark Mode Support -->
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css" rel="stylesheet">
+    <!-- Modern CSS Framework -->
+    <link href="/static/css/waldorf-ui-framework.css" rel="stylesheet">
     
-    <!-- Custom Waldorf Framework CSS -->
-    <link rel="stylesheet" href="{{ url_for('static', filename='css/waldorf-ui-framework.css') if url_for else 'waldorf-ui-framework.css' }}">
+    <!-- Icons -->
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    
     <style>
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
+        /* Enhanced Modern Styles */
+        :root {
+            --gradient-primary: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            --gradient-secondary: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            --gradient-accent: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+            --glass-bg: rgba(255, 255, 255, 0.1);
+            --glass-border: rgba(255, 255, 255, 0.2);
         }
 
-        body {
-            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%);
-            background-attachment: fixed;
-            min-height: 100vh;
-            color: #e2e8f0;
+        /* Modern Hero Section */
+        .hero-section {
+            background: var(--gradient-primary);
+            padding: 4rem 0;
+            color: white;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
         }
 
-        body::before {
+        .hero-section::before {
             content: '';
-            position: fixed;
+            position: absolute;
             top: 0;
             left: 0;
-            width: 100%;
-            height: 100%;
-            background-image: 
-                radial-gradient(circle at 20% 80%, rgba(102, 126, 234, 0.3) 0%, transparent 50%),
-                radial-gradient(circle at 80% 20%, rgba(118, 75, 162, 0.15) 0%, transparent 50%),
-                radial-gradient(circle at 40% 40%, rgba(120, 219, 255, 0.15) 0%, transparent 50%);
-            z-index: -1;
+            right: 0;
+            bottom: 0;
+            background: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><circle cx="50" cy="50" r="2" fill="rgba(255,255,255,0.1)"/></svg>') repeat;
             animation: float 20s ease-in-out infinite;
         }
 
         @keyframes float {
-            0%, 100% { transform: translateY(0px) rotate(0deg); }
-            50% { transform: translateY(-20px) rotate(2deg); }
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-20px); }
         }
 
-        .header {
-            background: rgba(255, 255, 255, 0.1);
-            backdrop-filter: blur(20px);
-            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
-            padding: 20px 0;
-            position: sticky;
-            top: 0;
-            z-index: 100;
-        }
-
-        .header-content {
-            max-width: 1200px;
-            margin: 0 auto;
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            padding: 0 20px;
-        }
-
-        .logo {
-            display: flex;
-            align-items: center;
-            gap: 15px;
-        }
-
-        .logo-icon {
-            width: 60px;
-            height: 60px;
-            background: linear-gradient(135deg, #667eea, #764ba2);
-            border-radius: 15px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            font-size: 30px;
-            color: white;
-        }
-
-        .logo-text h1 {
-            color: #e2e8f0;
-            font-size: 2rem;
-            font-weight: 700;
-            margin-bottom: 5px;
-        }
-
-        .logo-text p {
-            color: #a0aec0;
-            font-size: 1rem;
-        }
-
-        .system-info {
-            text-align: right;
-            font-size: 0.9rem;
-            color: #a0aec0;
-        }
-
-        .admin-badge {
-            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
-            color: white;
-            padding: 0.3rem 0.8rem;
-            border-radius: 20px;
-            font-size: 0.8rem;
-            font-weight: 600;
-            margin-left: 0.5rem;
-        }
-
-        .container {
-            max-width: 1400px;
-            margin: 0 auto;
-            padding: 0 20px;
-        }
-
-        .welcome-section {
-            text-align: center;
-            margin-bottom: 50px;
-            padding: 40px 0;
-        }
-
-        .welcome-title {
-            font-size: 3.5rem;
-            font-weight: 800;
-            color: #e2e8f0;
-            margin-bottom: 15px;
-            background: linear-gradient(135deg, #667eea, #764ba2);
-            -webkit-background-clip: text;
-            -webkit-text-fill-color: transparent;
-            text-shadow: 0 4px 20px rgba(0,0,0,0.3);
-        }
-
-        .welcome-subtitle {
-            font-size: 1.3rem;
-            color: #a0aec0;
-            margin-bottom: 10px;
-        }
-
-        .welcome-description {
-            font-size: 1.1rem;
-            color: #718096;
-            max-width: 600px;
-            margin: 0 auto;
-        }
-
-        .dashboard-grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
-            gap: 25px;
-            margin-bottom: 40px;
-        }
-
-        .user-card {
-            background: rgba(255, 255, 255, 0.1);
-            backdrop-filter: blur(20px);
-            border: 1px solid rgba(255, 255, 255, 0.1);
-            border-radius: 20px;
-            padding: 30px;
-            text-align: center;
-            transition: all 0.3s ease;
-            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
-        }
-
-        .user-card:hover {
-            transform: translateY(-5px);
-            border-color: rgba(102, 126, 234, 0.5);
-            background: rgba(255, 255, 255, 0.15);
-            box-shadow: 0 20px 40px rgba(102, 126, 234, 0.2);
-        }
-
-        .user-icon {
-            font-size: 4rem;
-            margin-bottom: 20px;
-            color: #667eea;
-        }
-
-        .user-title {
-            font-size: 1.5rem;
-            font-weight: 700;
-            color: #e2e8f0;
-            margin-bottom: 10px;
-        }
-
-        .user-description {
-            color: #a0aec0;
-            margin-bottom: 20px;
-            line-height: 1.6;
-        }
-
-        .user-features {
-            list-style: none;
-            margin-bottom: 25px;
-            text-align: left;
-        }
-
-        .user-features li {
-            color: #a0aec0;
-            margin-bottom: 8px;
-            padding-left: 20px;
+        .hero-content {
             position: relative;
-            font-size: 0.95rem;
+            z-index: 2;
         }
 
-        .user-features li::before {
-            content: "✓";
-            position: absolute;
-            left: 0;
-            color: #667eea;
-            font-weight: bold;
+        .hero-title {
+            font-size: 3.5rem;
+            font-weight: 700;
+            margin-bottom: 1rem;
+            text-shadow: 0 4px 8px rgba(0,0,0,0.3);
         }
 
-        .btn {
-            display: inline-block;
-            padding: 12px 30px;
-            background: linear-gradient(135deg, #667eea, #764ba2);
-            color: white;
-            text-decoration: none;
-            border-radius: 10px;
-            font-weight: 600;
+        .hero-subtitle {
+            font-size: 1.5rem;
+            opacity: 0.9;
+            margin-bottom: 2rem;
+        }
+
+        /* Modern Cards */
+        .modern-card {
+            background: var(--surface);
+            border-radius: 20px;
+            padding: 2rem;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
             transition: all 0.3s ease;
-            margin-bottom: 10px;
-            width: 100%;
-            text-align: center;
-            border: none;
-            cursor: pointer;
-            font-size: 0.9rem;
+            border: 1px solid var(--border);
+            position: relative;
+            overflow: hidden;
         }
 
-        .btn:hover {
+        .modern-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 4px;
+            background: var(--gradient-primary);
+        }
+
+        .modern-card:hover {
+            transform: translateY(-10px);
+            box-shadow: 0 20px 40px rgba(0,0,0,0.15);
+        }
+
+        /* Login Modals */
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 1000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0,0,0,0.7);
+            backdrop-filter: blur(10px);
+        }
+
+        .modal-content {
+            background: var(--surface);
+            margin: 5% auto;
+            padding: 0;
+            border-radius: 20px;
+            width: 90%;
+            max-width: 500px;
+            box-shadow: 0 25px 50px rgba(0,0,0,0.3);
+            transform: scale(0.7);
+            opacity: 0;
+            transition: all 0.3s ease;
+        }
+
+        .modal.show .modal-content {
+            transform: scale(1);
+            opacity: 1;
+        }
+
+        .modal-header {
+            background: var(--gradient-primary);
+            color: white;
+            padding: 2rem;
+            border-radius: 20px 20px 0 0;
+            text-align: center;
+        }
+
+        .modal-body {
+            padding: 2rem;
+        }
+
+        .close {
+            color: white;
+            float: right;
+            font-size: 28px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: color 0.2s;
+        }
+
+        .close:hover {
+            color: #ddd;
+        }
+
+        /* Modern Forms */
+        .form-group {
+            margin-bottom: 1.5rem;
+            position: relative;
+        }
+
+        .form-input {
+            width: 100%;
+            padding: 1rem 1rem 1rem 3rem;
+            border: 2px solid var(--border);
+            border-radius: 12px;
+            font-size: 1rem;
+            transition: all 0.3s ease;
+            background: var(--surface);
+            color: var(--text-primary);
+        }
+
+        .form-input:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(74, 144, 226, 0.1);
+        }
+
+        .form-icon {
+            position: absolute;
+            left: 1rem;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--text-secondary);
+        }
+
+        .form-label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-weight: 600;
+            color: var(--text-primary);
+        }
+
+        /* Modern Buttons */
+        .btn-modern {
+            background: var(--gradient-primary);
+            color: white;
+            border: none;
+            padding: 1rem 2rem;
+            border-radius: 12px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            width: 100%;
+            margin-top: 1rem;
+        }
+
+        .btn-modern:hover {
             transform: translateY(-2px);
-            box-shadow: 0 10px 25px rgba(102, 126, 234, 0.3);
+            box-shadow: 0 10px 20px rgba(0,0,0,0.2);
         }
 
         .btn-secondary {
-            background: rgba(255, 255, 255, 0.1);
-            border: 1px solid rgba(255, 255, 255, 0.2);
-            color: #e2e8f0;
+            background: var(--gradient-secondary);
         }
 
-        .btn-secondary:hover {
-            background: rgba(255, 255, 255, 0.2);
-            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+        .btn-accent {
+            background: var(--gradient-accent);
         }
 
-        .demo-credentials {
-            background: rgba(102, 126, 234, 0.1);
-            border: 1px solid rgba(102, 126, 234, 0.3);
-            border-radius: 10px;
-            padding: 15px;
-            margin-top: 15px;
+        /* User Type Cards */
+        .user-type-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 2rem;
+            margin: 3rem 0;
         }
 
-        .demo-title {
-            font-size: 0.9rem;
-            font-weight: 600;
-            color: #667eea;
-            margin-bottom: 8px;
-        }
-
-        .demo-account {
-            font-family: monospace;
-            font-size: 0.85rem;
-            color: #a0aec0;
-            background: rgba(255, 255, 255, 0.1);
-            padding: 5px 8px;
-            border-radius: 5px;
-            margin-bottom: 5px;
-            cursor: pointer;
-            transition: all 0.3s ease;
-        }
-
-        .demo-account:hover {
-            background: rgba(102, 126, 234, 0.2);
-            color: #e2e8f0;
-        }
-
-        .admin-section {
-            background: linear-gradient(135deg, rgba(102, 126, 234, 0.2), rgba(118, 75, 162, 0.2));
-            backdrop-filter: blur(20px);
-            border: 1px solid rgba(255, 255, 255, 0.1);
+        .user-type-card {
+            background: var(--surface);
             border-radius: 20px;
-            padding: 40px;
+            padding: 2rem;
             text-align: center;
-            margin-top: 30px;
-            box-shadow: 0 20px 40px rgba(102, 126, 234, 0.2);
+            transition: all 0.3s ease;
+            cursor: pointer;
+            border: 2px solid transparent;
+            position: relative;
+            overflow: hidden;
         }
 
-        .admin-warning {
-            background: rgba(255, 255, 255, 0.1);
-            border: 2px solid rgba(255, 255, 255, 0.2);
-            border-radius: 10px;
-            padding: 20px;
-            margin: 20px 0;
-            color: #e2e8f0;
+        .user-type-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.1), transparent);
+            transition: left 0.5s;
         }
 
-        .admin-grid {
+        .user-type-card:hover::before {
+            left: 100%;
+        }
+
+        .user-type-card:hover {
+            transform: translateY(-5px);
+            border-color: var(--primary);
+            box-shadow: 0 15px 30px rgba(0,0,0,0.1);
+        }
+
+        .user-icon {
+            font-size: 3rem;
+            margin-bottom: 1rem;
+            background: var(--gradient-primary);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        /* Stats Grid */
+        .stats-grid {
             display: grid;
             grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
-            gap: 15px;
-            margin-top: 20px;
+            gap: 1.5rem;
+            margin: 2rem 0;
         }
 
-        .admin-btn {
-            background: rgba(255, 255, 255, 0.1);
-            border: 2px solid rgba(255, 255, 255, 0.2);
-            color: #e2e8f0;
-            padding: 15px 20px;
-            border-radius: 10px;
-            text-decoration: none;
-            font-weight: 600;
-            transition: all 0.3s ease;
-        }
-
-        .admin-btn:hover {
-            background: rgba(255, 255, 255, 0.2);
-            border-color: rgba(102, 126, 234, 0.5);
-            transform: translateY(-2px);
-        }
-
-        .footer {
+        .stat-card {
+            background: var(--surface);
+            padding: 1.5rem;
+            border-radius: 16px;
             text-align: center;
-            padding: 40px 20px;
-            color: #a0aec0;
-            border-top: 1px solid rgba(255, 255, 255, 0.1);
-            margin-top: 40px;
-        }
-
-        .footer-links {
-            display: flex;
-            justify-content: center;
-            gap: 30px;
-            margin-bottom: 20px;
-            flex-wrap: wrap;
-        }
-
-        .footer-link {
-            color: #a0aec0;
-            text-decoration: none;
-            font-weight: 500;
-            transition: color 0.3s ease;
-        }
-
-        .footer-link:hover {
-            color: #667eea;
-        }
-
-        /* Form Styling */
-        input[type="text"], input[type="password"] {
-            background: rgba(255, 255, 255, 0.1);
-            border: 2px solid rgba(255, 255, 255, 0.2);
-            border-radius: 8px;
-            padding: 10px;
-            color: #e2e8f0;
-            font-size: 14px;
+            border-left: 4px solid var(--primary);
             transition: all 0.3s ease;
         }
 
-        input[type="text"]:focus, input[type="password"]:focus {
-            outline: none;
-            border-color: #667eea;
-            background: rgba(255, 255, 255, 0.15);
-            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        .stat-card:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 10px 20px rgba(0,0,0,0.1);
         }
 
-        input[type="text"]::placeholder, input[type="password"]::placeholder {
-            color: #718096;
+        .stat-number {
+            font-size: 2.5rem;
+            font-weight: 700;
+            color: var(--primary);
+            display: block;
+        }
+
+        .stat-label {
+            color: var(--text-secondary);
+            font-size: 0.9rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        /* Theme Toggle */
+        .theme-toggle {
+            position: fixed;
+            top: 1rem;
+            right: 1rem;
+            z-index: 1001;
+            background: var(--gradient-primary);
+            border: none;
+            color: white;
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+        }
+
+        .theme-toggle:hover {
+            transform: scale(1.1);
         }
 
         /* Responsive Design */
         @media (max-width: 768px) {
-            .dashboard-grid {
-                grid-template-columns: 1fr;
-            }
-
-            .welcome-title {
+            .hero-title {
                 font-size: 2.5rem;
             }
-
-            .user-card {
-                padding: 20px;
+            
+            .hero-subtitle {
+                font-size: 1.2rem;
             }
-
-            .admin-section {
-                padding: 30px 20px;
-            }
-
-            .admin-grid {
+            
+            .user-type-grid {
                 grid-template-columns: 1fr;
             }
-
-            .footer-links {
-                flex-direction: column;
-                gap: 15px;
-            }
-
-            .header-content {
-                flex-direction: column;
-                gap: 15px;
-                text-align: center;
+            
+            .modal-content {
+                width: 95%;
+                margin: 10% auto;
             }
         }
 
-        /* Animation */
-        @keyframes fadeInUp {
-            from {
-                opacity: 0;
-                transform: translateY(30px);
-            }
-            to {
-                opacity: 1;
-                transform: translateY(0);
-            }
+        /* Loading States */
+        .loading {
+            position: relative;
+            opacity: 0.7;
         }
 
-        .user-card {
-            animation: fadeInUp 0.6s ease-out forwards;
+        .loading::after {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 20px;
+            height: 20px;
+            margin: -10px 0 0 -10px;
+            border: 2px solid var(--primary);
+            border-radius: 50%;
+            border-top-color: transparent;
+            animation: spin 1s linear infinite;
         }
 
-        .user-card:nth-child(1) { animation-delay: 0.1s; }
-        .user-card:nth-child(2) { animation-delay: 0.2s; }
-        .user-card:nth-child(3) { animation-delay: 0.3s; }
-        .user-card:nth-child(4) { animation-delay: 0.4s; }
-        .user-card:nth-child(5) { animation-delay: 0.5s; }
-        .user-card:nth-child(6) { animation-delay: 0.6s; }
-        .user-card:nth-child(7) { animation-delay: 0.7s; }
-        .user-card:nth-child(8) { animation-delay: 0.8s; }
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        /* Success States */
+        .success-message {
+            background: var(--secondary);
+            color: white;
+            padding: 1rem;
+            border-radius: 8px;
+            margin: 1rem 0;
+            text-align: center;
+            display: none;
+        }
+
+        .success-message.show {
+            display: block;
+            animation: slideDown 0.3s ease;
+        }
+
+        @keyframes slideDown {
+            from { transform: translateY(-100%); opacity: 0; }
+            to { transform: translateY(0); opacity: 1; }
+        }
     </style>
 </head>
-<body>
-    <!-- Header -->
-    <header class="header">
-        <div class="header-content">
-            <div class="logo">
-                <div class="logo-icon">🎓</div>
-                <div class="logo-text">
-                    <h1>Waldorf University</h1>
-                    <p>Access Dashboard</p>
-                </div>
-            </div>
-            <div class="system-info">
-                <div>{{ system_info.os if system_info else 'Windows 10' }} • Python {{ system_info.python_version if system_info else '3.11' }}</div>
-                <div>Admin: {{ system_info.admin_status if system_info else 'ENABLED' }}
-                    {% if is_admin %}
-                    <span class="admin-badge">ADMIN ACCESS</span>
-                    {% endif %}
-                </div>
-            </div>
+<body class="waldorf-theme-dark">
+            <!-- Theme Toggle -->
+    <button class="theme-toggle" onclick="toggleTheme()" title="Toggle Theme">
+        <i class="fas fa-moon" id="theme-icon"></i>
+            </button>
+
+    <!-- Hero Section -->
+    <section class="hero-section">
+        <div class="hero-content">
+            <h1 class="hero-title">🎓 Waldorf University</h1>
+            <p class="hero-subtitle">Unified Campus Management Portal</p>
+            <p style="opacity: 0.8;">Your gateway to academic excellence and campus life</p>
         </div>
-    </header>
+    </section>
 
     <!-- Main Content -->
-    <div class="container">
-        <!-- Bootstrap Theme Toggle -->
-        <div class="position-fixed" style="top: 20px; right: 20px; z-index: 1050;">
-            <button class="btn btn-outline-light theme-toggle" onclick="toggleBootstrapTheme()" 
-                    data-bs-toggle="tooltip" data-bs-placement="left" title="Toggle Dark/Light Mode">
-                <i class="bi bi-sun-fill me-2"></i>Light Mode
-            </button>
-        </div>
-        
-        <!-- Welcome Section -->
-        <div class="welcome-section">
-            <h1 class="welcome-title">Welcome to Waldorf University</h1>
-            <p class="welcome-subtitle">Comprehensive Management System</p>
-            <p class="welcome-description">Access your personalized portal and manage all your academic, administrative, and campus needs from one central location.</p>
-            
-            <!-- Bootstrap Feature Badges -->
-            <div class="mt-3">
-                <span class="badge bg-primary fs-6 me-2">
-                    <i class="bi bi-bootstrap-fill me-1"></i>Bootstrap 5.3+
-                </span>
-                <span class="badge bg-success fs-6 me-2">
-                    <i class="bi bi-moon-stars-fill me-1"></i>Dark Mode
-                </span>
-                <span class="badge bg-info fs-6 me-2">
-                    <i class="bi bi-phone-fill me-1"></i>Responsive
-                </span>
-                <a href="/bootstrap_showcase" class="badge bg-warning text-dark fs-6">
-                    <i class="bi bi-eye-fill me-1"></i>Bootstrap Demo
-                </a>
+    <main class="waldorf-container">
+        <!-- Quick Stats -->
+        <div class="stats-grid">
+            <div class="stat-card">
+                <span class="stat-number">{{ student_count or 5 }}</span>
+                <span class="stat-label">Students</span>
+            </div>
+            <div class="stat-card">
+                <span class="stat-number">{{ faculty_count or 5 }}</span>
+                <span class="stat-label">Faculty</span>
+            </div>
+            <div class="stat-card">
+                <span class="stat-number">6</span>
+                <span class="stat-label">Courses</span>
+            </div>
+            <div class="stat-card">
+                <span class="stat-number">8</span>
+                <span class="stat-label">Departments</span>
             </div>
         </div>
 
-        <!-- Dashboard Grid -->
-        <div class="dashboard-grid">
-            <!-- Students -->
-            <div class="user-card">
-                <div class="user-icon">👨‍🎓</div>
-                <h2 class="user-title">Student Portal</h2>
-                <p class="user-description">Access your academic records, course schedules, grades, and campus services.</p>
-                <ul class="user-features">
-                    <li>View course schedules and grades</li>
-                    <li>Access academic transcripts</li>
-                    <li>Make tuition payments</li>
-                    <li>Connect with faculty and advisors</li>
-                    <li>Campus news and announcements</li>
-                </ul>
-                
-                <!-- Student Login Form -->
-                <form action="/" method="POST" style="margin-bottom: 15px;" id="studentLoginForm">
-                    <div style="display: flex; flex-direction: column; gap: 10px; margin-bottom: 15px;">
-                        <input type="text" name="student_id" placeholder="Student ID (e.g., alice123)" required>
-                        <input type="password" name="password" placeholder="Password" required>
+        <!-- User Type Selection -->
+        <section style="margin: 4rem 0;">
+            <h2 style="text-align: center; margin-bottom: 3rem; font-size: 2.5rem; color: var(--text-primary);">
+                Choose Your Portal
+            </h2>
+            
+            <div class="user-type-grid">
+                <!-- Student Portal -->
+                <div class="user-type-card" onclick="openModal('studentModal')">
+                    <div class="user-icon">
+                        <i class="fas fa-user-graduate"></i>
                     </div>
-                    <button type="submit" class="btn">🎓 Access Student Portal</button>
-                </form>
-                
-                <!-- Quick Access Buttons -->
-                <div style="display: flex; flex-direction: column; gap: 8px; margin-bottom: 15px;">
-                    <form action="/" method="POST" style="margin: 0;">
-                        <input type="hidden" name="student_id" value="alice123">
-                        <input type="hidden" name="password" value="student123">
-                        <button type="submit" class="btn btn-secondary" style="font-size: 13px; padding: 8px 15px;">Quick Login - Alice Johnson</button>
-                    </form>
-                    <form action="/" method="POST" style="margin: 0;">
-                        <input type="hidden" name="student_id" value="bob456">
-                        <input type="hidden" name="password" value="student456">
-                        <button type="submit" class="btn btn-secondary" style="font-size: 13px; padding: 8px 15px;">Quick Login - Bob Smith</button>
-                    </form>
+                    <h3 style="margin-bottom: 1rem; color: var(--text-primary);">Student Portal</h3>
+                    <p style="color: var(--text-secondary); margin-bottom: 1.5rem;">
+                        Access your academic records, courses, grades, and campus resources
+                    </p>
+                    <div style="font-size: 0.9rem; color: var(--text-secondary);">
+                        <i class="fas fa-check-circle" style="color: var(--secondary);"></i> Course Management<br>
+                        <i class="fas fa-check-circle" style="color: var(--secondary);"></i> Grade Reports<br>
+                        <i class="fas fa-check-circle" style="color: var(--secondary);"></i> Payment Portal
+                    </div>
                 </div>
-                
-                <a href="/course_catalog" class="btn btn-secondary">Browse Course Catalog</a>
-                
-                <div class="demo-credentials">
-                    <div class="demo-title">Demo Student Accounts:</div>
-                    <div class="demo-account">alice123 / student123</div>
-                    <div class="demo-account">bob456 / student456</div>
-                    <div class="demo-account">charlie789 / student789</div>
-                    <div class="demo-account">diana012 / student012</div>
-                    <div class="demo-account">emma345 / student345</div>
+
+                <!-- Faculty Portal -->
+                <div class="user-type-card" onclick="openModal('facultyModal')">
+                    <div class="user-icon">
+                        <i class="fas fa-chalkboard-teacher"></i>
+                    </div>
+                    <h3 style="margin-bottom: 1rem; color: var(--text-primary);">Faculty Portal</h3>
+                    <p style="color: var(--text-secondary); margin-bottom: 1.5rem;">
+                        Manage courses, student records, grades, and academic resources
+                    </p>
+                    <div style="font-size: 0.9rem; color: var(--text-secondary);">
+                        <i class="fas fa-check-circle" style="color: var(--secondary);"></i> Course Creation<br>
+                        <i class="fas fa-check-circle" style="color: var(--secondary);"></i> Gradebook<br>
+                        <i class="fas fa-check-circle" style="color: var(--secondary);"></i> Analytics
+                    </div>
+                </div>
+
+                <!-- Admissions Portal -->
+                <div class="user-type-card" onclick="openModal('admissionsModal')">
+                    <div class="user-icon">
+                        <i class="fas fa-user-plus"></i>
+                    </div>
+                    <h3 style="margin-bottom: 1rem; color: var(--text-primary);">Admissions</h3>
+                    <p style="color: var(--text-secondary); margin-bottom: 1.5rem;">
+                        Process applications, manage admissions, and recruit students
+                    </p>
+                    <div style="font-size: 0.9rem; color: var(--text-secondary);">
+                        <i class="fas fa-check-circle" style="color: var(--secondary);"></i> Application Review<br>
+                        <i class="fas fa-check-circle" style="color: var(--secondary);"></i> Decision Management<br>
+                        <i class="fas fa-check-circle" style="color: var(--secondary);"></i> Recruitment Tools
+                    </div>
+                </div>
+
+                <!-- Registrar Portal -->
+                <div class="user-type-card" onclick="openModal('registrarModal')">
+                    <div class="user-icon">
+                        <i class="fas fa-clipboard-list"></i>
+                    </div>
+                    <h3 style="margin-bottom: 1rem; color: var(--text-primary);">Registrar</h3>
+                    <p style="color: var(--text-secondary); margin-bottom: 1.5rem;">
+                        Manage student records, transcripts, and academic administration
+                    </p>
+                    <div style="font-size: 0.9rem; color: var(--text-secondary);">
+                        <i class="fas fa-check-circle" style="color: var(--secondary);"></i> Record Management<br>
+                        <i class="fas fa-check-circle" style="color: var(--secondary);"></i> Transcript Processing<br>
+                        <i class="fas fa-check-circle" style="color: var(--secondary);"></i> Degree Audits
+                    </div>
+                </div>
+
+                <!-- Finance Portal -->
+                <div class="user-type-card" onclick="openModal('financeModal')">
+                    <div class="user-icon">
+                        <i class="fas fa-dollar-sign"></i>
+                    </div>
+                    <h3 style="margin-bottom: 1rem; color: var(--text-primary);">Finance</h3>
+                    <p style="color: var(--text-secondary); margin-bottom: 1.5rem;">
+                        Manage billing, payments, scholarships, and financial operations
+                    </p>
+                    <div style="font-size: 0.9rem; color: var(--text-secondary);">
+                        <i class="fas fa-check-circle" style="color: var(--secondary);"></i> Payment Processing<br>
+                        <i class="fas fa-check-circle" style="color: var(--secondary);"></i> Financial Reports<br>
+                        <i class="fas fa-check-circle" style="color: var(--secondary);"></i> Scholarship Management
+                    </div>
+                </div>
+
+                <!-- Library Portal -->
+                <div class="user-type-card" onclick="openModal('libraryModal')">
+                    <div class="user-icon">
+                        <i class="fas fa-book"></i>
+                    </div>
+                    <h3 style="margin-bottom: 1rem; color: var(--text-primary);">Library</h3>
+                    <p style="color: var(--text-secondary); margin-bottom: 1.5rem;">
+                        Manage library resources, catalog, and digital collections
+                    </p>
+                    <div style="font-size: 0.9rem; color: var(--text-secondary);">
+                        <i class="fas fa-check-circle" style="color: var(--secondary);"></i> Resource Management<br>
+                        <i class="fas fa-check-circle" style="color: var(--secondary);"></i> Digital Collections<br>
+                        <i class="fas fa-check-circle" style="color: var(--secondary);"></i> Research Support
+                    </div>
+                </div>
+
+                <!-- HR Portal -->
+                <div class="user-type-card" onclick="openModal('hrModal')">
+                    <div class="user-icon">
+                        <i class="fas fa-users"></i>
+                    </div>
+                    <h3 style="margin-bottom: 1rem; color: var(--text-primary);">Human Resources</h3>
+                    <p style="color: var(--text-secondary); margin-bottom: 1.5rem;">
+                        Manage employee records, benefits, and organizational operations
+                    </p>
+                    <div style="font-size: 0.9rem; color: var(--text-secondary);">
+                        <i class="fas fa-check-circle" style="color: var(--secondary);"></i> Employee Management<br>
+                        <i class="fas fa-check-circle" style="color: var(--secondary);"></i> Benefits Administration<br>
+                        <i class="fas fa-check-circle" style="color: var(--secondary);"></i> Payroll Processing
+                    </div>
+                </div>
+
+                <!-- Campus Services Portal -->
+                <div class="user-type-card" onclick="openModal('campusModal')">
+                    <div class="user-icon">
+                        <i class="fas fa-building"></i>
+                    </div>
+                    <h3 style="margin-bottom: 1rem; color: var(--text-primary);">Campus Services</h3>
+                    <p style="color: var(--text-secondary); margin-bottom: 1.5rem;">
+                        Manage facilities, security, maintenance, and campus operations
+                    </p>
+                    <div style="font-size: 0.9rem; color: var(--text-secondary);">
+                        <i class="fas fa-check-circle" style="color: var(--secondary);"></i> Facility Management<br>
+                        <i class="fas fa-check-circle" style="color: var(--secondary);"></i> Security Operations<br>
+                        <i class="fas fa-check-circle" style="color: var(--secondary);"></i> Maintenance Tracking
+                    </div>
                 </div>
             </div>
+        </section>
 
-            <!-- Faculty -->
-            <div class="user-card">
-                <div class="user-icon">👨‍🏫</div>
-                <h2 class="user-title">Faculty</h2>
-                <p class="user-description">Manage courses, grades, curriculum, and connect with students and colleagues.</p>
-                <ul class="user-features">
-                    <li>Course and curriculum management</li>
-                    <li>Student grading and assessment</li>
-                    <li>Academic resources and tools</li>
-                    <li>Professional development</li>
-                    <li>Research collaboration</li>
-                </ul>
-                <form action="/faculty_login" method="POST" style="margin-bottom: 10px;">
-                    <input type="hidden" name="faculty_id" value="prof001">
-                    <input type="hidden" name="password" value="faculty123">
-                    <button type="submit" class="btn">Quick Access - Prof. Smith</button>
-                </form>
-                <a href="/academic_calendar" class="btn btn-secondary">Academic Calendar</a>
-                <div class="demo-credentials">
-                    <div class="demo-title">Demo Accounts:</div>
-                    <div class="demo-account">prof001 / faculty123</div>
-                    <div class="demo-account">prof002 / faculty456</div>
-                </div>
-            </div>
-
-            <!-- Admissions -->
-            <div class="user-card">
-                <div class="user-icon">📝</div>
-                <h2 class="user-title">Admissions Management</h2>
-                <p class="user-description">Process applications, manage enrollment, and support prospective students with advanced tools.</p>
-                <ul class="user-features">
-                    <li>🎯 Application review and processing</li>
-                    <li>📊 Real-time admissions analytics</li>
-                    <li>📧 Bulk notification system</li>
-                    <li>✅ Approve/reject applications</li>
-                    <li>📋 Comprehensive student records</li>
-                </ul>
-                <form action="/admissions_login" method="POST" style="margin-bottom: 10px;">
-                    <input type="hidden" name="staff_id" value="ADM001">
-                    <input type="hidden" name="password" value="admin123">
-                    <button type="submit" class="btn">🎓 Access Admissions Portal</button>
-                </form>
-                <a href="/admissions_dashboard" class="btn btn-secondary">📊 Admissions Dashboard</a>
-                <div class="demo-credentials">
-                    <div class="demo-title">Demo Accounts:</div>
-                    <div class="demo-account">ADM001 / admin123</div>
-                    <div class="demo-account">ADM002 / staff456</div>
-                    <div class="demo-account">ADM003 / review789</div>
-                </div>
-            </div>
-
-            <!-- Registrar -->
-            <div class="user-card">
-                <div class="user-icon">📋</div>
-                <h2 class="user-title">Registrar Management</h2>
-                <p class="user-description">Comprehensive academic records management, course scheduling, and student services.</p>
-                <ul class="user-features">
-                    <li>📊 Student academic records management</li>
-                    <li>📝 Course registration and enrollment</li>
-                    <li>📄 Transcript processing and verification</li>
-                    <li>🎓 Degree audit and graduation tracking</li>
-                    <li>📅 Academic calendar and scheduling</li>
-                </ul>
-                <form action="/registrar_login" method="POST" style="margin-bottom: 10px;">
-                    <input type="hidden" name="staff_id" value="REG001">
-                    <input type="hidden" name="password" value="registrar123">
-                    <button type="submit" class="btn">🎓 Access Registrar Portal</button>
-                </form>
-                <a href="/registrar_dashboard" class="btn btn-secondary">📊 Registrar Dashboard</a>
-                <div class="demo-credentials">
-                    <div class="demo-title">Demo Accounts:</div>
-                    <div class="demo-account">REG001 / registrar123</div>
-                    <div class="demo-account">REG002 / records456</div>
-                    <div class="demo-account">REG003 / transcript789</div>
-                </div>
-            </div>
-
-            <!-- Finance -->
-            <div class="user-card">
-                <div class="user-icon">💰</div>
-                <h2 class="user-title">Finance</h2>
-                <p class="user-description">Financial management, billing, payments, and financial aid administration.</p>
-                <ul class="user-features">
-                    <li>Student billing and payments</li>
-                    <li>Financial aid management</li>
-                    <li>Budget planning and reporting</li>
-                    <li>Scholarship administration</li>
-                    <li>Financial compliance</li>
-                </ul>
-                <form action="/finance_login" method="POST" style="margin-bottom: 10px;">
-                    <input type="hidden" name="staff_id" value="FIN001">
-                    <input type="hidden" name="password" value="finance123">
-                    <button type="submit" class="btn">Access Finance Portal</button>
-                </form>
-                <a href="/payment_portal" class="btn btn-secondary">Payment Portal</a>
-                <div class="demo-credentials">
-                    <div class="demo-title">Demo Accounts:</div>
-                    <div class="demo-account">FIN001 / finance123</div>
-                    <div class="demo-account">FIN002 / accounting456</div>
-                </div>
-            </div>
-
-            <!-- Library -->
-            <div class="user-card">
-                <div class="user-icon">📚</div>
-                <h2 class="user-title">Library</h2>
-                <p class="user-description">Academic resources, research support, and information services.</p>
-                <ul class="user-features">
-                    <li>Catalog and database access</li>
-                    <li>Research assistance</li>
-                    <li>Digital resources</li>
-                    <li>Study spaces and equipment</li>
-                    <li>Interlibrary loan services</li>
-                </ul>
-                <form action="/library_login" method="POST" style="margin-bottom: 10px;">
-                    <input type="hidden" name="staff_id" value="LIB001">
-                    <input type="hidden" name="password" value="library123">
-                    <button type="submit" class="btn">Access Library Portal</button>
-                </form>
-                <a href="/library_catalog" class="btn btn-secondary">Browse Catalog</a>
-                <div class="demo-credentials">
-                    <div class="demo-title">Demo Accounts:</div>
-                    <div class="demo-account">LIB001 / library123</div>
-                    <div class="demo-account">LIB002 / books456</div>
-                </div>
-            </div>
-
-            <!-- Human Resources -->
-            <div class="user-card">
-                <div class="user-icon">👥</div>
-                <h2 class="user-title">Human Resources</h2>
-                <p class="user-description">Employee management, benefits, payroll, and professional development.</p>
-                <ul class="user-features">
-                    <li>Employee records and benefits</li>
-                    <li>Payroll and time management</li>
-                    <li>Recruitment and hiring</li>
-                    <li>Professional development</li>
-                    <li>Policy and compliance</li>
-                </ul>
-                <form action="/hr_login" method="POST" style="margin-bottom: 10px;">
-                    <input type="hidden" name="staff_id" value="HR001">
-                    <input type="hidden" name="password" value="human123">
-                    <button type="submit" class="btn">Access HR Portal</button>
-                </form>
-                <a href="/job_opportunities" class="btn btn-secondary">Job Opportunities</a>
-                <div class="demo-credentials">
-                    <div class="demo-title">Demo Accounts:</div>
-                    <div class="demo-account">HR001 / human123</div>
-                    <div class="demo-account">HR002 / resources456</div>
-                </div>
-            </div>
-
-            <!-- Campus Services -->
-            <div class="user-card">
-                <div class="user-icon">🏢</div>
-                <h2 class="user-title">Campus Services</h2>
-                <p class="user-description">Facilities, security, IT support, and campus operations.</p>
-                <ul class="user-features">
-                    <li>Facilities management</li>
-                    <li>Campus security</li>
-                    <li>IT support services</li>
-                    <li>Transportation services</li>
-                    <li>Event planning</li>
-                </ul>
-                <form action="/campus_services_login" method="POST" style="margin-bottom: 10px;">
-                    <input type="hidden" name="staff_id" value="CS001">
-                    <input type="hidden" name="password" value="campus123">
-                    <button type="submit" class="btn">Access Campus Portal</button>
-                </form>
-                <a href="/campus_map" class="btn btn-secondary">Campus Map</a>
-                <div class="demo-credentials">
-                    <div class="demo-title">Demo Accounts:</div>
-                    <div class="demo-account">CS001 / campus123</div>
-                    <div class="demo-account">CS002 / services456</div>
-                </div>
-            </div>
-        </div>
-
-        <!-- Admin Section (Only if admin) -->
+        <!-- System Information (if admin) -->
         {% if is_admin %}
-        <div class="admin-section">
-            <div class="user-icon">🔐</div>
-            <h2 class="user-title">System Administration</h2>
-            <div class="admin-warning">
-                <strong>⚠️ ADMINISTRATOR ACCESS DETECTED</strong><br>
-                You have super user privileges with access to all departments and system functions.
+        <section class="modern-card" style="margin-top: 3rem;">
+            <h3 style="color: var(--text-primary); margin-bottom: 1rem;">
+                <i class="fas fa-cog"></i> System Information
+            </h3>
+            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1rem;">
+                <div>
+                    <strong>Operating System:</strong><br>
+                    <span style="color: var(--text-secondary);">{{ system_info.os }}</span>
+                </div>
+                <div>
+                    <strong>Current User:</strong><br>
+                    <span style="color: var(--text-secondary);">{{ system_info.user }}</span>
+                </div>
+                <div>
+                    <strong>Python Version:</strong><br>
+                    <span style="color: var(--text-secondary);">{{ system_info.python_version }}</span>
+                </div>
+                <div>
+                    <strong>Admin Status:</strong><br>
+                    <span style="color: {% if is_admin %}var(--secondary){% else %}var(--text-secondary){% endif %};">
+                        {{ system_info.admin_status }}
+                    </span>
+                </div>
             </div>
-            
-            <div class="admin-grid">
-                <a href="/admin" class="admin-btn">🛠️ Admin Dashboard</a>
-                <a href="/admin/users" class="admin-btn">👥 User Management</a>
-                <a href="/admin/system" class="admin-btn">⚙️ System Settings</a>
-                <a href="/admin/security" class="admin-btn">🔒 Security Center</a>
-                <a href="/admin/reports" class="admin-btn">📊 System Reports</a>
-                <a href="/admin/backup" class="admin-btn">💾 Backup & Recovery</a>
+        </section>
+        {% endif %}
+    </main>
+
+    <!-- Login Modals -->
+    
+    <!-- Student Login Modal -->
+    <div id="studentModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <span class="close" onclick="closeModal('studentModal')">&times;</span>
+                <h2><i class="fas fa-user-graduate"></i> Student Login</h2>
+                <p>Access your academic portal</p>
+            </div>
+            <div class="modal-body">
+                <form method="POST" action="/">
+                    <div class="form-group">
+                        <label class="form-label">Student ID</label>
+                        <div style="position: relative;">
+                            <i class="fas fa-user form-icon"></i>
+                            <input type="text" name="student_id" class="form-input" placeholder="Enter your student ID" required>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Password</label>
+                        <div style="position: relative;">
+                            <i class="fas fa-lock form-icon"></i>
+                            <input type="password" name="password" class="form-input" placeholder="Enter your password" required>
+                        </div>
+                    </div>
+                    <button type="submit" class="btn-modern">
+                        <i class="fas fa-sign-in-alt"></i> Login to Student Portal
+                    </button>
+                </form>
+                <div style="margin-top: 1rem; text-align: center; font-size: 0.9rem; color: var(--text-secondary);">
+                    <strong>Demo Credentials:</strong><br>
+                    alice123 / student123<br>
+                    bob456 / student456
+                </div>
             </div>
         </div>
-        {% endif %}
     </div>
 
-    <!-- Footer -->
-    <footer class="footer">
-        <div class="footer-links">
-            <a href="/contact" class="footer-link">Contact Us</a>
-            <a href="/support" class="footer-link">Technical Support</a>
-            <a href="/privacy" class="footer-link">Privacy Policy</a>
-            <a href="/terms" class="footer-link">Terms of Service</a>
-            <a href="/accessibility" class="footer-link">Accessibility</a>
+    <!-- Faculty Login Modal -->
+    <div id="facultyModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <span class="close" onclick="closeModal('facultyModal')">&times;</span>
+                <h2><i class="fas fa-chalkboard-teacher"></i> Faculty Login</h2>
+                <p>Access your teaching portal</p>
+            </div>
+            <div class="modal-body">
+                <form method="POST" action="/faculty_login">
+                    <div class="form-group">
+                        <label class="form-label">Faculty ID</label>
+                        <div style="position: relative;">
+                            <i class="fas fa-id-badge form-icon"></i>
+                            <input type="text" name="faculty_id" class="form-input" placeholder="Enter your faculty ID" required>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Password</label>
+                        <div style="position: relative;">
+                            <i class="fas fa-lock form-icon"></i>
+                            <input type="password" name="password" class="form-input" placeholder="Enter your password" required>
+                        </div>
+                    </div>
+                    <button type="submit" class="btn-modern btn-secondary">
+                        <i class="fas fa-sign-in-alt"></i> Login to Faculty Portal
+                    </button>
+                </form>
+                <div style="margin-top: 1rem; text-align: center; font-size: 0.9rem; color: var(--text-secondary);">
+                    <strong>Demo Credentials:</strong><br>
+                    prof001 / faculty123<br>
+                    prof002 / faculty456
+                </div>
+            </div>
         </div>
-        <p>&copy; 2025 Waldorf University. All rights reserved. | Comprehensive Management System</p>
-    </footer>
+    </div>
 
+    <!-- Admissions Login Modal -->
+    <div id="admissionsModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <span class="close" onclick="closeModal('admissionsModal')">&times;</span>
+                <h2><i class="fas fa-user-plus"></i> Admissions Login</h2>
+                <p>Access admissions management</p>
+            </div>
+            <div class="modal-body">
+                <form method="POST" action="/admissions_login">
+                    <div class="form-group">
+                        <label class="form-label">Admissions ID</label>
+                        <div style="position: relative;">
+                            <i class="fas fa-id-card form-icon"></i>
+                            <input type="text" name="admissions_id" class="form-input" placeholder="Enter your admissions ID" required>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Password</label>
+                        <div style="position: relative;">
+                            <i class="fas fa-lock form-icon"></i>
+                            <input type="password" name="password" class="form-input" placeholder="Enter your password" required>
+                        </div>
+                    </div>
+                    <button type="submit" class="btn-modern btn-accent">
+                        <i class="fas fa-sign-in-alt"></i> Login to Admissions
+                    </button>
+                </form>
+                <div style="margin-top: 1rem; text-align: center; font-size: 0.9rem; color: var(--text-secondary);">
+                    <strong>Demo Credentials:</strong><br>
+                    ADM001 / admin123<br>
+                    ADM002 / staff456
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Registrar Login Modal -->
+    <div id="registrarModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <span class="close" onclick="closeModal('registrarModal')">&times;</span>
+                <h2><i class="fas fa-clipboard-list"></i> Registrar Login</h2>
+                <p>Access registrar services</p>
+            </div>
+            <div class="modal-body">
+                <form method="POST" action="/registrar_login">
+                    <div class="form-group">
+                        <label class="form-label">Registrar ID</label>
+                        <div style="position: relative;">
+                            <i class="fas fa-clipboard form-icon"></i>
+                            <input type="text" name="registrar_id" class="form-input" placeholder="Enter your registrar ID" required>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Password</label>
+                        <div style="position: relative;">
+                            <i class="fas fa-lock form-icon"></i>
+                            <input type="password" name="password" class="form-input" placeholder="Enter your password" required>
+                        </div>
+                    </div>
+                    <button type="submit" class="btn-modern">
+                        <i class="fas fa-sign-in-alt"></i> Login to Registrar
+                    </button>
+                </form>
+                <div style="margin-top: 1rem; text-align: center; font-size: 0.9rem; color: var(--text-secondary);">
+                    <strong>Demo Credentials:</strong><br>
+                    REG001 / registrar123<br>
+                    REG002 / records456
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Finance Login Modal -->
+    <div id="financeModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <span class="close" onclick="closeModal('financeModal')">&times;</span>
+                <h2><i class="fas fa-dollar-sign"></i> Finance Login</h2>
+                <p>Access financial management</p>
+            </div>
+            <div class="modal-body">
+                <form method="POST" action="/finance_login">
+                    <div class="form-group">
+                        <label class="form-label">Finance ID</label>
+                        <div style="position: relative;">
+                            <i class="fas fa-calculator form-icon"></i>
+                            <input type="text" name="finance_id" class="form-input" placeholder="Enter your finance ID" required>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Password</label>
+                        <div style="position: relative;">
+                            <i class="fas fa-lock form-icon"></i>
+                            <input type="password" name="password" class="form-input" placeholder="Enter your password" required>
+                        </div>
+                    </div>
+                    <button type="submit" class="btn-modern btn-secondary">
+                        <i class="fas fa-sign-in-alt"></i> Login to Finance
+                    </button>
+                </form>
+                <div style="margin-top: 1rem; text-align: center; font-size: 0.9rem; color: var(--text-secondary);">
+                    <strong>Demo Credentials:</strong><br>
+                    FIN001 / finance123<br>
+                    FIN002 / bursar456
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Library Login Modal -->
+    <div id="libraryModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <span class="close" onclick="closeModal('libraryModal')">&times;</span>
+                <h2><i class="fas fa-book"></i> Library Login</h2>
+                <p>Access library management</p>
+            </div>
+            <div class="modal-body">
+                <form method="POST" action="/library_login">
+                    <div class="form-group">
+                        <label class="form-label">Library ID</label>
+                        <div style="position: relative;">
+                            <i class="fas fa-books form-icon"></i>
+                            <input type="text" name="library_id" class="form-input" placeholder="Enter your library ID" required>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Password</label>
+                        <div style="position: relative;">
+                            <i class="fas fa-lock form-icon"></i>
+                            <input type="password" name="password" class="form-input" placeholder="Enter your password" required>
+                        </div>
+                    </div>
+                    <button type="submit" class="btn-modern btn-accent">
+                        <i class="fas fa-sign-in-alt"></i> Login to Library
+                    </button>
+                </form>
+                <div style="margin-top: 1rem; text-align: center; font-size: 0.9rem; color: var(--text-secondary);">
+                    <strong>Demo Credentials:</strong><br>
+                    LIB001 / library123<br>
+                    LIB002 / books456
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- HR Login Modal -->
+    <div id="hrModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <span class="close" onclick="closeModal('hrModal')">&times;</span>
+                <h2><i class="fas fa-users"></i> HR Login</h2>
+                <p>Access human resources</p>
+            </div>
+            <div class="modal-body">
+                <form method="POST" action="/hr_login">
+                    <div class="form-group">
+                        <label class="form-label">HR ID</label>
+                        <div style="position: relative;">
+                            <i class="fas fa-user-tie form-icon"></i>
+                            <input type="text" name="hr_id" class="form-input" placeholder="Enter your HR ID" required>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Password</label>
+                        <div style="position: relative;">
+                            <i class="fas fa-lock form-icon"></i>
+                            <input type="password" name="password" class="form-input" placeholder="Enter your password" required>
+                        </div>
+                    </div>
+                    <button type="submit" class="btn-modern">
+                        <i class="fas fa-sign-in-alt"></i> Login to HR Portal
+                    </button>
+                </form>
+                <div style="margin-top: 1rem; text-align: center; font-size: 0.9rem; color: var(--text-secondary);">
+                    <strong>Demo Credentials:</strong><br>
+                    HR001 / human123<br>
+                    HR002 / resources456
+                </div>
+                </div>
+            </div>
+        </div>
+
+    <!-- Campus Services Login Modal -->
+    <div id="campusModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <span class="close" onclick="closeModal('campusModal')">&times;</span>
+                <h2><i class="fas fa-building"></i> Campus Services Login</h2>
+                <p>Access campus operations</p>
+            </div>
+            <div class="modal-body">
+                <form method="POST" action="/campus_services_login">
+                    <div class="form-group">
+                        <label class="form-label">Campus Services ID</label>
+                        <div style="position: relative;">
+                            <i class="fas fa-hard-hat form-icon"></i>
+                            <input type="text" name="campus_id" class="form-input" placeholder="Enter your campus services ID" required>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Password</label>
+                        <div style="position: relative;">
+                            <i class="fas fa-lock form-icon"></i>
+                            <input type="password" name="password" class="form-input" placeholder="Enter your password" required>
+                        </div>
+                    </div>
+                    <button type="submit" class="btn-modern btn-secondary">
+                        <i class="fas fa-sign-in-alt"></i> Login to Campus Services
+                    </button>
+                </form>
+                <div style="margin-top: 1rem; text-align: center; font-size: 0.9rem; color: var(--text-secondary);">
+                    <strong>Demo Credentials:</strong><br>
+                    CS001 / campus123<br>
+                    CS002 / services456
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast Container -->
+    <div id="toast-container" class="toast-container"></div>
+
+    <!-- Scripts -->
+    <script src="/static/js/waldorf-ui-framework.js"></script>
+    
     <script>
-        // Add some interactivity
+        // Modal Management
+        function openModal(modalId) {
+            const modal = document.getElementById(modalId);
+            modal.style.display = 'block';
+            setTimeout(() => modal.classList.add('show'), 10);
+            
+            // Close on outside click
+            modal.onclick = function(event) {
+                if (event.target === modal) {
+                    closeModal(modalId);
+                }
+            }
+        }
+
+        function closeModal(modalId) {
+            const modal = document.getElementById(modalId);
+            modal.classList.remove('show');
+            setTimeout(() => modal.style.display = 'none', 300);
+        }
+
+        // Keyboard navigation
+        document.addEventListener('keydown', function(event) {
+            if (event.key === 'Escape') {
+                const openModals = document.querySelectorAll('.modal.show');
+                openModals.forEach(modal => {
+                    closeModal(modal.id);
+                });
+            }
+        });
+
+        // Theme Management
+        function toggleTheme() {
+            const body = document.body;
+            const themeIcon = document.getElementById('theme-icon');
+            const currentTheme = body.classList.contains('waldorf-theme-dark') ? 'dark' : 'light';
+            const newTheme = currentTheme === 'dark' ? 'light' : 'dark';
+            
+            body.classList.remove(`waldorf-theme-${currentTheme}`);
+            body.classList.add(`waldorf-theme-${newTheme}`);
+            
+            // Update icon
+            themeIcon.className = newTheme === 'dark' ? 'fas fa-sun' : 'fas fa-moon';
+            
+            localStorage.setItem('waldorf-theme', newTheme);
+            showToast(`Switched to ${newTheme} mode!`, 'success');
+        }
+
+        // Enhanced Toast System
+        function showToast(message, type = 'info', duration = 3000) {
+            const container = document.getElementById('toast-container');
+            const toast = document.createElement('div');
+            toast.className = `waldorf-toast ${type}`;
+            
+            const iconMap = {
+                'success': 'fa-check-circle',
+                'error': 'fa-exclamation-circle',
+                'warning': 'fa-exclamation-triangle',
+                'info': 'fa-info-circle'
+            };
+            
+            toast.innerHTML = `
+                <i class="fas ${iconMap[type] || iconMap.info}"></i>
+                <span>${message}</span>
+            `;
+            
+            container.appendChild(toast);
+            
+            // Show animation
+            requestAnimationFrame(() => {
+                toast.classList.add('show');
+            });
+
+            // Auto dismiss
+            setTimeout(() => {
+                toast.classList.remove('show');
+                setTimeout(() => {
+                    if (container.contains(toast)) {
+                        container.removeChild(toast);
+                    }
+                }, 300);
+            }, duration);
+        }
+
+        // Form Enhancement
         document.addEventListener('DOMContentLoaded', function() {
-            // Animate cards on scroll
-            const cards = document.querySelectorAll('.user-card');
+            // Initialize theme from localStorage
+            const savedTheme = localStorage.getItem('waldorf-theme') || 'dark';
+            const body = document.body;
+            const themeIcon = document.getElementById('theme-icon');
+            
+            body.classList.remove('waldorf-theme-dark', 'waldorf-theme-light');
+            body.classList.add(`waldorf-theme-${savedTheme}`);
+            themeIcon.className = savedTheme === 'dark' ? 'fas fa-sun' : 'fas fa-moon';
+
+            // Enhanced form interactions
+            const forms = document.querySelectorAll('form');
+            forms.forEach(form => {
+                form.addEventListener('submit', function(e) {
+                    const submitBtn = form.querySelector('button[type="submit"]');
+                    if (submitBtn) {
+                        submitBtn.classList.add('loading');
+                        submitBtn.disabled = true;
+                        
+                        // Re-enable button after 3 seconds if form doesn't redirect
+                        setTimeout(() => {
+                            submitBtn.classList.remove('loading');
+                            submitBtn.disabled = false;
+                        }, 3000);
+                    }
+                });
+            });
+
+            // Input focus effects
+            const inputs = document.querySelectorAll('.form-input');
+            inputs.forEach(input => {
+                input.addEventListener('focus', function() {
+                    this.parentElement.style.transform = 'scale(1.02)';
+                });
+                
+                input.addEventListener('blur', function() {
+                    this.parentElement.style.transform = '';
+                });
+            });
+
+            // Card hover effects
+            const cards = document.querySelectorAll('.user-type-card');
+            cards.forEach(card => {
+                card.addEventListener('mouseenter', function() {
+                    this.style.transform = 'translateY(-8px) scale(1.02)';
+                });
+                
+                card.addEventListener('mouseleave', function() {
+                    this.style.transform = '';
+                });
+            });
+
+            // Smooth scrolling for any anchor links
+            document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+                anchor.addEventListener('click', function (e) {
+                    e.preventDefault();
+                    const target = document.querySelector(this.getAttribute('href'));
+                    if (target) {
+                        target.scrollIntoView({
+                            behavior: 'smooth',
+                            block: 'start'
+                        });
+                    }
+                });
+            });
+
+            // Add entrance animations
             const observer = new IntersectionObserver((entries) => {
                 entries.forEach(entry => {
                     if (entry.isIntersecting) {
@@ -760,377 +1054,30 @@
                         entry.target.style.transform = 'translateY(0)';
                     }
                 });
-            });
-
-            cards.forEach(card => {
-                observer.observe(card);
-            });
-
-            // Add click effects
-            const buttons = document.querySelectorAll('.btn');
-            buttons.forEach(btn => {
-                btn.addEventListener('click', function() {
-                    this.style.transform = 'scale(0.95)';
-                    setTimeout(() => {
-                        this.style.transform = '';
-                    }, 150);
-                });
-            });
-
-            // Enhanced Student Portal functionality
-            const studentLoginForm = document.getElementById('studentLoginForm');
-            if (studentLoginForm) {
-                // Auto-fill demo credentials when clicking on demo accounts
-                const demoAccounts = document.querySelectorAll('.demo-account');
-                demoAccounts.forEach(account => {
-                    account.style.cursor = 'pointer';
-                    account.title = 'Click to auto-fill login form';
-                    account.addEventListener('click', function() {
-                        const accountText = this.textContent.trim();
-                        const [username, password] = accountText.split(' / ');
-                        
-                        const usernameInput = studentLoginForm.querySelector('input[name="student_id"]');
-                        const passwordInput = studentLoginForm.querySelector('input[name="password"]');
-                        
-                        if (usernameInput && passwordInput) {
-                            usernameInput.value = username;
-                            passwordInput.value = password;
-                            
-                            // Add visual feedback
-                            this.style.background = 'rgba(102, 126, 234, 0.3)';
-                            setTimeout(() => {
-                                this.style.background = '';
-                            }, 500);
-                            
-                            // Focus on submit button
-                            const submitBtn = studentLoginForm.querySelector('button[type="submit"]');
-                            if (submitBtn) {
-                                submitBtn.focus();
-                            }
-                        }
-                    });
-                });
-
-                // Add form validation and loading state
-                studentLoginForm.addEventListener('submit', function(e) {
-                    const submitBtn = this.querySelector('button[type="submit"]');
-                    const originalText = submitBtn.textContent;
-                    
-                    // Add loading state
-                    submitBtn.textContent = '🔄 Logging in...';
-                    submitBtn.disabled = true;
-                    
-                    // Restore button after a delay (in case of form errors)
-                    setTimeout(() => {
-                        if (submitBtn.disabled) {
-                            submitBtn.textContent = originalText;
-                            submitBtn.disabled = false;
-                        }
-                    }, 5000);
-                });
-
-                // Add input focus effects
-                const inputs = studentLoginForm.querySelectorAll('input');
-                inputs.forEach(input => {
-                    input.addEventListener('focus', function() {
-                        this.style.borderColor = '#667eea';
-                        this.style.boxShadow = '0 0 0 3px rgba(102, 126, 234, 0.1)';
-                    });
-                    
-                    input.addEventListener('blur', function() {
-                        this.style.borderColor = 'rgba(255, 255, 255, 0.2)';
-                        this.style.boxShadow = '';
-                    });
-                });
-            }
-
-            // Add hover effects to user cards
-            const userCards = document.querySelectorAll('.user-card');
-            userCards.forEach(card => {
-                card.addEventListener('mouseenter', function() {
-                    this.style.transition = 'all 0.3s ease';
-                });
-            });
-        });
-
-        // Student Portal Helper Functions
-        function quickLoginStudent(studentId, password) {
-            const form = document.createElement('form');
-            form.method = 'POST';
-            form.action = '/';
-            
-            const studentIdInput = document.createElement('input');
-            studentIdInput.type = 'hidden';
-            studentIdInput.name = 'student_id';
-            studentIdInput.value = studentId;
-            
-            const passwordInput = document.createElement('input');
-            passwordInput.type = 'hidden';
-            passwordInput.name = 'password';
-            passwordInput.value = password;
-            
-            form.appendChild(studentIdInput);
-            form.appendChild(passwordInput);
-            document.body.appendChild(form);
-            form.submit();
-        }
-
-        // Show flash messages if any
-        function showFlashMessage(message, type = 'info') {
-            const flashDiv = document.createElement('div');
-            flashDiv.style.cssText = `
-                position: fixed;
-                top: 20px;
-                right: 20px;
-                background: ${type === 'error' ? '#ef4444' : '#667eea'};
-                color: white;
-                padding: 15px 20px;
-                border-radius: 10px;
-                box-shadow: 0 10px 30px rgba(0,0,0,0.2);
-                z-index: 10000;
-                font-weight: 600;
-                max-width: 400px;
-            `;
-            flashDiv.textContent = message;
-            
-            document.body.appendChild(flashDiv);
-            
-            setTimeout(() => {
-                flashDiv.style.opacity = '0';
-                flashDiv.style.transform = 'translateX(100%)';
-                setTimeout(() => {
-                    document.body.removeChild(flashDiv);
-                }, 300);
-            }, 3000);
-        }
-        // Enhanced UI interactions with new framework
-        document.addEventListener('DOMContentLoaded', function() {
-            // Initialize modern UI components
-            initializeModernUI();
-            
-            // Add loading states to buttons
-            enhanceButtons();
-            
-            // Setup advanced animations
-            setupAdvancedAnimations();
-        });
-
-        function initializeModernUI() {
-            // Add data attributes for animations
-            document.querySelectorAll('.user-card').forEach((card, index) => {
-                card.dataset.animation = 'animate-fade-in';
-                card.style.animationDelay = `${index * 0.1}s`;
-            });
-            
-            // Add hover effects to cards
-            document.querySelectorAll('.user-card').forEach(card => {
-                card.addEventListener('mouseenter', function() {
-                    this.style.transform = 'translateY(-10px) scale(1.02)';
-                });
-                
-                card.addEventListener('mouseleave', function() {
-                    this.style.transform = 'translateY(0) scale(1)';
-                });
-            });
-        }
-
-        function enhanceButtons() {
-            document.querySelectorAll('.btn').forEach(btn => {
-                btn.addEventListener('click', function(e) {
-                    // Add loading state
-                    if (this.type === 'submit' || this.dataset.loading) {
-                        addLoadingState(this);
-                    }
-                    
-                    // Create ripple effect
-                    createRipple(e, this);
-                });
-            });
-        }
-
-        function addLoadingState(button) {
-            const originalText = button.textContent;
-            button.textContent = '🔄 Loading...';
-            button.disabled = true;
-            
-            // Restore after 3 seconds (for demo)
-            setTimeout(() => {
-                button.textContent = originalText;
-                button.disabled = false;
-            }, 3000);
-        }
-
-        function createRipple(event, button) {
-            const ripple = document.createElement('span');
-            const rect = button.getBoundingClientRect();
-            const size = Math.max(rect.width, rect.height);
-            const x = event.clientX - rect.left - size / 2;
-            const y = event.clientY - rect.top - size / 2;
-            
-            ripple.style.cssText = `
-                position: absolute;
-                width: ${size}px;
-                height: ${size}px;
-                left: ${x}px;
-                top: ${y}px;
-                background: rgba(255, 255, 255, 0.3);
-                border-radius: 50%;
-                transform: scale(0);
-                animation: ripple 0.6s ease-out;
-                pointer-events: none;
-            `;
-            
-            button.style.position = 'relative';
-            button.style.overflow = 'hidden';
-            button.appendChild(ripple);
-            
-            setTimeout(() => ripple.remove(), 600);
-        }
-
-        function setupAdvancedAnimations() {
-            // Intersection observer for scroll animations
-            const observer = new IntersectionObserver((entries) => {
-                entries.forEach(entry => {
-                    if (entry.isIntersecting) {
-                        entry.target.classList.add('animate-fade-in');
-                    }
-                });
             }, { threshold: 0.1 });
 
-            document.querySelectorAll('.user-card, .admin-section').forEach(el => {
+            // Observe elements for animation
+            document.querySelectorAll('.user-type-card, .stat-card, .modern-card').forEach(el => {
                 el.style.opacity = '0';
+                el.style.transform = 'translateY(20px)';
+                el.style.transition = 'opacity 0.6s ease, transform 0.6s ease';
                 observer.observe(el);
             });
-        }
 
-        // Add modern CSS animations
-        const modernAnimations = `
-            @keyframes ripple {
-                to {
-                    transform: scale(4);
-                    opacity: 0;
-                }
-            }
-            
-            .animate-fade-in {
-                animation: fadeInUp 0.8s ease forwards;
-                opacity: 1 !important;
-            }
-            
-            .user-card {
-                transition: all 0.4s cubic-bezier(0.25, 0.46, 0.45, 0.94);
-            }
-            
-            .btn {
-                position: relative;
-                overflow: hidden;
-            }
-            
-            .btn::before {
-                content: '';
-                position: absolute;
-                top: 0;
-                left: -100%;
-                width: 100%;
-                height: 100%;
-                background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.2), transparent);
-                transition: left 0.5s;
-            }
-            
-            .btn:hover::before {
-                left: 100%;
-            }
-        `;
-        
-        const styleSheet = document.createElement('style');
-        styleSheet.textContent = modernAnimations;
-        document.head.appendChild(styleSheet);
-    </script>
-    
-    <!-- Bootstrap 5.3+ JavaScript -->
-    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
-    
-    <!-- Waldorf UI Framework JavaScript -->
-    <script src="{{ url_for('static', filename='js/waldorf-ui-framework.js') if url_for else 'waldorf-ui-framework.js' }}"></script>
-    
-    <!-- Bootstrap Enhancement Script -->
-    <script>
-        // Initialize Bootstrap components
-        document.addEventListener('DOMContentLoaded', function() {
-            // Initialize all tooltips
-            const tooltipTriggerList = [].slice.call(document.querySelectorAll('[data-bs-toggle="tooltip"]'));
-            tooltipTriggerList.map(tooltipTriggerEl => new bootstrap.Tooltip(tooltipTriggerEl));
-            
-            // Initialize all popovers
-            const popoverTriggerList = [].slice.call(document.querySelectorAll('[data-bs-toggle="popover"]'));
-            popoverTriggerList.map(popoverTriggerEl => new bootstrap.Popover(popoverTriggerEl));
-            
-            // Initialize toast notifications
-            document.querySelectorAll('.toast').forEach(toastEl => {
-                new bootstrap.Toast(toastEl);
-            });
+            // Welcome message
+            setTimeout(() => {
+                showToast('Welcome to Waldorf University Portal! 🎓', 'success', 4000);
+            }, 1000);
         });
-        
-        // Bootstrap Dark Mode Toggle
-        function toggleBootstrapTheme() {
-            const html = document.documentElement;
-            const currentTheme = html.getAttribute('data-bs-theme');
-            const newTheme = currentTheme === 'dark' ? 'light' : 'dark';
-            
-            html.setAttribute('data-bs-theme', newTheme);
-            localStorage.setItem('bootstrap-theme', newTheme);
-            
-            // Update toggle button text
-            const toggleBtn = document.querySelector('.theme-toggle');
-            if (toggleBtn) {
-                toggleBtn.innerHTML = newTheme === 'dark' 
-                    ? '<i class="bi bi-sun-fill me-2"></i>Light Mode'
-                    : '<i class="bi bi-moon-fill me-2"></i>Dark Mode';
-            }
-            
-            // Show toast notification
-            showBootstrapToast(`Switched to ${newTheme} mode!`, 'success');
-        }
-        
-        // Bootstrap Toast Notification
-        function showBootstrapToast(message, type = 'primary') {
-            const toastContainer = document.querySelector('.toast-container') || createToastContainer();
-            
-            const toastHtml = `
-                <div class="toast align-items-center text-bg-${type} border-0" role="alert">
-                    <div class="d-flex">
-                        <div class="toast-body">
-                            <i class="bi bi-check-circle-fill me-2"></i>${message}
-                        </div>
-                        <button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast"></button>
-                    </div>
-                </div>
-            `;
-            
-            toastContainer.insertAdjacentHTML('beforeend', toastHtml);
-            const newToast = toastContainer.lastElementChild;
-            const toast = new bootstrap.Toast(newToast);
-            toast.show();
-            
-            // Remove toast after it's hidden
-            newToast.addEventListener('hidden.bs.toast', () => {
-                newToast.remove();
-            });
-        }
-        
-        function createToastContainer() {
-            const container = document.createElement('div');
-            container.className = 'toast-container position-fixed bottom-0 end-0 p-3';
-            container.style.zIndex = '1055';
-            document.body.appendChild(container);
-            return container;
-        }
-        
-        // Initialize Bootstrap theme on load
-        document.addEventListener('DOMContentLoaded', function() {
-            const savedTheme = localStorage.getItem('bootstrap-theme') || 'dark';
-            document.documentElement.setAttribute('data-bs-theme', savedTheme);
-        });
+
+        // Handle flash messages from server
+        {% if get_flashed_messages() %}
+            {% for category, message in get_flashed_messages(with_categories=true) %}
+                setTimeout(() => {
+                    showToast('{{ message | safe }}', '{{ "error" if category == "error" else "success" }}');
+                }, 500);
+            {% endfor %}
+        {% endif %}
     </script>
 </body>
 </html> 
