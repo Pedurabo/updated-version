@@ -27,4 +27,22 @@ pytest==7.4.2
 pytest-cov==4.1.0
 black==23.7.0
 flake8==6.1.0
-mypy==1.5.1 
+mypy==1.5.1
+
+# New Dependencies
+psycopg2-binary==2.9.7  # PostgreSQL adapter
+python-magic==0.4.27    # File type detection
+python-docx==0.8.11     # Word document processing
+PyPDF2==3.0.1          # PDF processing
+openpyxl==3.1.2        # Excel processing
+python-pptx==0.6.21    # PowerPoint processing
+reportlab==4.0.4       # PDF generation
+WeasyPrint==59.0       # HTML to PDF conversion
+Markdown==3.4.4        # Markdown processing
+beautifulsoup4==4.12.2 # HTML processing
+lxml==4.9.3           # XML processing
+python-dateutil==2.8.2 # Date handling
+pytz==2023.3          # Timezone support
+boto3==1.28.36        # AWS S3 integration (optional)
+cryptography==41.0.3   # File encryption
+python-magic-bin==0.4.14  # File type detection (Windows) 
