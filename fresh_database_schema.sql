@@ -1,6 +1,6 @@
 
 -- FRESH WALDORF COLLEGES DATABASE SCHEMA
--- Reset executed at: 2025-07-08 23:07:39
+-- Reset executed at: 2025-07-11 19:59:32
 
 -- Drop all existing tables (if any)
 DROP TABLE IF EXISTS students;

@@ -1,0 +1,59 @@
+{% extends "base.html" %}
+
+{% block title %}Internal Server Error{% endblock %}
+
+{% block content %}
+<div class="error-container">
+    <h1>500 - Internal Server Error</h1>
+    <div class="error-message">
+        <p>Something went wrong on our end.</p>
+        <p>Our team has been notified and we're working to fix the issue.</p>
+        <p>Please try again later or return to the <a href="{{ url_for('home') }}">homepage</a>.</p>
+    </div>
+    <div class="error-image">
+        <img src="{{ url_for('static', filename='images/500.svg') }}" alt="500 Error">
+    </div>
+</div>
+{% endblock %}
+
+{% block styles %}
+<style>
+.error-container {
+    text-align: center;
+    padding: 50px 20px;
+    max-width: 800px;
+    margin: 0 auto;
+}
+
+.error-message {
+    margin: 30px 0;
+    font-size: 1.2em;
+    color: #666;
+}
+
+.error-image {
+    max-width: 400px;
+    margin: 0 auto;
+}
+
+.error-image img {
+    width: 100%;
+    height: auto;
+}
+
+h1 {
+    color: #333;
+    font-size: 3em;
+    margin-bottom: 20px;
+}
+
+a {
+    color: #007bff;
+    text-decoration: none;
+}
+
+a:hover {
+    text-decoration: underline;
+}
+</style>
+{% endblock %} 

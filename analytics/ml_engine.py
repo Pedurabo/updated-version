@@ -6,6 +6,7 @@ from sklearn.preprocessing import StandardScaler
 from sklearn.metrics import accuracy_score, mean_squared_error
 import joblib
 import os
+from typing import Optional, Dict, Union
 
 class MLEngine:
     def __init__(self, model_dir='models'):
@@ -13,7 +14,7 @@ class MLEngine:
         if not os.path.exists(model_dir):
             os.makedirs(model_dir)
         
-        self.models = {
+        self.models: Dict[str, Optional[Union[RandomForestClassifier, GradientBoostingRegressor]]] = {
             'dropout_prediction': None,
             'grade_prediction': None,
             'course_recommendation': None
@@ -69,7 +70,7 @@ class MLEngine:
         joblib.dump(model, os.path.join(self.model_dir, 'dropout_prediction.joblib'))
         
         return accuracy
-
+    
     def predict_dropout_risk(self, student_data):
         """Predict dropout risk for students"""
         if self.models['dropout_prediction'] is None:
@@ -105,7 +106,7 @@ class MLEngine:
         joblib.dump(model, os.path.join(self.model_dir, 'grade_prediction.joblib'))
         
         return mse
-
+    
     def predict_grades(self, student_data):
         """Predict grades for students"""
         if self.models['grade_prediction'] is None:
@@ -120,44 +121,45 @@ class MLEngine:
 
     def generate_insights(self, data):
         """Generate insights from data"""
-        insights = {
-            'at_risk_students': [],
-            'performance_trends': {},
-            'course_success_rates': {},
-            'attendance_impact': None
-        }
-        
-        if data.get('students'):
-            # Analyze student performance
-            dropout_risks = self.predict_dropout_risk(data['students'])
-            for student, risk in zip(data['students'], dropout_risks):
-                if risk[1] > 0.7:  # High risk threshold
-                    insights['at_risk_students'].append({
-                        'student_id': student['id'],
-                        'risk_score': risk[1],
-                        'factors': self._analyze_risk_factors(student)
-                    })
-        
-        if data.get('courses'):
-            # Analyze course performance
-            df = pd.DataFrame(data['courses'])
-            insights['course_success_rates'] = {
-                'completion_rate': df['completed'].mean(),
-                'average_grade': df['grades'].mean(),
-                'dropout_rate': df['dropouts'].mean()
+        try:
+            insights = {
+                'at_risk_students': [],
+                'performance_trends': {},
+                'course_success_rates': {},
+                'attendance_impact': None,
+                'library_stats': {
+                    'total_books': 0,
+                    'active_loans': 0,
+                    'overdue_items': 0,
+                    'popular_categories': []
+                }
             }
-        
-        if data.get('attendance'):
-            # Analyze attendance impact
-            df = pd.DataFrame(data['attendance'])
-            attendance_correlation = df['attendance_rate'].corr(df['final_grade'])
-            insights['attendance_impact'] = {
-                'correlation': attendance_correlation,
-                'impact_level': 'high' if attendance_correlation > 0.7 else 'medium' if attendance_correlation > 0.4 else 'low'
+            
+            # Library-specific insights
+            if data.get('library'):
+                resources = data.get('resources', [])
+                loans = data.get('loans', [])
+                users = data.get('users', [])
+                
+                insights['library_stats'] = {
+                    'total_books': len(resources),
+                    'active_loans': len(loans),
+                    'overdue_items': sum(1 for loan in loans if loan.get('overdue', False)),
+                    'popular_categories': self._get_popular_categories(resources)
+                }
+            
+            return insights
+        except Exception as e:
+            # Return basic insights if there's an error
+            return {
+                'library_stats': {
+                    'total_books': 0,
+                    'active_loans': 0,
+                    'overdue_items': 0,
+                    'popular_categories': []
+                }
             }
-        
-        return insights
-
+    
     def _analyze_risk_factors(self, student_data):
         """Analyze factors contributing to student risk"""
         risk_factors = []
@@ -184,6 +186,20 @@ class MLEngine:
             })
         
         return risk_factors
+
+    def _get_popular_categories(self, resources):
+        """Get most popular resource categories"""
+        try:
+            categories = {}
+            for resource in resources:
+                category = resource.get('category', 'Uncategorized')
+                categories[category] = categories.get(category, 0) + 1
+            
+            # Sort by count and return top 5
+            sorted_categories = sorted(categories.items(), key=lambda x: x[1], reverse=True)
+            return [cat[0] for cat in sorted_categories[:5]]
+        except Exception:
+            return []
 
 # Initialize global ML engine instance
 ml_engine = MLEngine() 

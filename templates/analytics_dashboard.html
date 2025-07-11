@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+
+{% block title %}Analytics - Waldorf University{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="row">
+        <div class="col-12">
+            <h1 class="mb-4">Analytics Dashboard</h1>
+            <p>Welcome, {{ user.full_name }}! View system analytics and reports.</p>
+            
+            <div class="row">
+                <div class="col-md-6">
+                    <div class="card">
+                        <div class="card-header">
+                            <h5>System Analytics</h5>
+                        </div>
+                        <div class="card-body">
+                            <p>View comprehensive analytics and reporting data.</p>
+                            <a href="{{ url_for('home') }}" class="btn btn-primary">Back to Main Dashboard</a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %} 

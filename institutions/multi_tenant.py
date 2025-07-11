@@ -41,13 +41,21 @@ class TenantManager:
     def get_current_institution(self):
         """Get the current institution based on request context"""
         if not hasattr(self._local, 'institution'):
-            domain = request.headers.get('X-Institution-Domain') or \
-                    request.host.split(':')[0]
-            institution_id = self.domain_mapping.get(domain)
-            if institution_id:
-                self._local.institution = self.institutions[institution_id]
-            else:
-                self._local.institution = None
+            try:
+                domain = request.headers.get('X-Institution-Domain') or \
+                        request.host.split(':')[0]
+                institution_id = self.domain_mapping.get(domain)
+                if institution_id:
+                    self._local.institution = self.institutions[institution_id]
+                else:
+                    self._local.institution = None
+            except RuntimeError:
+                # Outside request context, use default institution
+                institution_id = 'waldorf_main'
+                if institution_id in self.institutions:
+                    self._local.institution = self.institutions[institution_id]
+                else:
+                    self._local.institution = None
         return self._local.institution
 
     def set_current_institution(self, institution):

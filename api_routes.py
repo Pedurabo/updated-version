@@ -1,5 +1,5 @@
 from flask import Blueprint, jsonify, request
-from auth.sso import login_required
+from flask_login import login_required
 from analytics.ml_engine import ml_engine
 
 bp = Blueprint('api_routes', __name__)

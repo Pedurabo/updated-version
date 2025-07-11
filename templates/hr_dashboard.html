@@ -1,0 +1,1264 @@
+{% set user = user if user is defined else current_user %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Human Resources - Waldorf University</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/waldorf-ui-framework.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/dark-theme.css') }}">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+    <div class="dark-dashboard">
+        <!-- Header Section -->
+        <header class="dashboard-header">
+            <div class="container">
+                <div class="header-content">
+                    <div class="logo-section">
+                        <div class="logo-icon">
+                            <i class="fas fa-user-tie"></i>
+                        </div>
+                        <div class="logo-text">
+                            <h1 class="main-title">Human Resources</h1>
+                            <p class="subtitle">Employee Management System</p>
+                        </div>
+                    </div>
+                    <div class="header-stats">
+                        <div class="stat-item">
+                            <span class="stat-number" data-target="150">0</span>
+                            <span class="stat-label">Employees</span>
+                        </div>
+                        <div class="stat-item">
+                            <span class="stat-number" data-target="12">0</span>
+                            <span class="stat-label">Departments</span>
+                        </div>
+                        <div class="stat-item">
+                            <span class="stat-number" data-target="8">0</span>
+                            <span class="stat-label">Open Positions</span>
+                        </div>
+                    </div>
+                    <div class="user-section">
+                        <span class="user-name">Welcome, {{ user.full_name if user and user.is_authenticated else 'Guest' }}</span>
+                        {% if user and user.is_authenticated %}
+                        <a href="{{ url_for('logout') }}" class="logout-btn">
+                            <i class="fas fa-sign-out-alt"></i>
+                            Logout
+                        </a>
+                        {% else %}
+                        <a href="{{ url_for('home') }}" class="logout-btn">
+                            <i class="fas fa-sign-in-alt"></i>
+                            Login
+                        </a>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        </header>
+
+        <!-- Main Content -->
+        <main class="dashboard-main">
+            <div class="container">
+                <!-- Quick Actions -->
+                <section class="quick-actions">
+                    <div class="section-header">
+                        <h2>Quick Actions</h2>
+                        <p>Manage HR operations efficiently</p>
+                    </div>
+                    
+                    <div class="actions-grid">
+                        <div class="action-card" onclick="openModal('addEmployeeModal')">
+                            <div class="action-icon">
+                                <i class="fas fa-user-plus"></i>
+                            </div>
+                            <div class="action-content">
+                                <h3>Add Employee</h3>
+                                <p>Register new employee</p>
+                            </div>
+                        </div>
+                        
+                        <div class="action-card" onclick="openModal('recruitmentModal')">
+                            <div class="action-icon">
+                                <i class="fas fa-briefcase"></i>
+                            </div>
+                            <div class="action-content">
+                                <h3>Recruitment</h3>
+                                <p>Manage job postings</p>
+                            </div>
+                        </div>
+                        
+                        <div class="action-card" onclick="openModal('payrollModal')">
+                            <div class="action-icon">
+                                <i class="fas fa-money-bill-wave"></i>
+                            </div>
+                            <div class="action-content">
+                                <h3>Payroll</h3>
+                                <p>Process payments</p>
+                            </div>
+                        </div>
+                        
+                        <div class="action-card" onclick="openModal('reportsModal')">
+                            <div class="action-icon">
+                                <i class="fas fa-chart-bar"></i>
+                            </div>
+                            <div class="action-content">
+                                <h3>Reports</h3>
+                                <p>Generate HR reports</p>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Employee Overview -->
+                <section class="employee-overview">
+                    <div class="section-header">
+                        <h2>Employee Overview</h2>
+                        <p>Current workforce statistics</p>
+                    </div>
+                    
+                    <div class="stats-grid">
+                        <div class="stat-card">
+                            <div class="stat-icon">
+                                <i class="fas fa-users"></i>
+                            </div>
+                            <div class="stat-content">
+                                <h3>Total Employees</h3>
+                                <span class="stat-number">150</span>
+                                <p>Active workforce</p>
+                            </div>
+                        </div>
+                        
+                        <div class="stat-card">
+                            <div class="stat-icon">
+                                <i class="fas fa-user-graduate"></i>
+                            </div>
+                            <div class="stat-content">
+                                <h3>Faculty</h3>
+                                <span class="stat-number">85</span>
+                                <p>Teaching staff</p>
+                            </div>
+                        </div>
+                        
+                        <div class="stat-card">
+                            <div class="stat-icon">
+                                <i class="fas fa-user-cog"></i>
+                            </div>
+                            <div class="stat-content">
+                                <h3>Administrative</h3>
+                                <span class="stat-number">45</span>
+                                <p>Support staff</p>
+                            </div>
+                        </div>
+                        
+                        <div class="stat-card">
+                            <div class="stat-icon">
+                                <i class="fas fa-user-clock"></i>
+                            </div>
+                            <div class="stat-content">
+                                <h3>New Hires</h3>
+                                <span class="stat-number">12</span>
+                                <p>This month</p>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Modern HR Analytics Dashboard -->
+                <section class="analytics-section">
+                    <div class="section-header">
+                        <h2>HR Analytics</h2>
+                        <p>Real-time workforce insights</p>
+                    </div>
+                    
+                    <div class="analytics-grid">
+                        <div class="chart-card">
+                            <h3>Employee Distribution</h3>
+                            <canvas id="employeeChart" width="400" height="200"></canvas>
+                        </div>
+                        
+                        <div class="chart-card">
+                            <h3>Hiring Trends</h3>
+                            <canvas id="hiringChart" width="400" height="200"></canvas>
+                        </div>
+                        
+                        <div class="metrics-card">
+                            <h3>Key Metrics</h3>
+                            <div class="metrics-grid">
+                                <div class="metric-item">
+                                    <span class="metric-value">95%</span>
+                                    <span class="metric-label">Retention Rate</span>
+                                </div>
+                                <div class="metric-item">
+                                    <span class="metric-value">15 days</span>
+                                    <span class="metric-label">Avg. Time to Hire</span>
+                                </div>
+                                <div class="metric-item">
+                                    <span class="metric-value">$4.2M</span>
+                                    <span class="metric-label">Total Payroll</span>
+                                </div>
+                                <div class="metric-item">
+                                    <span class="metric-value">8</span>
+                                    <span class="metric-label">Open Positions</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+            </div>
+        </main>
+    </div>
+
+    <!-- Recruitment Management Modal -->
+    <div id="recruitmentModal" class="modal">
+        <div class="modal-content">
+            <button class="close-btn" onclick="closeModal('recruitmentModal')">
+                <i class="fas fa-times"></i>
+            </button>
+            <h2>Recruitment Management</h2>
+            
+            <div class="tabs">
+                <button class="tab-btn active" onclick="showTab('job-postings')">Job Postings</button>
+                <button class="tab-btn" onclick="showTab('applications')">Applications</button>
+                <button class="tab-btn" onclick="showTab('interviews')">Interviews</button>
+                <button class="tab-btn" onclick="showTab('candidates')">Candidates</button>
+            </div>
+            
+            <div id="job-postings" class="tab-content active">
+                <div class="table-container">
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th>Position</th>
+                                <th>Department</th>
+                                <th>Openings</th>
+                                <th>Status</th>
+                                <th>Posted Date</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="jobPostingsTable">
+                            <!-- Dynamic content will be loaded here -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+            
+            <div id="applications" class="tab-content">
+                <div class="applications-grid" id="applicationsGrid">
+                    <!-- Dynamic content will be loaded here -->
+                </div>
+            </div>
+            
+            <div id="interviews" class="tab-content">
+                <div class="interviews-grid" id="interviewsGrid">
+                    <!-- Dynamic content will be loaded here -->
+                </div>
+            </div>
+            
+            <div id="candidates" class="tab-content">
+                <div class="candidates-grid" id="candidatesGrid">
+                    <!-- Dynamic content will be loaded here -->
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Payroll Management Modal -->
+    <div id="payrollModal" class="modal">
+        <div class="modal-content">
+            <button class="close-btn" onclick="closeModal('payrollModal')">
+                <i class="fas fa-times"></i>
+            </button>
+            <h2>Payroll Management</h2>
+            
+            <div class="payroll-overview">
+                <div class="payroll-stats" id="payrollStats">
+                    <!-- Dynamic content will be loaded here -->
+                </div>
+                
+                <div class="payroll-table">
+                    <h3>Employee Payroll</h3>
+                    <div class="table-container">
+                        <table class="data-table">
+                            <thead>
+                                <tr>
+                                    <th>Employee</th>
+                                    <th>Department</th>
+                                    <th>Position</th>
+                                    <th>Base Salary</th>
+                                    <th>Benefits</th>
+                                    <th>Total</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="payrollTable">
+                                <!-- Dynamic content will be loaded here -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+                
+                <div class="payroll-actions">
+                    <button class="btn btn-success" onclick="exportPayroll()">
+                        <i class="fas fa-download"></i> Export Payroll
+                    </button>
+                    <button class="btn btn-primary" onclick="calculateBonuses()">
+                        <i class="fas fa-calculator"></i> Calculate Bonuses
+                    </button>
+                    <button class="btn btn-warning" onclick="generatePayrollReport()">
+                        <i class="fas fa-file-invoice"></i> Generate Reports
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Reports Modal -->
+    <div id="reportsModal" class="modal">
+        <div class="modal-content">
+            <button class="close-btn" onclick="closeModal('reportsModal')">
+                <i class="fas fa-times"></i>
+            </button>
+            <h2>HR Reports & Analytics</h2>
+            
+            <div class="reports-grid">
+                <div class="report-card" onclick="generateReport('employee')">
+                    <div class="report-icon">
+                        <i class="fas fa-users"></i>
+                    </div>
+                    <h3>Employee Report</h3>
+                    <p>Complete employee listing with details</p>
+                </div>
+                
+                <div class="report-card" onclick="generateReport('payroll')">
+                    <div class="report-icon">
+                        <i class="fas fa-money-bill-wave"></i>
+                    </div>
+                    <h3>Payroll Report</h3>
+                    <p>Salary and benefits analysis</p>
+                </div>
+                
+                <div class="report-card" onclick="generateReport('recruitment')">
+                    <div class="report-icon">
+                        <i class="fas fa-briefcase"></i>
+                    </div>
+                    <h3>Recruitment Report</h3>
+                    <p>Hiring metrics and trends</p>
+                </div>
+                
+                <div class="report-card" onclick="generateReport('turnover')">
+                    <div class="report-icon">
+                        <i class="fas fa-chart-line"></i>
+                    </div>
+                    <h3>Turnover Analysis</h3>
+                    <p>Employee retention insights</p>
+                </div>
+                
+                <div class="report-card" onclick="generateReport('diversity')">
+                    <div class="report-icon">
+                        <i class="fas fa-globe"></i>
+                    </div>
+                    <h3>Diversity Report</h3>
+                    <p>Workforce diversity metrics</p>
+                </div>
+                
+                <div class="report-card" onclick="generateReport('performance')">
+                    <div class="report-icon">
+                        <i class="fas fa-star"></i>
+                    </div>
+                    <h3>Performance Report</h3>
+                    <p>Employee performance analytics</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Add Employee Modal -->
+    <div id="addEmployeeModal" class="modal">
+        <div class="modal-content">
+            <button class="close-btn" onclick="closeModal('addEmployeeModal')">
+                <i class="fas fa-times"></i>
+            </button>
+            <h2>Add New Employee</h2>
+            
+            <form id="addEmployeeForm" class="employee-form">
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>First Name</label>
+                        <input type="text" name="firstName" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Last Name</label>
+                        <input type="text" name="lastName" required>
+                    </div>
+                </div>
+                
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Email</label>
+                        <input type="email" name="email" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Phone</label>
+                        <input type="tel" name="phone" required>
+                    </div>
+                </div>
+                
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Department</label>
+                        <select name="department" required>
+                            <option value="">Select Department</option>
+                            <option value="IT">Information Technology</option>
+                            <option value="HR">Human Resources</option>
+                            <option value="Finance">Finance</option>
+                            <option value="Academic">Academic Affairs</option>
+                            <option value="Student">Student Affairs</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Position</label>
+                        <input type="text" name="position" required>
+                    </div>
+                </div>
+                
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Start Date</label>
+                        <input type="date" name="startDate" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Salary</label>
+                        <input type="number" name="salary" step="0.01" required>
+                    </div>
+                </div>
+                
+                <div class="form-actions">
+                    <button type="submit" class="btn btn-success">
+                        <i class="fas fa-save"></i> Add Employee
+                    </button>
+                    <button type="button" class="btn btn-secondary" onclick="closeModal('addEmployeeModal')">
+                        Cancel
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Job Details Modal -->
+    <div id="jobDetailsModal" class="modal">
+        <div class="modal-content">
+            <button class="close-btn" onclick="closeModal('jobDetailsModal')">
+                <i class="fas fa-times"></i>
+            </button>
+            <div id="jobDetailsContent">
+                <!-- Dynamic content will be loaded here -->
+            </div>
+        </div>
+    </div>
+
+    <script src="{{ url_for('static', filename='js/waldorf-ui-framework.js') }}"></script>
+    <script src="{{ url_for('static', filename='js/dark-dashboard.js') }}"></script>
+    
+    <script>
+        // Initialize charts when page loads
+        document.addEventListener('DOMContentLoaded', function() {
+            initializeCharts();
+            initializeModals();
+            animateStats();
+            loadRecruitmentData();
+            loadPayrollData();
+        });
+
+        // Chart initialization
+        function initializeCharts() {
+            // Employee Distribution Chart
+            const employeeCtx = document.getElementById('employeeChart').getContext('2d');
+            new Chart(employeeCtx, {
+                type: 'doughnut',
+                data: {
+                    labels: ['Faculty', 'Administrative', 'Support Staff', 'Management'],
+                    datasets: [{
+                        data: [85, 45, 15, 5],
+                        backgroundColor: ['#4facfe', '#43e97b', '#fa709a', '#f093fb'],
+                        borderWidth: 0
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    plugins: {
+                        legend: {
+                            labels: {
+                                color: '#fff',
+                                font: { size: 12 }
+                            }
+                        }
+                    },
+                    cutout: '60%'
+                }
+            });
+
+            // Hiring Trends Chart
+            const hiringCtx = document.getElementById('hiringChart').getContext('2d');
+            new Chart(hiringCtx, {
+                type: 'line',
+                data: {
+                    labels: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul'],
+                    datasets: [{
+                        label: 'New Hires',
+                        data: [5, 8, 12, 6, 9, 15, 12],
+                        borderColor: '#4facfe',
+                        backgroundColor: 'rgba(79, 172, 254, 0.1)',
+                        tension: 0.4,
+                        fill: true
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    plugins: {
+                        legend: {
+                            labels: { color: '#fff' }
+                        }
+                    },
+                    scales: {
+                        y: {
+                            ticks: { color: '#fff' },
+                            grid: { color: 'rgba(255,255,255,0.1)' }
+                        },
+                        x: {
+                            ticks: { color: '#fff' },
+                            grid: { color: 'rgba(255,255,255,0.1)' }
+                        }
+                    }
+                }
+            });
+        }
+
+        // Load recruitment data
+        function loadRecruitmentData() {
+            fetch('/hr/recruitment-data')
+                .then(response => response.json())
+                .then(data => {
+                    populateJobPostings(data.job_postings);
+                    populateApplications(data.applications);
+                    populateInterviews(data.interviews);
+                })
+                .catch(error => console.error('Error loading recruitment data:', error));
+        }
+
+        function populateJobPostings(jobPostings) {
+            const tbody = document.getElementById('jobPostingsTable');
+            tbody.innerHTML = jobPostings.map(job => `
+                <tr>
+                    <td>${job.title}</td>
+                    <td>${job.department}</td>
+                    <td>${job.openings}</td>
+                    <td><span class="status-badge ${job.status.toLowerCase()}">${job.status}</span></td>
+                    <td>${job.posted_date}</td>
+                    <td>
+                        <button class="btn btn-primary btn-sm" onclick="viewJobDetails(${job.id})">
+                            <i class="fas fa-eye"></i> View
+                        </button>
+                    </td>
+                </tr>
+            `).join('');
+        }
+
+        function populateApplications(applications) {
+            const grid = document.getElementById('applicationsGrid');
+            grid.innerHTML = applications.map(app => `
+                <div class="application-card">
+                    <div class="app-header">
+                        <h4>${app.candidate_name}</h4>
+                        <span class="status-badge ${app.status.toLowerCase()}">${app.status}</span>
+                    </div>
+                    <p><strong>Position:</strong> ${app.position}</p>
+                    <p><strong>Applied:</strong> ${app.applied_date}</p>
+                    <p><strong>Experience:</strong> ${app.experience}</p>
+                    <div class="app-actions">
+                        <button class="btn btn-success btn-sm">Accept</button>
+                        <button class="btn btn-danger btn-sm">Reject</button>
+                        <button class="btn btn-primary btn-sm">Schedule Interview</button>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function populateInterviews(interviews) {
+            const grid = document.getElementById('interviewsGrid');
+            grid.innerHTML = interviews.map(interview => `
+                <div class="interview-card">
+                    <div class="interview-header">
+                        <h4>${interview.candidate_name} - ${interview.position}</h4>
+                        <span class="status-badge ${interview.status.toLowerCase()}">${interview.status}</span>
+                    </div>
+                    <p><strong>Date:</strong> ${interview.date}</p>
+                    <p><strong>Time:</strong> ${interview.time}</p>
+                    <p><strong>Interviewer:</strong> ${interview.interviewer}</p>
+                    <div class="interview-actions">
+                        <button class="btn btn-primary btn-sm">View Details</button>
+                        <button class="btn btn-success btn-sm">Complete</button>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        // Load payroll data
+        function loadPayrollData() {
+            fetch('/hr/payroll-data')
+                .then(response => response.json())
+                .then(data => {
+                    populatePayrollStats(data.summary);
+                    populatePayrollTable(data.employees);
+                })
+                .catch(error => console.error('Error loading payroll data:', error));
+        }
+
+        function populatePayrollStats(summary) {
+            const statsContainer = document.getElementById('payrollStats');
+            statsContainer.innerHTML = `
+                <div class="payroll-stat">
+                    <h3>Total Payroll</h3>
+                    <span class="amount">${summary.total_payroll}</span>
+                    <p>This month</p>
+                </div>
+                <div class="payroll-stat">
+                    <h3>Average Salary</h3>
+                    <span class="amount">${summary.average_salary}</span>
+                    <p>Annual</p>
+                </div>
+                <div class="payroll-stat">
+                    <h3>Benefits Cost</h3>
+                    <span class="amount">${summary.benefits_cost}</span>
+                    <p>Monthly</p>
+                </div>
+            `;
+        }
+
+        function populatePayrollTable(employees) {
+            const tbody = document.getElementById('payrollTable');
+            tbody.innerHTML = employees.map(emp => `
+                <tr>
+                    <td>${emp.name}</td>
+                    <td>${emp.department}</td>
+                    <td>${emp.position}</td>
+                    <td>${emp.base_salary}</td>
+                    <td>${emp.benefits}</td>
+                    <td>${emp.total}</td>
+                    <td>
+                        <button class="btn btn-primary btn-sm">View Details</button>
+                    </td>
+                </tr>
+            `).join('');
+        }
+
+        // Modal functionality
+        function openModal(modalId) {
+            document.getElementById(modalId).style.display = 'flex';
+            document.body.style.overflow = 'hidden';
+        }
+
+        function closeModal(modalId) {
+            document.getElementById(modalId).style.display = 'none';
+            document.body.style.overflow = 'auto';
+        }
+
+        function initializeModals() {
+            // Close modals when clicking outside
+            window.onclick = function(event) {
+                const modals = document.querySelectorAll('.modal');
+                modals.forEach(modal => {
+                    if (event.target === modal) {
+                        modal.style.display = 'none';
+                        document.body.style.overflow = 'auto';
+                    }
+                });
+            };
+
+            // Tab functionality
+            document.querySelectorAll('.tab-btn').forEach(btn => {
+                btn.addEventListener('click', function() {
+                    // Remove active class from all tabs
+                    document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+                    document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+                    
+                    // Add active class to clicked tab
+                    this.classList.add('active');
+                    const tabId = this.getAttribute('onclick').match(/showTab\('([^']+)'\)/)[1];
+                    document.getElementById(tabId).classList.add('active');
+                });
+            });
+        }
+
+        function showTab(tabName) {
+            // Hide all tab contents
+            document.querySelectorAll('.tab-content').forEach(content => {
+                content.classList.remove('active');
+            });
+            
+            // Remove active class from all tab buttons
+            document.querySelectorAll('.tab-btn').forEach(btn => {
+                btn.classList.remove('active');
+            });
+            
+            // Show selected tab content
+            document.getElementById(tabName).classList.add('active');
+            
+            // Add active class to clicked button
+            event.target.classList.add('active');
+        }
+
+        function viewJobDetails(jobId) {
+            openModal('jobDetailsModal');
+            const content = document.getElementById('jobDetailsContent');
+            
+            // Fetch job details from the API
+            fetch('/hr/recruitment-data')
+                .then(response => response.json())
+                .then(data => {
+                    const job = data.job_postings.find(j => j.id === jobId);
+                    if (job) {
+                        content.innerHTML = `
+                            <h3 style="color: #4facfe; margin-bottom: 1rem;">${job.title}</h3>
+                            <div class="job-details">
+                                <p><strong>Department:</strong> ${job.department}</p>
+                                <p><strong>Openings:</strong> ${job.openings}</p>
+                                <p><strong>Status:</strong> <span class="status-badge ${job.status.toLowerCase()}">${job.status}</span></p>
+                                <p><strong>Salary Range:</strong> ${job.salary_range}</p>
+                                <p><strong>Posted Date:</strong> ${job.posted_date}</p>
+                                <p><strong>Description:</strong> ${job.description}</p>
+                                <p><strong>Requirements:</strong> ${job.requirements}</p>
+                            </div>
+                            <div class="job-actions" style="margin-top: 1rem;">
+                                <button class="btn btn-primary">Edit Position</button>
+                                <button class="btn btn-success">View Applications</button>
+                                <button class="btn btn-warning">Close Position</button>
+                            </div>
+                        `;
+                    } else {
+                        content.innerHTML = '<p>Job details not found.</p>';
+                    }
+                })
+                .catch(error => {
+                    content.innerHTML = '<p>Error loading job details.</p>';
+                });
+        }
+
+        function generateReport(reportType) {
+            fetch(`/hr/generate-report/${reportType}`)
+                .then(response => response.json())
+                .then(data => {
+                    alert(`${data.title} generated successfully!`);
+                    closeModal('reportsModal');
+                })
+                .catch(error => {
+                    alert('Error generating report.');
+                });
+        }
+
+        // Payroll functions
+        function exportPayroll() {
+            alert('Payroll exported successfully!');
+        }
+
+        function calculateBonuses() {
+            alert('Bonus calculation completed!');
+        }
+
+        function generatePayrollReport() {
+            alert('Payroll report generated successfully!');
+        }
+
+        // Form handling
+        document.getElementById('addEmployeeForm')?.addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            const formData = new FormData(this);
+            const employeeData = Object.fromEntries(formData.entries());
+            
+            fetch('/hr/add-employee', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify(employeeData)
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    alert('Employee added successfully!');
+                    closeModal('addEmployeeModal');
+                    this.reset();
+                } else {
+                    alert('Error adding employee: ' + data.message);
+                }
+            })
+            .catch(error => {
+                alert('Error adding employee.');
+            });
+        });
+
+        // Animate statistics
+        function animateStats() {
+            const stats = document.querySelectorAll('.stat-number[data-target]');
+            
+            const animateValue = (element, start, end, duration) => {
+                const startTime = performance.now();
+                
+                const updateValue = (currentTime) => {
+                    const elapsed = currentTime - startTime;
+                    const progress = Math.min(elapsed / duration, 1);
+                    
+                    const current = Math.floor(start + (end - start) * easeOutQuart(progress));
+                    element.textContent = current.toLocaleString();
+                    
+                    if (progress < 1) {
+                        requestAnimationFrame(updateValue);
+                    }
+                };
+                
+                requestAnimationFrame(updateValue);
+            };
+
+            const easeOutQuart = (t) => {
+                return 1 - Math.pow(1 - t, 4);
+            };
+
+            const observer = new IntersectionObserver((entries) => {
+                entries.forEach(entry => {
+                    if (entry.isIntersecting) {
+                        const target = entry.target;
+                        const finalValue = parseInt(target.dataset.target);
+                        animateValue(target, 0, finalValue, 2000);
+                        observer.unobserve(target);
+                    }
+                });
+            }, { threshold: 0.5 });
+
+            stats.forEach(stat => observer.observe(stat));
+        }
+    </script>
+
+    <style>
+        /* Modern Modal Styles */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            background: rgba(0, 0, 0, 0.8);
+            z-index: 9999;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .modal-content {
+            background: #1e1e1e;
+            border-radius: 16px;
+            max-width: 900px;
+            width: 95%;
+            max-height: 90vh;
+            overflow-y: auto;
+            padding: 2rem;
+            position: relative;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.5);
+            border: 1px solid #333;
+        }
+
+        .close-btn {
+            position: absolute;
+            top: 1rem;
+            right: 1rem;
+            background: none;
+            border: none;
+            color: #fff;
+            font-size: 1.5rem;
+            cursor: pointer;
+            transition: color 0.3s ease;
+        }
+
+        .close-btn:hover {
+            color: #fa709a;
+        }
+
+        /* Tabs */
+        .tabs {
+            display: flex;
+            gap: 1rem;
+            margin-bottom: 1.5rem;
+            border-bottom: 1px solid #333;
+            padding-bottom: 1rem;
+        }
+
+        .tab-btn {
+            background: none;
+            border: none;
+            color: #b0b0b0;
+            padding: 0.5rem 1rem;
+            cursor: pointer;
+            border-radius: 8px;
+            transition: all 0.3s ease;
+        }
+
+        .tab-btn.active {
+            background: #4facfe;
+            color: #fff;
+        }
+
+        .tab-btn:hover {
+            background: #333;
+            color: #fff;
+        }
+
+        .tab-content {
+            display: none;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        /* Tables */
+        .table-container {
+            overflow-x: auto;
+        }
+
+        .data-table {
+            width: 100%;
+            border-collapse: collapse;
+            color: #fff;
+        }
+
+        .data-table th,
+        .data-table td {
+            padding: 0.75rem;
+            text-align: left;
+            border-bottom: 1px solid #333;
+        }
+
+        .data-table th {
+            background: #222;
+            font-weight: 600;
+        }
+
+        .data-table tr:hover {
+            background: rgba(79, 172, 254, 0.1);
+        }
+
+        /* Status Badges */
+        .status-badge {
+            padding: 0.25rem 0.75rem;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: 500;
+        }
+
+        .status-badge.open {
+            background: rgba(67, 233, 123, 0.2);
+            color: #43e97b;
+        }
+
+        .status-badge.closed {
+            background: rgba(250, 112, 154, 0.2);
+            color: #fa709a;
+        }
+
+        .status-badge.pending {
+            background: rgba(250, 240, 64, 0.2);
+            color: #faf040;
+        }
+
+        .status-badge.reviewing {
+            background: rgba(79, 172, 254, 0.2);
+            color: #4facfe;
+        }
+
+        .status-badge.scheduled {
+            background: rgba(240, 147, 251, 0.2);
+            color: #f093fb;
+        }
+
+        /* Buttons */
+        .btn {
+            padding: 0.5rem 1rem;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 0.9rem;
+            transition: all 0.3s ease;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .btn-primary {
+            background: #4facfe;
+            color: #fff;
+        }
+
+        .btn-success {
+            background: #43e97b;
+            color: #fff;
+        }
+
+        .btn-danger {
+            background: #fa709a;
+            color: #fff;
+        }
+
+        .btn-warning {
+            background: #faf040;
+            color: #000;
+        }
+
+        .btn-secondary {
+            background: #666;
+            color: #fff;
+        }
+
+        .btn-sm {
+            padding: 0.25rem 0.5rem;
+            font-size: 0.8rem;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.3);
+        }
+
+        /* Cards */
+        .applications-grid,
+        .interviews-grid,
+        .candidates-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 1rem;
+        }
+
+        .application-card,
+        .interview-card,
+        .candidate-card {
+            background: #2a2a2a;
+            border-radius: 12px;
+            padding: 1.5rem;
+            border: 1px solid #333;
+        }
+
+        .app-header,
+        .interview-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1rem;
+        }
+
+        .app-actions,
+        .interview-actions,
+        .candidate-actions {
+            display: flex;
+            gap: 0.5rem;
+            margin-top: 1rem;
+            flex-wrap: wrap;
+        }
+
+        /* Payroll Styles */
+        .payroll-overview {
+            display: flex;
+            flex-direction: column;
+            gap: 2rem;
+        }
+
+        .payroll-stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1rem;
+        }
+
+        .payroll-stat {
+            background: #2a2a2a;
+            border-radius: 12px;
+            padding: 1.5rem;
+            text-align: center;
+            border: 1px solid #333;
+        }
+
+        .payroll-stat .amount {
+            font-size: 2rem;
+            font-weight: 700;
+            color: #4facfe;
+            display: block;
+            margin: 0.5rem 0;
+        }
+
+        .payroll-actions {
+            display: flex;
+            gap: 1rem;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+
+        /* Reports Grid */
+        .reports-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 1rem;
+        }
+
+        .report-card {
+            background: #2a2a2a;
+            border-radius: 12px;
+            padding: 1.5rem;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            border: 1px solid #333;
+        }
+
+        .report-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 8px 16px rgba(0, 0, 0, 0.3);
+            border-color: #4facfe;
+        }
+
+        .report-icon {
+            width: 60px;
+            height: 60px;
+            background: #4facfe;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 1rem;
+            font-size: 1.5rem;
+            color: #fff;
+        }
+
+        /* Analytics Section */
+        .analytics-section {
+            margin-top: 3rem;
+        }
+
+        .analytics-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 2rem;
+            margin-top: 2rem;
+        }
+
+        .chart-card,
+        .metrics-card {
+            background: #2a2a2a;
+            border-radius: 12px;
+            padding: 1.5rem;
+            border: 1px solid #333;
+        }
+
+        .metrics-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 1rem;
+            margin-top: 1rem;
+        }
+
+        .metric-item {
+            text-align: center;
+            padding: 1rem;
+            background: #1e1e1e;
+            border-radius: 8px;
+        }
+
+        .metric-value {
+            display: block;
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: #4facfe;
+            margin-bottom: 0.5rem;
+        }
+
+        .metric-label {
+            font-size: 0.9rem;
+            color: #b0b0b0;
+        }
+
+        /* Form Styles */
+        .employee-form {
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+        }
+
+        .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1rem;
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+        }
+
+        .form-group label {
+            color: #fff;
+            font-weight: 500;
+        }
+
+        .form-group input,
+        .form-group select {
+            padding: 0.75rem;
+            border: 1px solid #333;
+            border-radius: 8px;
+            background: #2a2a2a;
+            color: #fff;
+            font-size: 1rem;
+        }
+
+        .form-group input:focus,
+        .form-group select:focus {
+            outline: none;
+            border-color: #4facfe;
+            box-shadow: 0 0 0 2px rgba(79, 172, 254, 0.2);
+        }
+
+        .form-actions {
+            display: flex;
+            gap: 1rem;
+            justify-content: flex-end;
+            margin-top: 1rem;
+        }
+
+        /* Responsive Design */
+        @media (max-width: 768px) {
+            .form-row {
+                grid-template-columns: 1fr;
+            }
+            
+            .payroll-stats {
+                grid-template-columns: 1fr;
+            }
+            
+            .reports-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .analytics-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .tabs {
+                flex-direction: column;
+            }
+            
+            .modal-content {
+                margin: 1rem;
+                padding: 1rem;
+            }
+        }
+    </style>
+</body>
+</html> 

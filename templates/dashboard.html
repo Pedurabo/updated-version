@@ -1,1083 +1,1460 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Waldorf University - Unified Campus Management Portal</title>
-    
-    <!-- Modern CSS Framework -->
-    <link href="/static/css/waldorf-ui-framework.css" rel="stylesheet">
-    
-    <!-- Icons -->
-    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
-    
-    <style>
-        /* Enhanced Modern Styles */
-        :root {
-            --gradient-primary: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-            --gradient-secondary: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
-            --gradient-accent: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
-            --glass-bg: rgba(255, 255, 255, 0.1);
-            --glass-border: rgba(255, 255, 255, 0.2);
-        }
+{% extends "base.html" %}
 
-        /* Modern Hero Section */
-        .hero-section {
-            background: var(--gradient-primary);
-            padding: 4rem 0;
-            color: white;
-            text-align: center;
-            position: relative;
-            overflow: hidden;
-        }
+{% block title %}Waldorf University - Management System{% endblock %}
 
-        .hero-section::before {
-            content: '';
-            position: absolute;
-            top: 0;
-            left: 0;
-            right: 0;
-            bottom: 0;
-            background: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><circle cx="50" cy="50" r="2" fill="rgba(255,255,255,0.1)"/></svg>') repeat;
-            animation: float 20s ease-in-out infinite;
-        }
+{% block content %}
+<div class="dark-dashboard">
+    <!-- Animated Background -->
+    <div class="animated-background">
+        <div class="floating-shapes">
+            <div class="shape shape-1"></div>
+            <div class="shape shape-2"></div>
+            <div class="shape shape-3"></div>
+            <div class="shape shape-4"></div>
+        </div>
+    </div>
 
-        @keyframes float {
-            0%, 100% { transform: translateY(0px); }
-            50% { transform: translateY(-20px); }
-        }
+    <!-- Header Section -->
+    <header class="dashboard-header">
+        <div class="container">
+            <div class="header-content">
+                <div class="logo-section">
+                    <div class="logo-icon">
+                        <i class="fas fa-university"></i>
+                    </div>
+                    <div class="logo-text">
+                        <h1 class="main-title">Waldorf University</h1>
+                        <p class="subtitle">Management System</p>
+                    </div>
+                </div>
+                <div class="header-stats">
+                    <div class="stat-item">
+                        <span class="stat-number" data-target="5000">0</span>
+                        <span class="stat-label">Students</span>
+                    </div>
+                    <div class="stat-item">
+                        <span class="stat-number" data-target="300">0</span>
+                        <span class="stat-label">Faculty</span>
+                    </div>
+                    <div class="stat-item">
+                        <span class="stat-number" data-target="150">0</span>
+                        <span class="stat-label">Courses</span>
+                    </div>
+                </div>
+                <div class="theme-toggle">
+                    <button id="themeToggle" class="theme-btn">
+                        <i class="fas fa-moon"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </header>
 
-        .hero-content {
-            position: relative;
-            z-index: 2;
-        }
+    <!-- Login Section (if not authenticated) -->
+    {% if not current_user.is_authenticated %}
+    <section class="login-section">
+        <div class="container">
+            <div class="login-container">
+                <div class="login-card">
+                    <div class="login-header">
+                        <div class="login-icon">
+                            <i class="fas fa-user-circle"></i>
+                        </div>
+                        <h2>Welcome Back</h2>
+                        <p>Sign in to access your dashboard</p>
+                    </div>
+                    <form method="POST" action="{{ url_for('home') }}" class="login-form">
+                        <div class="form-group">
+                            <div class="input-wrapper">
+                                <i class="fas fa-user input-icon"></i>
+                                <input type="text" class="form-input" id="username" name="username" placeholder="Username" required>
+                                <div class="input-line"></div>
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <div class="input-wrapper">
+                                <i class="fas fa-lock input-icon"></i>
+                                <input type="password" class="form-input" id="password" name="password" placeholder="Password" required>
+                                <div class="input-line"></div>
+                            </div>
+                        </div>
+                        <button type="submit" class="login-btn">
+                            <span class="btn-text">Sign In</span>
+                            <i class="fas fa-arrow-right btn-icon"></i>
+                        </button>
+                        {% if sso_enabled %}
+                        <div class="sso-section">
+                            <div class="divider">
+                                <span>or</span>
+                            </div>
+                            <a href="{{ url_for('sso.sso_login') }}" class="sso-btn">
+                                <i class="fas fa-shield-alt"></i>
+                                <span>Login with SSO</span>
+                            </a>
+                        </div>
+                        {% endif %}
+                    </form>
+                </div>
+            </div>
+        </div>
+    </section>
+    {% endif %}
 
-        .hero-title {
-            font-size: 3.5rem;
-            font-weight: 700;
-            margin-bottom: 1rem;
-            text-shadow: 0 4px 8px rgba(0,0,0,0.3);
-        }
-
-        .hero-subtitle {
-            font-size: 1.5rem;
-            opacity: 0.9;
-            margin-bottom: 2rem;
-        }
-
-        /* Modern Cards */
-        .modern-card {
-            background: var(--surface);
-            border-radius: 20px;
-            padding: 2rem;
-            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
-            transition: all 0.3s ease;
-            border: 1px solid var(--border);
-            position: relative;
-            overflow: hidden;
-        }
-
-        .modern-card::before {
-            content: '';
-            position: absolute;
-            top: 0;
-            left: 0;
-            right: 0;
-            height: 4px;
-            background: var(--gradient-primary);
-        }
-
-        .modern-card:hover {
-            transform: translateY(-10px);
-            box-shadow: 0 20px 40px rgba(0,0,0,0.15);
-        }
-
-        /* Login Modals */
-        .modal {
-            display: none;
-            position: fixed;
-            z-index: 1000;
-            left: 0;
-            top: 0;
-            width: 100%;
-            height: 100%;
-            background-color: rgba(0,0,0,0.7);
-            backdrop-filter: blur(10px);
-        }
-
-        .modal-content {
-            background: var(--surface);
-            margin: 5% auto;
-            padding: 0;
-            border-radius: 20px;
-            width: 90%;
-            max-width: 500px;
-            box-shadow: 0 25px 50px rgba(0,0,0,0.3);
-            transform: scale(0.7);
-            opacity: 0;
-            transition: all 0.3s ease;
-        }
-
-        .modal.show .modal-content {
-            transform: scale(1);
-            opacity: 1;
-        }
-
-        .modal-header {
-            background: var(--gradient-primary);
-            color: white;
-            padding: 2rem;
-            border-radius: 20px 20px 0 0;
-            text-align: center;
-        }
-
-        .modal-body {
-            padding: 2rem;
-        }
-
-        .close {
-            color: white;
-            float: right;
-            font-size: 28px;
-            font-weight: bold;
-            cursor: pointer;
-            transition: color 0.2s;
-        }
-
-        .close:hover {
-            color: #ddd;
-        }
-
-        /* Modern Forms */
-        .form-group {
-            margin-bottom: 1.5rem;
-            position: relative;
-        }
-
-        .form-input {
-            width: 100%;
-            padding: 1rem 1rem 1rem 3rem;
-            border: 2px solid var(--border);
-            border-radius: 12px;
-            font-size: 1rem;
-            transition: all 0.3s ease;
-            background: var(--surface);
-            color: var(--text-primary);
-        }
-
-        .form-input:focus {
-            outline: none;
-            border-color: var(--primary);
-            box-shadow: 0 0 0 3px rgba(74, 144, 226, 0.1);
-        }
-
-        .form-icon {
-            position: absolute;
-            left: 1rem;
-            top: 50%;
-            transform: translateY(-50%);
-            color: var(--text-secondary);
-        }
-
-        .form-label {
-            display: block;
-            margin-bottom: 0.5rem;
-            font-weight: 600;
-            color: var(--text-primary);
-        }
-
-        /* Modern Buttons */
-        .btn-modern {
-            background: var(--gradient-primary);
-            color: white;
-            border: none;
-            padding: 1rem 2rem;
-            border-radius: 12px;
-            font-size: 1rem;
-            font-weight: 600;
-            cursor: pointer;
-            transition: all 0.3s ease;
-            width: 100%;
-            margin-top: 1rem;
-        }
-
-        .btn-modern:hover {
-            transform: translateY(-2px);
-            box-shadow: 0 10px 20px rgba(0,0,0,0.2);
-        }
-
-        .btn-secondary {
-            background: var(--gradient-secondary);
-        }
-
-        .btn-accent {
-            background: var(--gradient-accent);
-        }
-
-        /* User Type Cards */
-        .user-type-grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
-            gap: 2rem;
-            margin: 3rem 0;
-        }
-
-        .user-type-card {
-            background: var(--surface);
-            border-radius: 20px;
-            padding: 2rem;
-            text-align: center;
-            transition: all 0.3s ease;
-            cursor: pointer;
-            border: 2px solid transparent;
-            position: relative;
-            overflow: hidden;
-        }
-
-        .user-type-card::before {
-            content: '';
-            position: absolute;
-            top: 0;
-            left: -100%;
-            width: 100%;
-            height: 100%;
-            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.1), transparent);
-            transition: left 0.5s;
-        }
-
-        .user-type-card:hover::before {
-            left: 100%;
-        }
-
-        .user-type-card:hover {
-            transform: translateY(-5px);
-            border-color: var(--primary);
-            box-shadow: 0 15px 30px rgba(0,0,0,0.1);
-        }
-
-        .user-icon {
-            font-size: 3rem;
-            margin-bottom: 1rem;
-            background: var(--gradient-primary);
-            -webkit-background-clip: text;
-            -webkit-text-fill-color: transparent;
-            background-clip: text;
-        }
-
-        /* Stats Grid */
-        .stats-grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
-            gap: 1.5rem;
-            margin: 2rem 0;
-        }
-
-        .stat-card {
-            background: var(--surface);
-            padding: 1.5rem;
-            border-radius: 16px;
-            text-align: center;
-            border-left: 4px solid var(--primary);
-            transition: all 0.3s ease;
-        }
-
-        .stat-card:hover {
-            transform: translateY(-3px);
-            box-shadow: 0 10px 20px rgba(0,0,0,0.1);
-        }
-
-        .stat-number {
-            font-size: 2.5rem;
-            font-weight: 700;
-            color: var(--primary);
-            display: block;
-        }
-
-        .stat-label {
-            color: var(--text-secondary);
-            font-size: 0.9rem;
-            text-transform: uppercase;
-            letter-spacing: 1px;
-        }
-
-        /* Theme Toggle */
-        .theme-toggle {
-            position: fixed;
-            top: 1rem;
-            right: 1rem;
-            z-index: 1001;
-            background: var(--gradient-primary);
-            border: none;
-            color: white;
-            width: 50px;
-            height: 50px;
-            border-radius: 50%;
-            cursor: pointer;
-            transition: all 0.3s ease;
-            box-shadow: 0 4px 15px rgba(0,0,0,0.2);
-        }
-
-        .theme-toggle:hover {
-            transform: scale(1.1);
-        }
-
-        /* Responsive Design */
-        @media (max-width: 768px) {
-            .hero-title {
-                font-size: 2.5rem;
-            }
+    <!-- Department Grid -->
+    <section class="departments-section">
+        <div class="container">
+            <div class="section-header">
+                <h2 class="section-title">Department Access</h2>
+                <p class="section-subtitle">Choose your department to access specialized tools and features</p>
+            </div>
             
-            .hero-subtitle {
-                font-size: 1.2rem;
-            }
-            
-            .user-type-grid {
-                grid-template-columns: 1fr;
-            }
-            
-            .modal-content {
-                width: 95%;
-                margin: 10% auto;
-            }
-        }
+            <div class="departments-grid">
+                <!-- Academic Affairs -->
+                <div class="department-card" data-department="academic" onclick="navigateToDepartment('academic')">
+                    <div class="card-content">
+                        <div class="card-icon">
+                            <i class="fas fa-graduation-cap"></i>
+                        </div>
+                        <div class="card-info">
+                            <h3>Academic Affairs</h3>
+                            <p>Course management, curriculum planning, and academic policies</p>
+                        </div>
+                        <div class="card-features">
+                            <span class="feature-tag">Course Management</span>
+                            <span class="feature-tag">Curriculum</span>
+                            <span class="feature-tag">Academic Policies</span>
+                        </div>
+                        <div class="card-actions">
+                            <button class="action-btn">
+                                <span>Access</span>
+                                <i class="fas fa-arrow-right"></i>
+                            </button>
+                        </div>
+                    </div>
+                    <div class="card-overlay"></div>
+                </div>
 
-        /* Loading States */
-        .loading {
-            position: relative;
-            opacity: 0.7;
-        }
+                <!-- Student Affairs -->
+                <div class="department-card" data-department="student" onclick="navigateToDepartment('student')">
+                    <div class="card-content">
+                        <div class="card-icon">
+                            <i class="fas fa-users"></i>
+                        </div>
+                        <div class="card-info">
+                            <h3>Student Affairs</h3>
+                            <p>Student services, counseling, and student life management</p>
+                        </div>
+                        <div class="card-features">
+                            <span class="feature-tag">Student Services</span>
+                            <span class="feature-tag">Counseling</span>
+                            <span class="feature-tag">Student Life</span>
+                        </div>
+                        <div class="card-actions">
+                            <button class="action-btn">
+                                <span>Access</span>
+                                <i class="fas fa-arrow-right"></i>
+                            </button>
+                        </div>
+                    </div>
+                    <div class="card-overlay"></div>
+                </div>
 
-        .loading::after {
-            content: '';
-            position: absolute;
-            top: 50%;
-            left: 50%;
-            width: 20px;
-            height: 20px;
-            margin: -10px 0 0 -10px;
-            border: 2px solid var(--primary);
-            border-radius: 50%;
-            border-top-color: transparent;
-            animation: spin 1s linear infinite;
-        }
+                <!-- Finance Department -->
+                <div class="department-card" data-department="finance" onclick="navigateToDepartment('finance')">
+                    <div class="card-content">
+                        <div class="card-icon">
+                            <i class="fas fa-dollar-sign"></i>
+                        </div>
+                        <div class="card-info">
+                            <h3>Finance Department</h3>
+                            <p>Budget management, accounting, and financial reporting</p>
+                        </div>
+                        <div class="card-features">
+                            <span class="feature-tag">Budget Management</span>
+                            <span class="feature-tag">Accounting</span>
+                            <span class="feature-tag">Financial Reports</span>
+                        </div>
+                        <div class="card-actions">
+                            <button class="action-btn">
+                                <span>Access</span>
+                                <i class="fas fa-arrow-right"></i>
+                            </button>
+                        </div>
+                    </div>
+                    <div class="card-overlay"></div>
+                </div>
 
-        @keyframes spin {
-            to { transform: rotate(360deg); }
-        }
+                <!-- Human Resources -->
+                <div class="department-card" data-department="hr" onclick="navigateToDepartment('hr')">
+                    <div class="card-content">
+                        <div class="card-icon">
+                            <i class="fas fa-user-tie"></i>
+                        </div>
+                        <div class="card-info">
+                            <h3>Human Resources</h3>
+                            <p>Employee management, recruitment, and HR policies</p>
+                        </div>
+                        <div class="card-features">
+                            <span class="feature-tag">Employee Management</span>
+                            <span class="feature-tag">Recruitment</span>
+                            <span class="feature-tag">HR Policies</span>
+                        </div>
+                        <div class="card-actions">
+                            <button class="action-btn">
+                                <span>Access</span>
+                                <i class="fas fa-arrow-right"></i>
+                            </button>
+                        </div>
+                    </div>
+                    <div class="card-overlay"></div>
+                </div>
 
-        /* Success States */
-        .success-message {
-            background: var(--secondary);
-            color: white;
-            padding: 1rem;
-            border-radius: 8px;
-            margin: 1rem 0;
-            text-align: center;
-            display: none;
-        }
+                <!-- Library Services -->
+                <div class="department-card" data-department="library" onclick="navigateToDepartment('library')">
+                    <div class="card-content">
+                        <div class="card-icon">
+                            <i class="fas fa-book"></i>
+                        </div>
+                        <div class="card-info">
+                            <h3>Library Services</h3>
+                            <p>Library management, resource access, and research support</p>
+                        </div>
+                        <div class="card-features">
+                            <span class="feature-tag">Library Management</span>
+                            <span class="feature-tag">Resource Access</span>
+                            <span class="feature-tag">Research Support</span>
+                        </div>
+                        <div class="card-actions">
+                            <button class="action-btn">
+                                <span>Access</span>
+                                <i class="fas fa-arrow-right"></i>
+                            </button>
+                        </div>
+                    </div>
+                    <div class="card-overlay"></div>
+                </div>
 
-        .success-message.show {
-            display: block;
-            animation: slideDown 0.3s ease;
-        }
-
-        @keyframes slideDown {
-            from { transform: translateY(-100%); opacity: 0; }
-            to { transform: translateY(0); opacity: 1; }
-        }
-    </style>
-</head>
-<body class="waldorf-theme-dark">
-            <!-- Theme Toggle -->
-    <button class="theme-toggle" onclick="toggleTheme()" title="Toggle Theme">
-        <i class="fas fa-moon" id="theme-icon"></i>
-            </button>
-
-    <!-- Hero Section -->
-    <section class="hero-section">
-        <div class="hero-content">
-            <h1 class="hero-title">🎓 Waldorf University</h1>
-            <p class="hero-subtitle">Unified Campus Management Portal</p>
-            <p style="opacity: 0.8;">Your gateway to academic excellence and campus life</p>
+                <!-- Information Technology -->
+                <div class="department-card" data-department="it" onclick="navigateToDepartment('it')">
+                    <div class="card-content">
+                        <div class="card-icon">
+                            <i class="fas fa-laptop-code"></i>
+                        </div>
+                        <div class="card-info">
+                            <h3>Information Technology</h3>
+                            <p>IT support, system administration, and technology infrastructure</p>
+                        </div>
+                        <div class="card-features">
+                            <span class="feature-tag">IT Support</span>
+                            <span class="feature-tag">System Admin</span>
+                            <span class="feature-tag">Infrastructure</span>
+                        </div>
+                        <div class="card-actions">
+                            <button class="action-btn">
+                                <span>Access</span>
+                                <i class="fas fa-arrow-right"></i>
+                            </button>
+                        </div>
+                    </div>
+                    <div class="card-overlay"></div>
+                </div>
+            </div>
         </div>
     </section>
 
-    <!-- Main Content -->
-    <main class="waldorf-container">
-        <!-- Quick Stats -->
-        <div class="stats-grid">
-            <div class="stat-card">
-                <span class="stat-number">{{ student_count or 5 }}</span>
-                <span class="stat-label">Students</span>
+    <!-- Quick Access Section -->
+    <section class="quick-access-section">
+        <div class="container">
+            <div class="section-header">
+                <h2 class="section-title">Quick Access</h2>
+                <p class="section-subtitle">Essential tools and utilities</p>
             </div>
-            <div class="stat-card">
-                <span class="stat-number">{{ faculty_count or 5 }}</span>
-                <span class="stat-label">Faculty</span>
-            </div>
-            <div class="stat-card">
-                <span class="stat-number">6</span>
-                <span class="stat-label">Courses</span>
-            </div>
-            <div class="stat-card">
-                <span class="stat-number">8</span>
-                <span class="stat-label">Departments</span>
-            </div>
-        </div>
-
-        <!-- User Type Selection -->
-        <section style="margin: 4rem 0;">
-            <h2 style="text-align: center; margin-bottom: 3rem; font-size: 2.5rem; color: var(--text-primary);">
-                Choose Your Portal
-            </h2>
             
-            <div class="user-type-grid">
-                <!-- Student Portal -->
-                <div class="user-type-card" onclick="openModal('studentModal')">
-                    <div class="user-icon">
-                        <i class="fas fa-user-graduate"></i>
+            <div class="quick-access-grid">
+                <div class="quick-card" data-tool="analytics" onclick="navigateToTool('analytics')">
+                    <div class="quick-icon">
+                        <i class="fas fa-chart-line"></i>
                     </div>
-                    <h3 style="margin-bottom: 1rem; color: var(--text-primary);">Student Portal</h3>
-                    <p style="color: var(--text-secondary); margin-bottom: 1.5rem;">
-                        Access your academic records, courses, grades, and campus resources
-                    </p>
-                    <div style="font-size: 0.9rem; color: var(--text-secondary);">
-                        <i class="fas fa-check-circle" style="color: var(--secondary);"></i> Course Management<br>
-                        <i class="fas fa-check-circle" style="color: var(--secondary);"></i> Grade Reports<br>
-                        <i class="fas fa-check-circle" style="color: var(--secondary);"></i> Payment Portal
+                    <div class="quick-content">
+                        <h4>Analytics</h4>
+                        <p>View system analytics and reports</p>
+                        <button class="quick-btn">
+                            <span>View</span>
+                            <i class="fas fa-external-link-alt"></i>
+                        </button>
                     </div>
                 </div>
 
-                <!-- Faculty Portal -->
-                <div class="user-type-card" onclick="openModal('facultyModal')">
-                    <div class="user-icon">
-                        <i class="fas fa-chalkboard-teacher"></i>
+                <div class="quick-card" data-tool="settings" onclick="navigateToTool('settings')">
+                    <div class="quick-icon">
+                        <i class="fas fa-cog"></i>
                     </div>
-                    <h3 style="margin-bottom: 1rem; color: var(--text-primary);">Faculty Portal</h3>
-                    <p style="color: var(--text-secondary); margin-bottom: 1.5rem;">
-                        Manage courses, student records, grades, and academic resources
-                    </p>
-                    <div style="font-size: 0.9rem; color: var(--text-secondary);">
-                        <i class="fas fa-check-circle" style="color: var(--secondary);"></i> Course Creation<br>
-                        <i class="fas fa-check-circle" style="color: var(--secondary);"></i> Gradebook<br>
-                        <i class="fas fa-check-circle" style="color: var(--secondary);"></i> Analytics
+                    <div class="quick-content">
+                        <h4>Settings</h4>
+                        <p>System configuration and preferences</p>
+                        <button class="quick-btn">
+                            <span>Configure</span>
+                            <i class="fas fa-external-link-alt"></i>
+                        </button>
                     </div>
                 </div>
 
-                <!-- Admissions Portal -->
-                <div class="user-type-card" onclick="openModal('admissionsModal')">
-                    <div class="user-icon">
-                        <i class="fas fa-user-plus"></i>
+                <div class="quick-card" data-tool="help" onclick="navigateToTool('help')">
+                    <div class="quick-icon">
+                        <i class="fas fa-question-circle"></i>
                     </div>
-                    <h3 style="margin-bottom: 1rem; color: var(--text-primary);">Admissions</h3>
-                    <p style="color: var(--text-secondary); margin-bottom: 1.5rem;">
-                        Process applications, manage admissions, and recruit students
-                    </p>
-                    <div style="font-size: 0.9rem; color: var(--text-secondary);">
-                        <i class="fas fa-check-circle" style="color: var(--secondary);"></i> Application Review<br>
-                        <i class="fas fa-check-circle" style="color: var(--secondary);"></i> Decision Management<br>
-                        <i class="fas fa-check-circle" style="color: var(--secondary);"></i> Recruitment Tools
+                    <div class="quick-content">
+                        <h4>Help</h4>
+                        <p>Documentation and support</p>
+                        <button class="quick-btn">
+                            <span>Get Help</span>
+                            <i class="fas fa-external-link-alt"></i>
+                        </button>
                     </div>
                 </div>
 
-                <!-- Registrar Portal -->
-                <div class="user-type-card" onclick="openModal('registrarModal')">
-                    <div class="user-icon">
-                        <i class="fas fa-clipboard-list"></i>
+                <div class="quick-card" data-tool="notifications" onclick="navigateToTool('notifications')">
+                    <div class="quick-icon">
+                        <i class="fas fa-bell"></i>
                     </div>
-                    <h3 style="margin-bottom: 1rem; color: var(--text-primary);">Registrar</h3>
-                    <p style="color: var(--text-secondary); margin-bottom: 1.5rem;">
-                        Manage student records, transcripts, and academic administration
-                    </p>
-                    <div style="font-size: 0.9rem; color: var(--text-secondary);">
-                        <i class="fas fa-check-circle" style="color: var(--secondary);"></i> Record Management<br>
-                        <i class="fas fa-check-circle" style="color: var(--secondary);"></i> Transcript Processing<br>
-                        <i class="fas fa-check-circle" style="color: var(--secondary);"></i> Degree Audits
-                    </div>
-                </div>
-
-                <!-- Finance Portal -->
-                <div class="user-type-card" onclick="openModal('financeModal')">
-                    <div class="user-icon">
-                        <i class="fas fa-dollar-sign"></i>
-                    </div>
-                    <h3 style="margin-bottom: 1rem; color: var(--text-primary);">Finance</h3>
-                    <p style="color: var(--text-secondary); margin-bottom: 1.5rem;">
-                        Manage billing, payments, scholarships, and financial operations
-                    </p>
-                    <div style="font-size: 0.9rem; color: var(--text-secondary);">
-                        <i class="fas fa-check-circle" style="color: var(--secondary);"></i> Payment Processing<br>
-                        <i class="fas fa-check-circle" style="color: var(--secondary);"></i> Financial Reports<br>
-                        <i class="fas fa-check-circle" style="color: var(--secondary);"></i> Scholarship Management
-                    </div>
-                </div>
-
-                <!-- Library Portal -->
-                <div class="user-type-card" onclick="openModal('libraryModal')">
-                    <div class="user-icon">
-                        <i class="fas fa-book"></i>
-                    </div>
-                    <h3 style="margin-bottom: 1rem; color: var(--text-primary);">Library</h3>
-                    <p style="color: var(--text-secondary); margin-bottom: 1.5rem;">
-                        Manage library resources, catalog, and digital collections
-                    </p>
-                    <div style="font-size: 0.9rem; color: var(--text-secondary);">
-                        <i class="fas fa-check-circle" style="color: var(--secondary);"></i> Resource Management<br>
-                        <i class="fas fa-check-circle" style="color: var(--secondary);"></i> Digital Collections<br>
-                        <i class="fas fa-check-circle" style="color: var(--secondary);"></i> Research Support
-                    </div>
-                </div>
-
-                <!-- HR Portal -->
-                <div class="user-type-card" onclick="openModal('hrModal')">
-                    <div class="user-icon">
-                        <i class="fas fa-users"></i>
-                    </div>
-                    <h3 style="margin-bottom: 1rem; color: var(--text-primary);">Human Resources</h3>
-                    <p style="color: var(--text-secondary); margin-bottom: 1.5rem;">
-                        Manage employee records, benefits, and organizational operations
-                    </p>
-                    <div style="font-size: 0.9rem; color: var(--text-secondary);">
-                        <i class="fas fa-check-circle" style="color: var(--secondary);"></i> Employee Management<br>
-                        <i class="fas fa-check-circle" style="color: var(--secondary);"></i> Benefits Administration<br>
-                        <i class="fas fa-check-circle" style="color: var(--secondary);"></i> Payroll Processing
-                    </div>
-                </div>
-
-                <!-- Campus Services Portal -->
-                <div class="user-type-card" onclick="openModal('campusModal')">
-                    <div class="user-icon">
-                        <i class="fas fa-building"></i>
-                    </div>
-                    <h3 style="margin-bottom: 1rem; color: var(--text-primary);">Campus Services</h3>
-                    <p style="color: var(--text-secondary); margin-bottom: 1.5rem;">
-                        Manage facilities, security, maintenance, and campus operations
-                    </p>
-                    <div style="font-size: 0.9rem; color: var(--text-secondary);">
-                        <i class="fas fa-check-circle" style="color: var(--secondary);"></i> Facility Management<br>
-                        <i class="fas fa-check-circle" style="color: var(--secondary);"></i> Security Operations<br>
-                        <i class="fas fa-check-circle" style="color: var(--secondary);"></i> Maintenance Tracking
+                    <div class="quick-content">
+                        <h4>Notifications</h4>
+                        <p>View system notifications</p>
+                        <button class="quick-btn">
+                            <span>View</span>
+                            <i class="fas fa-external-link-alt"></i>
+                        </button>
                     </div>
                 </div>
             </div>
-        </section>
+        </div>
+    </section>
+</div>
+{% endblock %}
 
-        <!-- System Information (if admin) -->
-        {% if is_admin %}
-        <section class="modern-card" style="margin-top: 3rem;">
-            <h3 style="color: var(--text-primary); margin-bottom: 1rem;">
-                <i class="fas fa-cog"></i> System Information
-            </h3>
-            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1rem;">
-                <div>
-                    <strong>Operating System:</strong><br>
-                    <span style="color: var(--text-secondary);">{{ system_info.os }}</span>
-                </div>
-                <div>
-                    <strong>Current User:</strong><br>
-                    <span style="color: var(--text-secondary);">{{ system_info.user }}</span>
-                </div>
-                <div>
-                    <strong>Python Version:</strong><br>
-                    <span style="color: var(--text-secondary);">{{ system_info.python_version }}</span>
-                </div>
-                <div>
-                    <strong>Admin Status:</strong><br>
-                    <span style="color: {% if is_admin %}var(--secondary){% else %}var(--text-secondary){% endif %};">
-                        {{ system_info.admin_status }}
-                    </span>
-                </div>
-            </div>
-        </section>
-        {% endif %}
-    </main>
-
-    <!-- Login Modals -->
+{% block styles %}
+<style>
+/* Dark Theme CSS Variables */
+:root {
+    --primary-color: #667eea;
+    --secondary-color: #764ba2;
+    --accent-color: #f093fb;
+    --success-color: #4facfe;
+    --warning-color: #43e97b;
+    --danger-color: #fa709a;
     
-    <!-- Student Login Modal -->
-    <div id="studentModal" class="modal">
-        <div class="modal-content">
-            <div class="modal-header">
-                <span class="close" onclick="closeModal('studentModal')">&times;</span>
-                <h2><i class="fas fa-user-graduate"></i> Student Login</h2>
-                <p>Access your academic portal</p>
-            </div>
-            <div class="modal-body">
-                <form method="POST" action="/">
-                    <div class="form-group">
-                        <label class="form-label">Student ID</label>
-                        <div style="position: relative;">
-                            <i class="fas fa-user form-icon"></i>
-                            <input type="text" name="student_id" class="form-input" placeholder="Enter your student ID" required>
-                        </div>
-                    </div>
-                    <div class="form-group">
-                        <label class="form-label">Password</label>
-                        <div style="position: relative;">
-                            <i class="fas fa-lock form-icon"></i>
-                            <input type="password" name="password" class="form-input" placeholder="Enter your password" required>
-                        </div>
-                    </div>
-                    <button type="submit" class="btn-modern">
-                        <i class="fas fa-sign-in-alt"></i> Login to Student Portal
-                    </button>
-                </form>
-                <div style="margin-top: 1rem; text-align: center; font-size: 0.9rem; color: var(--text-secondary);">
-                    <strong>Demo Credentials:</strong><br>
-                    alice123 / student123<br>
-                    bob456 / student456
-                </div>
-            </div>
-        </div>
-    </div>
-
-    <!-- Faculty Login Modal -->
-    <div id="facultyModal" class="modal">
-        <div class="modal-content">
-            <div class="modal-header">
-                <span class="close" onclick="closeModal('facultyModal')">&times;</span>
-                <h2><i class="fas fa-chalkboard-teacher"></i> Faculty Login</h2>
-                <p>Access your teaching portal</p>
-            </div>
-            <div class="modal-body">
-                <form method="POST" action="/faculty_login">
-                    <div class="form-group">
-                        <label class="form-label">Faculty ID</label>
-                        <div style="position: relative;">
-                            <i class="fas fa-id-badge form-icon"></i>
-                            <input type="text" name="faculty_id" class="form-input" placeholder="Enter your faculty ID" required>
-                        </div>
-                    </div>
-                    <div class="form-group">
-                        <label class="form-label">Password</label>
-                        <div style="position: relative;">
-                            <i class="fas fa-lock form-icon"></i>
-                            <input type="password" name="password" class="form-input" placeholder="Enter your password" required>
-                        </div>
-                    </div>
-                    <button type="submit" class="btn-modern btn-secondary">
-                        <i class="fas fa-sign-in-alt"></i> Login to Faculty Portal
-                    </button>
-                </form>
-                <div style="margin-top: 1rem; text-align: center; font-size: 0.9rem; color: var(--text-secondary);">
-                    <strong>Demo Credentials:</strong><br>
-                    prof001 / faculty123<br>
-                    prof002 / faculty456
-                </div>
-            </div>
-        </div>
-    </div>
-
-    <!-- Admissions Login Modal -->
-    <div id="admissionsModal" class="modal">
-        <div class="modal-content">
-            <div class="modal-header">
-                <span class="close" onclick="closeModal('admissionsModal')">&times;</span>
-                <h2><i class="fas fa-user-plus"></i> Admissions Login</h2>
-                <p>Access admissions management</p>
-            </div>
-            <div class="modal-body">
-                <form method="POST" action="/admissions_login">
-                    <div class="form-group">
-                        <label class="form-label">Admissions ID</label>
-                        <div style="position: relative;">
-                            <i class="fas fa-id-card form-icon"></i>
-                            <input type="text" name="admissions_id" class="form-input" placeholder="Enter your admissions ID" required>
-                        </div>
-                    </div>
-                    <div class="form-group">
-                        <label class="form-label">Password</label>
-                        <div style="position: relative;">
-                            <i class="fas fa-lock form-icon"></i>
-                            <input type="password" name="password" class="form-input" placeholder="Enter your password" required>
-                        </div>
-                    </div>
-                    <button type="submit" class="btn-modern btn-accent">
-                        <i class="fas fa-sign-in-alt"></i> Login to Admissions
-                    </button>
-                </form>
-                <div style="margin-top: 1rem; text-align: center; font-size: 0.9rem; color: var(--text-secondary);">
-                    <strong>Demo Credentials:</strong><br>
-                    ADM001 / admin123<br>
-                    ADM002 / staff456
-                </div>
-            </div>
-        </div>
-    </div>
-
-    <!-- Registrar Login Modal -->
-    <div id="registrarModal" class="modal">
-        <div class="modal-content">
-            <div class="modal-header">
-                <span class="close" onclick="closeModal('registrarModal')">&times;</span>
-                <h2><i class="fas fa-clipboard-list"></i> Registrar Login</h2>
-                <p>Access registrar services</p>
-            </div>
-            <div class="modal-body">
-                <form method="POST" action="/registrar_login">
-                    <div class="form-group">
-                        <label class="form-label">Registrar ID</label>
-                        <div style="position: relative;">
-                            <i class="fas fa-clipboard form-icon"></i>
-                            <input type="text" name="registrar_id" class="form-input" placeholder="Enter your registrar ID" required>
-                        </div>
-                    </div>
-                    <div class="form-group">
-                        <label class="form-label">Password</label>
-                        <div style="position: relative;">
-                            <i class="fas fa-lock form-icon"></i>
-                            <input type="password" name="password" class="form-input" placeholder="Enter your password" required>
-                        </div>
-                    </div>
-                    <button type="submit" class="btn-modern">
-                        <i class="fas fa-sign-in-alt"></i> Login to Registrar
-                    </button>
-                </form>
-                <div style="margin-top: 1rem; text-align: center; font-size: 0.9rem; color: var(--text-secondary);">
-                    <strong>Demo Credentials:</strong><br>
-                    REG001 / registrar123<br>
-                    REG002 / records456
-                </div>
-            </div>
-        </div>
-    </div>
-
-    <!-- Finance Login Modal -->
-    <div id="financeModal" class="modal">
-        <div class="modal-content">
-            <div class="modal-header">
-                <span class="close" onclick="closeModal('financeModal')">&times;</span>
-                <h2><i class="fas fa-dollar-sign"></i> Finance Login</h2>
-                <p>Access financial management</p>
-            </div>
-            <div class="modal-body">
-                <form method="POST" action="/finance_login">
-                    <div class="form-group">
-                        <label class="form-label">Finance ID</label>
-                        <div style="position: relative;">
-                            <i class="fas fa-calculator form-icon"></i>
-                            <input type="text" name="finance_id" class="form-input" placeholder="Enter your finance ID" required>
-                        </div>
-                    </div>
-                    <div class="form-group">
-                        <label class="form-label">Password</label>
-                        <div style="position: relative;">
-                            <i class="fas fa-lock form-icon"></i>
-                            <input type="password" name="password" class="form-input" placeholder="Enter your password" required>
-                        </div>
-                    </div>
-                    <button type="submit" class="btn-modern btn-secondary">
-                        <i class="fas fa-sign-in-alt"></i> Login to Finance
-                    </button>
-                </form>
-                <div style="margin-top: 1rem; text-align: center; font-size: 0.9rem; color: var(--text-secondary);">
-                    <strong>Demo Credentials:</strong><br>
-                    FIN001 / finance123<br>
-                    FIN002 / bursar456
-                </div>
-            </div>
-        </div>
-    </div>
-
-    <!-- Library Login Modal -->
-    <div id="libraryModal" class="modal">
-        <div class="modal-content">
-            <div class="modal-header">
-                <span class="close" onclick="closeModal('libraryModal')">&times;</span>
-                <h2><i class="fas fa-book"></i> Library Login</h2>
-                <p>Access library management</p>
-            </div>
-            <div class="modal-body">
-                <form method="POST" action="/library_login">
-                    <div class="form-group">
-                        <label class="form-label">Library ID</label>
-                        <div style="position: relative;">
-                            <i class="fas fa-books form-icon"></i>
-                            <input type="text" name="library_id" class="form-input" placeholder="Enter your library ID" required>
-                        </div>
-                    </div>
-                    <div class="form-group">
-                        <label class="form-label">Password</label>
-                        <div style="position: relative;">
-                            <i class="fas fa-lock form-icon"></i>
-                            <input type="password" name="password" class="form-input" placeholder="Enter your password" required>
-                        </div>
-                    </div>
-                    <button type="submit" class="btn-modern btn-accent">
-                        <i class="fas fa-sign-in-alt"></i> Login to Library
-                    </button>
-                </form>
-                <div style="margin-top: 1rem; text-align: center; font-size: 0.9rem; color: var(--text-secondary);">
-                    <strong>Demo Credentials:</strong><br>
-                    LIB001 / library123<br>
-                    LIB002 / books456
-                </div>
-            </div>
-        </div>
-    </div>
-
-    <!-- HR Login Modal -->
-    <div id="hrModal" class="modal">
-        <div class="modal-content">
-            <div class="modal-header">
-                <span class="close" onclick="closeModal('hrModal')">&times;</span>
-                <h2><i class="fas fa-users"></i> HR Login</h2>
-                <p>Access human resources</p>
-            </div>
-            <div class="modal-body">
-                <form method="POST" action="/hr_login">
-                    <div class="form-group">
-                        <label class="form-label">HR ID</label>
-                        <div style="position: relative;">
-                            <i class="fas fa-user-tie form-icon"></i>
-                            <input type="text" name="hr_id" class="form-input" placeholder="Enter your HR ID" required>
-                        </div>
-                    </div>
-                    <div class="form-group">
-                        <label class="form-label">Password</label>
-                        <div style="position: relative;">
-                            <i class="fas fa-lock form-icon"></i>
-                            <input type="password" name="password" class="form-input" placeholder="Enter your password" required>
-                        </div>
-                    </div>
-                    <button type="submit" class="btn-modern">
-                        <i class="fas fa-sign-in-alt"></i> Login to HR Portal
-                    </button>
-                </form>
-                <div style="margin-top: 1rem; text-align: center; font-size: 0.9rem; color: var(--text-secondary);">
-                    <strong>Demo Credentials:</strong><br>
-                    HR001 / human123<br>
-                    HR002 / resources456
-                </div>
-                </div>
-            </div>
-        </div>
-
-    <!-- Campus Services Login Modal -->
-    <div id="campusModal" class="modal">
-        <div class="modal-content">
-            <div class="modal-header">
-                <span class="close" onclick="closeModal('campusModal')">&times;</span>
-                <h2><i class="fas fa-building"></i> Campus Services Login</h2>
-                <p>Access campus operations</p>
-            </div>
-            <div class="modal-body">
-                <form method="POST" action="/campus_services_login">
-                    <div class="form-group">
-                        <label class="form-label">Campus Services ID</label>
-                        <div style="position: relative;">
-                            <i class="fas fa-hard-hat form-icon"></i>
-                            <input type="text" name="campus_id" class="form-input" placeholder="Enter your campus services ID" required>
-                        </div>
-                    </div>
-                    <div class="form-group">
-                        <label class="form-label">Password</label>
-                        <div style="position: relative;">
-                            <i class="fas fa-lock form-icon"></i>
-                            <input type="password" name="password" class="form-input" placeholder="Enter your password" required>
-                        </div>
-                    </div>
-                    <button type="submit" class="btn-modern btn-secondary">
-                        <i class="fas fa-sign-in-alt"></i> Login to Campus Services
-                    </button>
-                </form>
-                <div style="margin-top: 1rem; text-align: center; font-size: 0.9rem; color: var(--text-secondary);">
-                    <strong>Demo Credentials:</strong><br>
-                    CS001 / campus123<br>
-                    CS002 / services456
-                </div>
-            </div>
-        </div>
-    </div>
-
-    <!-- Toast Container -->
-    <div id="toast-container" class="toast-container"></div>
-
-    <!-- Scripts -->
-    <script src="/static/js/waldorf-ui-framework.js"></script>
+    /* Dark theme colors */
+    --bg-primary: #0a0a0a;
+    --bg-secondary: #1a1a1a;
+    --bg-tertiary: #2a2a2a;
+    --bg-card: #1e1e1e;
+    --bg-overlay: rgba(0, 0, 0, 0.8);
     
-    <script>
-        // Modal Management
-        function openModal(modalId) {
-            const modal = document.getElementById(modalId);
-            modal.style.display = 'block';
-            setTimeout(() => modal.classList.add('show'), 10);
+    --text-primary: #ffffff;
+    --text-secondary: #b0b0b0;
+    --text-muted: #808080;
+    
+    --border-color: #333333;
+    --border-hover: #444444;
+    
+    --shadow-sm: 0 2px 4px rgba(0,0,0,0.3);
+    --shadow-md: 0 4px 8px rgba(0,0,0,0.4);
+    --shadow-lg: 0 8px 16px rgba(0,0,0,0.5);
+    --shadow-xl: 0 12px 24px rgba(0,0,0,0.6);
+    
+    --gradient-primary: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    --gradient-success: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+    --gradient-warning: linear-gradient(135deg, #43e97b 0%, #38f9d7 100%);
+    --gradient-danger: linear-gradient(135deg, #fa709a 0%, #fee140 100%);
+    
+    --border-radius: 12px;
+    --border-radius-lg: 20px;
+    --transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+/* Reset and Base Styles */
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    line-height: 1.6;
+    color: var(--text-primary);
+    background: var(--bg-primary);
+    overflow-x: hidden;
+}
+
+/* Dark Dashboard Container */
+.dark-dashboard {
+    min-height: 100vh;
+    position: relative;
+    background: var(--bg-primary);
+}
+
+/* Animated Background */
+.animated-background {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    z-index: 1;
+    overflow: hidden;
+}
+
+.floating-shapes {
+    position: absolute;
+    width: 100%;
+    height: 100%;
+}
+
+.shape {
+    position: absolute;
+    background: rgba(102, 126, 234, 0.1);
+    border-radius: 50%;
+    animation: float 6s ease-in-out infinite;
+}
+
+.shape-1 {
+    width: 80px;
+    height: 80px;
+    top: 20%;
+    left: 10%;
+    animation-delay: 0s;
+}
+
+.shape-2 {
+    width: 120px;
+    height: 120px;
+    top: 60%;
+    right: 10%;
+    animation-delay: 2s;
+}
+
+.shape-3 {
+    width: 60px;
+    height: 60px;
+    top: 40%;
+    left: 50%;
+    animation-delay: 4s;
+}
+
+.shape-4 {
+    width: 100px;
+    height: 100px;
+    bottom: 20%;
+    left: 20%;
+    animation-delay: 1s;
+}
+
+@keyframes float {
+    0%, 100% { transform: translateY(0px) rotate(0deg); }
+    50% { transform: translateY(-20px) rotate(180deg); }
+}
+
+/* Header Section */
+.dashboard-header {
+    position: relative;
+    z-index: 10;
+    padding: 2rem 0;
+    background: rgba(26, 26, 26, 0.9);
+    backdrop-filter: blur(20px);
+    border-bottom: 1px solid var(--border-color);
+}
+
+.header-content {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 2rem;
+}
+
+.logo-section {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+}
+
+.logo-icon {
+    width: 60px;
+    height: 60px;
+    background: var(--gradient-primary);
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: var(--shadow-lg);
+}
+
+.logo-icon i {
+    font-size: 2rem;
+    color: var(--text-primary);
+}
+
+.logo-text {
+    color: var(--text-primary);
+}
+
+.main-title {
+    font-size: 2.5rem;
+    font-weight: 700;
+    margin: 0;
+    text-shadow: 0 2px 4px rgba(0,0,0,0.3);
+}
+
+.subtitle {
+    font-size: 1.1rem;
+    opacity: 0.9;
+    margin: 0;
+}
+
+.header-stats {
+    display: flex;
+    gap: 2rem;
+}
+
+.stat-item {
+    text-align: center;
+    color: var(--text-primary);
+}
+
+.stat-number {
+    display: block;
+    font-size: 2rem;
+    font-weight: 700;
+    margin-bottom: 0.5rem;
+}
+
+.stat-label {
+    font-size: 0.9rem;
+    opacity: 0.8;
+}
+
+.theme-toggle {
+    display: flex;
+    align-items: center;
+}
+
+.theme-btn {
+    background: var(--bg-card);
+    border: 1px solid var(--border-color);
+    color: var(--text-primary);
+    width: 50px;
+    height: 50px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: var(--transition);
+}
+
+.theme-btn:hover {
+    background: var(--bg-tertiary);
+    border-color: var(--border-hover);
+    transform: scale(1.1);
+}
+
+/* Login Section */
+.login-section {
+    position: relative;
+    z-index: 10;
+    padding: 4rem 0;
+}
+
+.login-container {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    min-height: 60vh;
+}
+
+.login-card {
+    background: var(--bg-card);
+    border-radius: var(--border-radius-lg);
+    padding: 3rem;
+    box-shadow: var(--shadow-xl);
+    width: 100%;
+    max-width: 400px;
+    position: relative;
+    overflow: hidden;
+    border: 1px solid var(--border-color);
+}
+
+.login-card::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 4px;
+    background: var(--gradient-primary);
+}
+
+.login-header {
+    text-align: center;
+    margin-bottom: 2rem;
+}
+
+.login-icon {
+    width: 80px;
+    height: 80px;
+    background: var(--gradient-primary);
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin: 0 auto 1rem;
+}
+
+.login-icon i {
+    font-size: 2.5rem;
+    color: var(--text-primary);
+}
+
+.login-header h2 {
+    font-size: 1.8rem;
+    font-weight: 600;
+    color: var(--text-primary);
+    margin-bottom: 0.5rem;
+}
+
+.login-header p {
+    color: var(--text-secondary);
+    font-size: 1rem;
+}
+
+.login-form {
+    display: flex;
+    flex-direction: column;
+    gap: 1.5rem;
+}
+
+.form-group {
+    position: relative;
+}
+
+.input-wrapper {
+    position: relative;
+    display: flex;
+    align-items: center;
+}
+
+.input-icon {
+    position: absolute;
+    left: 1rem;
+    color: var(--text-muted);
+    z-index: 2;
+    transition: var(--transition);
+}
+
+.form-input {
+    width: 100%;
+    padding: 1rem 1rem 1rem 3rem;
+    border: 2px solid var(--border-color);
+    border-radius: var(--border-radius);
+    font-size: 1rem;
+    background: var(--bg-secondary);
+    color: var(--text-primary);
+    transition: var(--transition);
+}
+
+.form-input:focus {
+    outline: none;
+    border-color: var(--primary-color);
+    box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+}
+
+.form-input:focus + .input-icon {
+    color: var(--primary-color);
+}
+
+.form-input::placeholder {
+    color: var(--text-muted);
+}
+
+.input-line {
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    width: 0;
+    height: 2px;
+    background: var(--gradient-primary);
+    transition: var(--transition);
+}
+
+.form-input:focus ~ .input-line {
+    width: 100%;
+}
+
+.login-btn {
+    background: var(--gradient-primary);
+    color: var(--text-primary);
+    border: none;
+    padding: 1rem 2rem;
+    border-radius: var(--border-radius);
+    font-size: 1rem;
+    font-weight: 600;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    transition: var(--transition);
+    position: relative;
+    overflow: hidden;
+}
+
+.login-btn::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: -100%;
+    width: 100%;
+    height: 100%;
+    background: linear-gradient(90deg, transparent, rgba(255,255,255,0.2), transparent);
+    transition: left 0.5s;
+}
+
+.login-btn:hover::before {
+    left: 100%;
+}
+
+.login-btn:hover {
+    transform: translateY(-2px);
+    box-shadow: var(--shadow-lg);
+}
+
+.btn-text {
+    z-index: 1;
+    position: relative;
+}
+
+.btn-icon {
+    z-index: 1;
+    position: relative;
+    transition: var(--transition);
+}
+
+.login-btn:hover .btn-icon {
+    transform: translateX(4px);
+}
+
+.sso-section {
+    margin-top: 1.5rem;
+}
+
+.divider {
+    text-align: center;
+    position: relative;
+    margin: 1.5rem 0;
+}
+
+.divider::before {
+    content: '';
+    position: absolute;
+    top: 50%;
+    left: 0;
+    right: 0;
+    height: 1px;
+    background: var(--border-color);
+}
+
+.divider span {
+    background: var(--bg-card);
+    padding: 0 1rem;
+    color: var(--text-secondary);
+    font-size: 0.9rem;
+}
+
+.sso-btn {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    width: 100%;
+    padding: 0.75rem 1rem;
+    border: 2px solid var(--border-color);
+    border-radius: var(--border-radius);
+    color: var(--text-secondary);
+    text-decoration: none;
+    font-weight: 500;
+    transition: var(--transition);
+    background: var(--bg-secondary);
+}
+
+.sso-btn:hover {
+    border-color: var(--primary-color);
+    color: var(--primary-color);
+    background: rgba(102, 126, 234, 0.05);
+}
+
+/* Departments Section */
+.departments-section {
+    position: relative;
+    z-index: 10;
+    padding: 4rem 0;
+    background: var(--bg-secondary);
+}
+
+.section-header {
+    text-align: center;
+    margin-bottom: 3rem;
+}
+
+.section-title {
+    font-size: 2.5rem;
+    font-weight: 700;
+    color: var(--text-primary);
+    margin-bottom: 1rem;
+    position: relative;
+}
+
+.section-title::after {
+    content: '';
+    position: absolute;
+    bottom: -10px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 60px;
+    height: 4px;
+    background: var(--gradient-primary);
+    border-radius: 2px;
+}
+
+.section-subtitle {
+    font-size: 1.1rem;
+    color: var(--text-secondary);
+    max-width: 600px;
+    margin: 0 auto;
+}
+
+.departments-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+    gap: 2rem;
+    margin-top: 2rem;
+}
+
+.department-card {
+    background: var(--bg-card);
+    border-radius: var(--border-radius-lg);
+    padding: 2rem;
+    box-shadow: var(--shadow-md);
+    transition: var(--transition);
+    position: relative;
+    overflow: hidden;
+    cursor: pointer;
+    border: 1px solid var(--border-color);
+}
+
+.department-card::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 4px;
+    background: var(--gradient-primary);
+    transform: scaleX(0);
+    transition: var(--transition);
+}
+
+.department-card:hover::before {
+    transform: scaleX(1);
+}
+
+.department-card:hover {
+    transform: translateY(-8px);
+    box-shadow: var(--shadow-xl);
+    border-color: var(--primary-color);
+}
+
+.card-content {
+    position: relative;
+    z-index: 2;
+}
+
+.card-icon {
+    width: 80px;
+    height: 80px;
+    background: var(--gradient-primary);
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-bottom: 1.5rem;
+    transition: var(--transition);
+}
+
+.department-card:hover .card-icon {
+    transform: scale(1.1) rotate(5deg);
+}
+
+.card-icon i {
+    font-size: 2rem;
+    color: var(--text-primary);
+}
+
+.card-info h3 {
+    font-size: 1.5rem;
+    font-weight: 600;
+    color: var(--text-primary);
+    margin-bottom: 0.75rem;
+}
+
+.card-info p {
+    color: var(--text-secondary);
+    line-height: 1.6;
+    margin-bottom: 1.5rem;
+}
+
+.card-features {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    margin-bottom: 1.5rem;
+}
+
+.feature-tag {
+    background: var(--bg-tertiary);
+    color: var(--text-secondary);
+    padding: 0.25rem 0.75rem;
+    border-radius: 20px;
+    font-size: 0.8rem;
+    font-weight: 500;
+    transition: var(--transition);
+}
+
+.department-card:hover .feature-tag {
+    background: var(--primary-color);
+    color: var(--text-primary);
+}
+
+.card-actions {
+    display: flex;
+    justify-content: flex-end;
+}
+
+.action-btn {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.75rem 1.5rem;
+    background: var(--gradient-primary);
+    color: var(--text-primary);
+    text-decoration: none;
+    border: none;
+    border-radius: var(--border-radius);
+    font-weight: 500;
+    transition: var(--transition);
+    position: relative;
+    overflow: hidden;
+    cursor: pointer;
+}
+
+.action-btn::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: -100%;
+    width: 100%;
+    height: 100%;
+    background: linear-gradient(90deg, transparent, rgba(255,255,255,0.2), transparent);
+    transition: left 0.5s;
+}
+
+.action-btn:hover::before {
+    left: 100%;
+}
+
+.action-btn:hover {
+    transform: translateX(4px);
+    box-shadow: var(--shadow-md);
+}
+
+.action-btn i {
+    transition: var(--transition);
+}
+
+.action-btn:hover i {
+    transform: translateX(4px);
+}
+
+/* Quick Access Section */
+.quick-access-section {
+    position: relative;
+    z-index: 10;
+    padding: 4rem 0;
+    background: var(--bg-primary);
+}
+
+.quick-access-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+    gap: 1.5rem;
+    margin-top: 2rem;
+}
+
+.quick-card {
+    background: var(--bg-card);
+    border-radius: var(--border-radius);
+    padding: 1.5rem;
+    box-shadow: var(--shadow-sm);
+    transition: var(--transition);
+    border: 1px solid var(--border-color);
+    position: relative;
+    overflow: hidden;
+    cursor: pointer;
+}
+
+.quick-card::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: var(--gradient-primary);
+    opacity: 0;
+    transition: var(--transition);
+    z-index: 1;
+}
+
+.quick-card:hover::before {
+    opacity: 0.05;
+}
+
+.quick-card:hover {
+    transform: translateY(-4px);
+    box-shadow: var(--shadow-lg);
+    border-color: var(--primary-color);
+}
+
+.quick-icon {
+    width: 60px;
+    height: 60px;
+    background: var(--gradient-primary);
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-bottom: 1rem;
+    transition: var(--transition);
+    position: relative;
+    z-index: 2;
+}
+
+.quick-card:hover .quick-icon {
+    transform: scale(1.1);
+}
+
+.quick-icon i {
+    font-size: 1.5rem;
+    color: var(--text-primary);
+}
+
+.quick-content {
+    position: relative;
+    z-index: 2;
+}
+
+.quick-content h4 {
+    font-size: 1.2rem;
+    font-weight: 600;
+    color: var(--text-primary);
+    margin-bottom: 0.5rem;
+}
+
+.quick-content p {
+    color: var(--text-secondary);
+    font-size: 0.9rem;
+    margin-bottom: 1rem;
+    line-height: 1.5;
+}
+
+.quick-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    color: var(--primary-color);
+    text-decoration: none;
+    font-weight: 500;
+    font-size: 0.9rem;
+    transition: var(--transition);
+    background: none;
+    border: none;
+    cursor: pointer;
+}
+
+.quick-btn:hover {
+    color: var(--secondary-color);
+    transform: translateX(4px);
+}
+
+.quick-btn i {
+    font-size: 0.8rem;
+    transition: var(--transition);
+}
+
+.quick-btn:hover i {
+    transform: translateX(2px);
+}
+
+/* Responsive Design */
+@media (max-width: 768px) {
+    .header-content {
+        flex-direction: column;
+        text-align: center;
+    }
+    
+    .header-stats {
+        justify-content: center;
+    }
+    
+    .main-title {
+        font-size: 2rem;
+    }
+    
+    .section-title {
+        font-size: 2rem;
+    }
+    
+    .departments-grid {
+        grid-template-columns: 1fr;
+    }
+    
+    .login-card {
+        margin: 0 1rem;
+        padding: 2rem;
+    }
+    
+    .quick-access-grid {
+        grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    }
+}
+
+@media (max-width: 480px) {
+    .header-stats {
+        flex-direction: column;
+        gap: 1rem;
+    }
+    
+    .departments-grid {
+        gap: 1rem;
+    }
+    
+    .department-card {
+        padding: 1.5rem;
+    }
+}
+
+/* Loading Animation */
+.loading {
+    opacity: 0;
+    transform: translateY(20px);
+}
+
+.loaded {
+    opacity: 1;
+    transform: translateY(0);
+    transition: opacity 0.6s ease, transform 0.6s ease;
+}
+
+/* Scroll Animations */
+.fade-in {
+    opacity: 0;
+    transform: translateY(30px);
+    transition: opacity 0.8s ease, transform 0.8s ease;
+}
+
+.fade-in.visible {
+    opacity: 1;
+    transform: translateY(0);
+}
+
+/* Custom Scrollbar */
+::-webkit-scrollbar {
+    width: 8px;
+}
+
+::-webkit-scrollbar-track {
+    background: var(--bg-secondary);
+}
+
+::-webkit-scrollbar-thumb {
+    background: var(--gradient-primary);
+    border-radius: 4px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+    background: var(--secondary-color);
+}
+</style>
+{% endblock %}
+
+{% block scripts %}
+<script>
+// Modern JavaScript with ES6+ features
+class DarkDashboard {
+    constructor() {
+        this.init();
+    }
+
+    init() {
+        this.loadFontAwesome();
+        this.animateStats();
+        this.initScrollAnimations();
+        this.initCardInteractions();
+        this.initLoadingAnimations();
+        this.initThemeToggle();
+    }
+
+    loadFontAwesome() {
+        if (typeof FontAwesome === 'undefined') {
+            const link = document.createElement('link');
+            link.rel = 'stylesheet';
+            link.href = 'https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css';
+            document.head.appendChild(link);
+        }
+    }
+
+    animateStats() {
+        const stats = document.querySelectorAll('.stat-number');
+        
+        const animateValue = (element, start, end, duration) => {
+            const startTime = performance.now();
             
-            // Close on outside click
-            modal.onclick = function(event) {
-                if (event.target === modal) {
-                    closeModal(modalId);
+            const updateValue = (currentTime) => {
+                const elapsed = currentTime - startTime;
+                const progress = Math.min(elapsed / duration, 1);
+                
+                const current = Math.floor(start + (end - start) * this.easeOutQuart(progress));
+                element.textContent = current.toLocaleString();
+                
+                if (progress < 1) {
+                    requestAnimationFrame(updateValue);
                 }
-            }
-        }
-
-        function closeModal(modalId) {
-            const modal = document.getElementById(modalId);
-            modal.classList.remove('show');
-            setTimeout(() => modal.style.display = 'none', 300);
-        }
-
-        // Keyboard navigation
-        document.addEventListener('keydown', function(event) {
-            if (event.key === 'Escape') {
-                const openModals = document.querySelectorAll('.modal.show');
-                openModals.forEach(modal => {
-                    closeModal(modal.id);
-                });
-            }
-        });
-
-        // Theme Management
-        function toggleTheme() {
-            const body = document.body;
-            const themeIcon = document.getElementById('theme-icon');
-            const currentTheme = body.classList.contains('waldorf-theme-dark') ? 'dark' : 'light';
-            const newTheme = currentTheme === 'dark' ? 'light' : 'dark';
-            
-            body.classList.remove(`waldorf-theme-${currentTheme}`);
-            body.classList.add(`waldorf-theme-${newTheme}`);
-            
-            // Update icon
-            themeIcon.className = newTheme === 'dark' ? 'fas fa-sun' : 'fas fa-moon';
-            
-            localStorage.setItem('waldorf-theme', newTheme);
-            showToast(`Switched to ${newTheme} mode!`, 'success');
-        }
-
-        // Enhanced Toast System
-        function showToast(message, type = 'info', duration = 3000) {
-            const container = document.getElementById('toast-container');
-            const toast = document.createElement('div');
-            toast.className = `waldorf-toast ${type}`;
-            
-            const iconMap = {
-                'success': 'fa-check-circle',
-                'error': 'fa-exclamation-circle',
-                'warning': 'fa-exclamation-triangle',
-                'info': 'fa-info-circle'
             };
             
-            toast.innerHTML = `
-                <i class="fas ${iconMap[type] || iconMap.info}"></i>
-                <span>${message}</span>
-            `;
-            
-            container.appendChild(toast);
-            
-            // Show animation
-            requestAnimationFrame(() => {
-                toast.classList.add('show');
+            requestAnimationFrame(updateValue);
+        };
+
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    const target = entry.target;
+                    const finalValue = parseInt(target.dataset.target);
+                    animateValue(target, 0, finalValue, 2000);
+                    observer.unobserve(target);
+                }
             });
+        }, { threshold: 0.5 });
 
-            // Auto dismiss
-            setTimeout(() => {
-                toast.classList.remove('show');
-                setTimeout(() => {
-                    if (container.contains(toast)) {
-                        container.removeChild(toast);
-                    }
-                }, 300);
-            }, duration);
-        }
+        stats.forEach(stat => observer.observe(stat));
+    }
 
-        // Form Enhancement
-        document.addEventListener('DOMContentLoaded', function() {
-            // Initialize theme from localStorage
-            const savedTheme = localStorage.getItem('waldorf-theme') || 'dark';
-            const body = document.body;
-            const themeIcon = document.getElementById('theme-icon');
-            
-            body.classList.remove('waldorf-theme-dark', 'waldorf-theme-light');
-            body.classList.add(`waldorf-theme-${savedTheme}`);
-            themeIcon.className = savedTheme === 'dark' ? 'fas fa-sun' : 'fas fa-moon';
+    easeOutQuart(t) {
+        return 1 - Math.pow(1 - t, 4);
+    }
 
-            // Enhanced form interactions
-            const forms = document.querySelectorAll('form');
-            forms.forEach(form => {
-                form.addEventListener('submit', function(e) {
-                    const submitBtn = form.querySelector('button[type="submit"]');
-                    if (submitBtn) {
-                        submitBtn.classList.add('loading');
-                        submitBtn.disabled = true;
-                        
-                        // Re-enable button after 3 seconds if form doesn't redirect
-                        setTimeout(() => {
-                            submitBtn.classList.remove('loading');
-                            submitBtn.disabled = false;
-                        }, 3000);
-                    }
-                });
+    initScrollAnimations() {
+        const elements = document.querySelectorAll('.department-card, .quick-card, .section-header');
+        
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.classList.add('fade-in', 'visible');
+                }
             });
-
-            // Input focus effects
-            const inputs = document.querySelectorAll('.form-input');
-            inputs.forEach(input => {
-                input.addEventListener('focus', function() {
-                    this.parentElement.style.transform = 'scale(1.02)';
-                });
-                
-                input.addEventListener('blur', function() {
-                    this.parentElement.style.transform = '';
-                });
-            });
-
-            // Card hover effects
-            const cards = document.querySelectorAll('.user-type-card');
-            cards.forEach(card => {
-                card.addEventListener('mouseenter', function() {
-                    this.style.transform = 'translateY(-8px) scale(1.02)';
-                });
-                
-                card.addEventListener('mouseleave', function() {
-                    this.style.transform = '';
-                });
-            });
-
-            // Smooth scrolling for any anchor links
-            document.querySelectorAll('a[href^="#"]').forEach(anchor => {
-                anchor.addEventListener('click', function (e) {
-                    e.preventDefault();
-                    const target = document.querySelector(this.getAttribute('href'));
-                    if (target) {
-                        target.scrollIntoView({
-                            behavior: 'smooth',
-                            block: 'start'
-                        });
-                    }
-                });
-            });
-
-            // Add entrance animations
-            const observer = new IntersectionObserver((entries) => {
-                entries.forEach(entry => {
-                    if (entry.isIntersecting) {
-                        entry.target.style.opacity = '1';
-                        entry.target.style.transform = 'translateY(0)';
-                    }
-                });
-            }, { threshold: 0.1 });
-
-            // Observe elements for animation
-            document.querySelectorAll('.user-type-card, .stat-card, .modern-card').forEach(el => {
-                el.style.opacity = '0';
-                el.style.transform = 'translateY(20px)';
-                el.style.transition = 'opacity 0.6s ease, transform 0.6s ease';
-                observer.observe(el);
-            });
-
-            // Welcome message
-            setTimeout(() => {
-                showToast('Welcome to Waldorf University Portal! 🎓', 'success', 4000);
-            }, 1000);
+        }, {
+            threshold: 0.1,
+            rootMargin: '0px 0px -50px 0px'
         });
 
-        // Handle flash messages from server
-        {% if get_flashed_messages() %}
-            {% for category, message in get_flashed_messages(with_categories=true) %}
-                setTimeout(() => {
-                    showToast('{{ message | safe }}', '{{ "error" if category == "error" else "success" }}');
-                }, 500);
-            {% endfor %}
-        {% endif %}
-    </script>
-</body>
-</html> 
+        elements.forEach(el => {
+            el.classList.add('fade-in');
+            observer.observe(el);
+        });
+    }
+
+    initCardInteractions() {
+        const cards = document.querySelectorAll('.department-card, .quick-card');
+        
+        cards.forEach(card => {
+            card.addEventListener('mouseenter', this.handleCardHover.bind(this));
+            card.addEventListener('mouseleave', this.handleCardLeave.bind(this));
+        });
+    }
+
+    handleCardHover(e) {
+        const card = e.currentTarget;
+        card.style.transform = 'translateY(-8px) scale(1.02)';
+        
+        // Add ripple effect
+        this.createRippleEffect(card, e);
+    }
+
+    handleCardLeave(e) {
+        const card = e.currentTarget;
+        card.style.transform = 'translateY(0) scale(1)';
+    }
+
+    createRippleEffect(card, event) {
+        const ripple = document.createElement('div');
+        const rect = card.getBoundingClientRect();
+        const size = Math.max(rect.width, rect.height);
+        const x = event.clientX - rect.left - size / 2;
+        const y = event.clientY - rect.top - size / 2;
+        
+        ripple.style.cssText = `
+            position: absolute;
+            width: ${size}px;
+            height: ${size}px;
+            left: ${x}px;
+            top: ${y}px;
+            background: radial-gradient(circle, rgba(102, 126, 234, 0.3) 0%, transparent 70%);
+            border-radius: 50%;
+            transform: scale(0);
+            animation: ripple 0.6s ease-out;
+            pointer-events: none;
+            z-index: 1;
+        `;
+        
+        card.appendChild(ripple);
+        
+        setTimeout(() => {
+            ripple.remove();
+        }, 600);
+    }
+
+    initLoadingAnimations() {
+        const elements = document.querySelectorAll('.department-card, .quick-card');
+        
+        elements.forEach((el, index) => {
+            el.style.opacity = '0';
+            el.style.transform = 'translateY(20px)';
+            
+            setTimeout(() => {
+                el.style.transition = 'opacity 0.6s ease, transform 0.6s ease';
+                el.style.opacity = '1';
+                el.style.transform = 'translateY(0)';
+            }, index * 100);
+        });
+    }
+
+    initThemeToggle() {
+        const themeBtn = document.getElementById('themeToggle');
+        if (themeBtn) {
+            themeBtn.addEventListener('click', () => {
+                document.body.classList.toggle('light-theme');
+                const icon = themeBtn.querySelector('i');
+                if (document.body.classList.contains('light-theme')) {
+                    icon.className = 'fas fa-sun';
+                } else {
+                    icon.className = 'fas fa-moon';
+                }
+            });
+        }
+    }
+}
+
+// Navigation functions
+function navigateToDepartment(department) {
+    const routes = {
+        'academic': '/academic/dashboard',
+        'student': '/student-affairs/dashboard',
+        'finance': '/finance/dashboard',
+        'hr': '/hr/dashboard',
+        'library': '/library/dashboard',
+        'it': '/it/dashboard'
+    };
+    
+    if (routes[department]) {
+        window.location.href = routes[department];
+    }
+}
+
+function navigateToTool(tool) {
+    const routes = {
+        'analytics': '/analytics',
+        'settings': '/settings',
+        'help': '/help',
+        'notifications': '/notifications'
+    };
+    
+    if (routes[tool]) {
+        window.location.href = routes[tool];
+    }
+}
+
+// Initialize when DOM is loaded
+document.addEventListener('DOMContentLoaded', () => {
+    new DarkDashboard();
+    
+    // Add CSS animation for ripple effect
+    const style = document.createElement('style');
+    style.textContent = `
+        @keyframes ripple {
+            to {
+                transform: scale(2);
+                opacity: 0;
+            }
+        }
+    `;
+    document.head.appendChild(style);
+});
+
+// Smooth scrolling for anchor links
+document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+    anchor.addEventListener('click', function (e) {
+        e.preventDefault();
+        const target = document.querySelector(this.getAttribute('href'));
+        if (target) {
+            target.scrollIntoView({
+                behavior: 'smooth',
+                block: 'start'
+            });
+        }
+    });
+});
+
+// Add parallax effect to background shapes
+window.addEventListener('scroll', () => {
+    const scrolled = window.pageYOffset;
+    const shapes = document.querySelectorAll('.shape');
+    
+    shapes.forEach((shape, index) => {
+        const speed = 0.5 + (index * 0.1);
+        shape.style.transform = `translateY(${scrolled * speed}px) rotate(${scrolled * 0.1}deg)`;
+    });
+});
+
+// Add keyboard navigation
+document.addEventListener('keydown', (e) => {
+    if (e.key === 'Tab') {
+        document.body.classList.add('keyboard-navigation');
+    }
+});
+
+document.addEventListener('mousedown', () => {
+    document.body.classList.remove('keyboard-navigation');
+});
+
+// Add focus styles for accessibility
+document.querySelectorAll('button, a, input').forEach(element => {
+    element.addEventListener('focus', () => {
+        element.style.outline = '2px solid var(--primary-color)';
+        element.style.outlineOffset = '2px';
+    });
+    
+    element.addEventListener('blur', () => {
+        element.style.outline = 'none';
+    });
+});
+</script>
+{% endblock %} 

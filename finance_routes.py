@@ -1,11 +1,13 @@
 from flask import Blueprint, render_template, request, redirect, url_for, flash, jsonify, session
-from auth.sso import login_required
+from flask_login import login_required
 from analytics.ml_engine import ml_engine
+from functools import wraps
 
 bp = Blueprint('finance_routes', __name__)
 
 def finance_staff_required(f):
     """Decorator to require finance staff privileges"""
+    @wraps(f)
     def decorated(*args, **kwargs):
         if session.get('user_type') != 'finance':
             flash('Access denied. Finance staff privileges required.', 'error')

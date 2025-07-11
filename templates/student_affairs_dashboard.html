@@ -1,0 +1,656 @@
+{% extends "base.html" %}
+
+{% block title %}Student Affairs - Waldorf University{% endblock %}
+
+{% block content %}
+<div class="dark-dashboard">
+    <!-- Header -->
+    <header class="dashboard-header">
+        <div class="container">
+            <div class="header-content">
+                <div class="logo-section">
+                    <div class="logo-icon">
+                        <i class="fas fa-users"></i>
+                    </div>
+                    <div class="logo-text">
+                        <h1 class="main-title">Student Affairs</h1>
+                        <p class="subtitle">Student Services & Life Management</p>
+                    </div>
+                </div>
+                <div class="header-actions">
+                    <button class="btn btn-primary" onclick="showAddStudentModal()">
+                        <i class="fas fa-plus"></i> Add Student
+                    </button>
+                    <button class="btn btn-secondary" onclick="showCounselingModal()">
+                        <i class="fas fa-heart"></i> Counseling
+                    </button>
+                    <a href="{{ url_for('home') }}" class="btn btn-outline-light">
+                        <i class="fas fa-home"></i> Home
+                    </a>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <div class="container mt-4">
+        <!-- Student Statistics -->
+        <div class="row mb-4">
+            <div class="col-md-3">
+                <div class="stat-card">
+                    <div class="stat-icon">
+                        <i class="fas fa-user-graduate"></i>
+                    </div>
+                    <div class="stat-content">
+                        <h3>2,500</h3>
+                        <p>Total Students</p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="stat-card">
+                    <div class="stat-icon">
+                        <i class="fas fa-calendar-check"></i>
+                    </div>
+                    <div class="stat-content">
+                        <h3>85%</h3>
+                        <p>Attendance Rate</p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="stat-card">
+                    <div class="stat-icon">
+                        <i class="fas fa-heart"></i>
+                    </div>
+                    <div class="stat-content">
+                        <h3>150</h3>
+                        <p>Counseling Sessions</p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="stat-card">
+                    <div class="stat-icon">
+                        <i class="fas fa-trophy"></i>
+                    </div>
+                    <div class="stat-content">
+                        <h3>25</h3>
+                        <p>Active Clubs</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Student Management Section -->
+        <div class="row">
+            <div class="col-md-8">
+                <div class="content-card">
+                    <div class="card-header">
+                        <h3>Student Directory</h3>
+                        <div class="card-actions">
+                            <button class="btn btn-sm btn-primary" onclick="showAddStudentModal()">
+                                <i class="fas fa-plus"></i> Add Student
+                            </button>
+                            <button class="btn btn-sm btn-secondary" onclick="exportStudents()">
+                                <i class="fas fa-download"></i> Export
+                            </button>
+                        </div>
+                    </div>
+                    <div class="card-body">
+                        <div class="table-responsive">
+                            <table class="table table-dark">
+                                <thead>
+                                    <tr>
+                                        <th>Student ID</th>
+                                        <th>Name</th>
+                                        <th>Major</th>
+                                        <th>Year</th>
+                                        <th>Status</th>
+                                        <th>Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr>
+                                        <td>STU001</td>
+                                        <td>John Smith</td>
+                                        <td>Computer Science</td>
+                                        <td>Junior</td>
+                                        <td><span class="badge bg-success">Active</span></td>
+                                        <td>
+                                            <button class="btn btn-sm btn-primary" onclick="viewStudent('STU001')">
+                                                <i class="fas fa-eye"></i>
+                                            </button>
+                                            <button class="btn btn-sm btn-warning" onclick="editStudent('STU001')">
+                                                <i class="fas fa-edit"></i>
+                                            </button>
+                                            <button class="btn btn-sm btn-danger" onclick="deleteStudent('STU001')">
+                                                <i class="fas fa-trash"></i>
+                                            </button>
+                                        </td>
+                                    </tr>
+                                    <tr>
+                                        <td>STU002</td>
+                                        <td>Sarah Johnson</td>
+                                        <td>Mathematics</td>
+                                        <td>Senior</td>
+                                        <td><span class="badge bg-success">Active</span></td>
+                                        <td>
+                                            <button class="btn btn-sm btn-primary" onclick="viewStudent('STU002')">
+                                                <i class="fas fa-eye"></i>
+                                            </button>
+                                            <button class="btn btn-sm btn-warning" onclick="editStudent('STU002')">
+                                                <i class="fas fa-edit"></i>
+                                            </button>
+                                            <button class="btn btn-sm btn-danger" onclick="deleteStudent('STU002')">
+                                                <i class="fas fa-trash"></i>
+                                            </button>
+                                        </td>
+                                    </tr>
+                                    <tr>
+                                        <td>STU003</td>
+                                        <td>Michael Brown</td>
+                                        <td>English</td>
+                                        <td>Sophomore</td>
+                                        <td><span class="badge bg-warning">Probation</span></td>
+                                        <td>
+                                            <button class="btn btn-sm btn-primary" onclick="viewStudent('STU003')">
+                                                <i class="fas fa-eye"></i>
+                                            </button>
+                                            <button class="btn btn-sm btn-warning" onclick="editStudent('STU003')">
+                                                <i class="fas fa-edit"></i>
+                                            </button>
+                                            <button class="btn btn-sm btn-danger" onclick="deleteStudent('STU003')">
+                                                <i class="fas fa-trash"></i>
+                                            </button>
+                                        </td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="content-card">
+                    <div class="card-header">
+                        <h3>Quick Actions</h3>
+                    </div>
+                    <div class="card-body">
+                        <div class="quick-actions">
+                            <button class="action-item" onclick="showAddStudentModal()">
+                                <i class="fas fa-plus"></i>
+                                <span>Add New Student</span>
+                            </button>
+                            <button class="action-item" onclick="showCounselingModal()">
+                                <i class="fas fa-heart"></i>
+                                <span>Counseling Services</span>
+                            </button>
+                            <button class="action-item" onclick="showEventsModal()">
+                                <i class="fas fa-calendar-alt"></i>
+                                <span>Student Events</span>
+                            </button>
+                            <button class="action-item" onclick="showClubsModal()">
+                                <i class="fas fa-users"></i>
+                                <span>Student Clubs</span>
+                            </button>
+                            <button class="action-item" onclick="showHousingModal()">
+                                <i class="fas fa-home"></i>
+                                <span>Housing Management</span>
+                            </button>
+                            <button class="action-item" onclick="showHealthModal()">
+                                <i class="fas fa-medkit"></i>
+                                <span>Health Services</span>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Student Services Overview -->
+        <div class="row mt-4">
+            <div class="col-md-6">
+                <div class="content-card">
+                    <div class="card-header">
+                        <h3>Counseling Sessions</h3>
+                    </div>
+                    <div class="card-body">
+                        <div class="counseling-item">
+                            <div class="counseling-label">
+                                <span>Academic Counseling</span>
+                                <span class="counseling-count">45 sessions</span>
+                            </div>
+                            <div class="progress">
+                                <div class="progress-bar bg-primary" style="width: 75%"></div>
+                            </div>
+                        </div>
+                        <div class="counseling-item">
+                            <div class="counseling-label">
+                                <span>Career Counseling</span>
+                                <span class="counseling-count">32 sessions</span>
+                            </div>
+                            <div class="progress">
+                                <div class="progress-bar bg-success" style="width: 60%"></div>
+                            </div>
+                        </div>
+                        <div class="counseling-item">
+                            <div class="counseling-label">
+                                <span>Mental Health</span>
+                                <span class="counseling-count">28 sessions</span>
+                            </div>
+                            <div class="progress">
+                                <div class="progress-bar bg-warning" style="width: 50%"></div>
+                            </div>
+                        </div>
+                        <div class="counseling-item">
+                            <div class="counseling-label">
+                                <span>Personal Development</span>
+                                <span class="counseling-count">45 sessions</span>
+                            </div>
+                            <div class="progress">
+                                <div class="progress-bar bg-info" style="width: 80%"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-6">
+                <div class="content-card">
+                    <div class="card-header">
+                        <h3>Student Life Activities</h3>
+                    </div>
+                    <div class="card-body">
+                        <div class="activity-item">
+                            <div class="activity-icon">
+                                <i class="fas fa-calendar-alt"></i>
+                            </div>
+                            <div class="activity-content">
+                                <h6>Upcoming Events</h6>
+                                <p>Spring Festival - March 15, 2024</p>
+                                <p>Career Fair - March 22, 2024</p>
+                                <p>Sports Tournament - March 30, 2024</p>
+                            </div>
+                        </div>
+                        <div class="activity-item">
+                            <div class="activity-icon">
+                                <i class="fas fa-users"></i>
+                            </div>
+                            <div class="activity-content">
+                                <h6>Active Clubs</h6>
+                                <p>Computer Science Club - 45 members</p>
+                                <p>Debate Team - 28 members</p>
+                                <p>Photography Club - 32 members</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Add Student Modal -->
+<div class="modal fade" id="addStudentModal" tabindex="-1">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content bg-dark">
+            <div class="modal-header">
+                <h5 class="modal-title">Add New Student</h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <form id="addStudentForm">
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <label class="form-label">First Name</label>
+                                <input type="text" class="form-control bg-dark text-light" name="firstName" required>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <label class="form-label">Last Name</label>
+                                <input type="text" class="form-control bg-dark text-light" name="lastName" required>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <label class="form-label">Email</label>
+                                <input type="email" class="form-control bg-dark text-light" name="email" required>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <label class="form-label">Phone</label>
+                                <input type="tel" class="form-control bg-dark text-light" name="phone">
+                            </div>
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <label class="form-label">Major</label>
+                                <select class="form-select bg-dark text-light" name="major" required>
+                                    <option value="">Select Major</option>
+                                    <option value="Computer Science">Computer Science</option>
+                                    <option value="Mathematics">Mathematics</option>
+                                    <option value="English">English</option>
+                                    <option value="Physics">Physics</option>
+                                    <option value="Business">Business</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <label class="form-label">Year</label>
+                                <select class="form-select bg-dark text-light" name="year" required>
+                                    <option value="">Select Year</option>
+                                    <option value="Freshman">Freshman</option>
+                                    <option value="Sophomore">Sophomore</option>
+                                    <option value="Junior">Junior</option>
+                                    <option value="Senior">Senior</option>
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <label class="form-label">Date of Birth</label>
+                                <input type="date" class="form-control bg-dark text-light" name="dob">
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <label class="form-label">Status</label>
+                                <select class="form-select bg-dark text-light" name="status" required>
+                                    <option value="Active">Active</option>
+                                    <option value="Inactive">Inactive</option>
+                                    <option value="Probation">Probation</option>
+                                    <option value="Graduated">Graduated</option>
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Address</label>
+                        <textarea class="form-control bg-dark text-light" name="address" rows="2"></textarea>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                <button type="button" class="btn btn-primary" onclick="saveStudent()">Save Student</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Counseling Modal -->
+<div class="modal fade" id="counselingModal" tabindex="-1">
+    <div class="modal-dialog modal-xl">
+        <div class="modal-content bg-dark">
+            <div class="modal-header">
+                <h5 class="modal-title">Counseling Services</h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <div class="row">
+                    <div class="col-md-6">
+                        <h6>Counseling Types</h6>
+                        <div class="counseling-types">
+                            <div class="counseling-type-item">
+                                <strong>Academic Counseling</strong>
+                                <p>Course planning, study skills, academic performance</p>
+                                <button class="btn btn-sm btn-primary">Schedule Session</button>
+                            </div>
+                            <div class="counseling-type-item">
+                                <strong>Career Counseling</strong>
+                                <p>Career exploration, job search, professional development</p>
+                                <button class="btn btn-sm btn-primary">Schedule Session</button>
+                            </div>
+                            <div class="counseling-type-item">
+                                <strong>Mental Health</strong>
+                                <p>Stress management, anxiety, depression support</p>
+                                <button class="btn btn-sm btn-primary">Schedule Session</button>
+                            </div>
+                            <div class="counseling-type-item">
+                                <strong>Personal Development</strong>
+                                <p>Life skills, personal growth, goal setting</p>
+                                <button class="btn btn-sm btn-primary">Schedule Session</button>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <h6>Available Counselors</h6>
+                        <div class="counselors-list">
+                            <div class="counselor-item">
+                                <strong>Dr. Sarah Wilson</strong>
+                                <p>Academic & Career Counselor</p>
+                                <span class="badge bg-success">Available</span>
+                            </div>
+                            <div class="counselor-item">
+                                <strong>Dr. Michael Chen</strong>
+                                <p>Mental Health Counselor</p>
+                                <span class="badge bg-success">Available</span>
+                            </div>
+                            <div class="counselor-item">
+                                <strong>Dr. Emily Rodriguez</strong>
+                                <p>Personal Development Counselor</p>
+                                <span class="badge bg-warning">Busy</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+                <button type="button" class="btn btn-primary" onclick="scheduleCounseling()">Schedule Session</button>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block styles %}
+<style>
+/* Student Affairs Dashboard Specific Styles */
+.counseling-item, .activity-item {
+    margin-bottom: 1rem;
+}
+
+.counseling-label {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 0.5rem;
+    color: var(--text-primary);
+    font-weight: 500;
+}
+
+.counseling-count {
+    color: var(--text-secondary);
+    font-size: 0.9rem;
+}
+
+.activity-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 1rem;
+    padding: 1rem;
+    background: var(--bg-tertiary);
+    border-radius: var(--border-radius);
+    margin-bottom: 1rem;
+    border: 1px solid var(--border-color);
+}
+
+.activity-icon {
+    width: 40px;
+    height: 40px;
+    background: var(--gradient-primary);
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+}
+
+.activity-icon i {
+    font-size: 1rem;
+    color: var(--text-primary);
+}
+
+.activity-content h6 {
+    color: var(--text-primary);
+    margin-bottom: 0.5rem;
+    font-weight: 600;
+}
+
+.activity-content p {
+    color: var(--text-secondary);
+    margin-bottom: 0.25rem;
+    font-size: 0.9rem;
+}
+
+.counseling-types {
+    margin-bottom: 1.5rem;
+}
+
+.counseling-type-item {
+    background: var(--bg-tertiary);
+    padding: 1rem;
+    border-radius: var(--border-radius);
+    margin-bottom: 0.5rem;
+    border: 1px solid var(--border-color);
+}
+
+.counseling-type-item strong {
+    color: var(--text-primary);
+    display: block;
+    margin-bottom: 0.25rem;
+}
+
+.counseling-type-item p {
+    color: var(--text-secondary);
+    margin-bottom: 0.5rem;
+    font-size: 0.9rem;
+}
+
+.counselors-list {
+    margin-bottom: 1.5rem;
+}
+
+.counselor-item {
+    background: var(--bg-tertiary);
+    padding: 1rem;
+    border-radius: var(--border-radius);
+    margin-bottom: 0.5rem;
+    border: 1px solid var(--border-color);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.counselor-item strong {
+    color: var(--text-primary);
+    display: block;
+    margin-bottom: 0.25rem;
+}
+
+.counselor-item p {
+    color: var(--text-secondary);
+    margin: 0;
+    font-size: 0.9rem;
+}
+</style>
+{% endblock %}
+
+{% block scripts %}
+<script>
+// Student Affairs Dashboard JavaScript
+function showAddStudentModal() {
+    const modal = new bootstrap.Modal(document.getElementById('addStudentModal'));
+    modal.show();
+}
+
+function showCounselingModal() {
+    const modal = new bootstrap.Modal(document.getElementById('counselingModal'));
+    modal.show();
+}
+
+function showEventsModal() {
+    alert('Student Events Modal - Coming Soon!');
+}
+
+function showClubsModal() {
+    alert('Student Clubs Modal - Coming Soon!');
+}
+
+function showHousingModal() {
+    alert('Housing Management Modal - Coming Soon!');
+}
+
+function showHealthModal() {
+    alert('Health Services Modal - Coming Soon!');
+}
+
+function saveStudent() {
+    const form = document.getElementById('addStudentForm');
+    const formData = new FormData(form);
+    
+    // Simulate API call
+    console.log('Saving student:', Object.fromEntries(formData));
+    
+    // Show success message
+    alert('Student saved successfully!');
+    
+    // Close modal
+    const modal = bootstrap.Modal.getInstance(document.getElementById('addStudentModal'));
+    modal.hide();
+    
+    // Reset form
+    form.reset();
+}
+
+function scheduleCounseling() {
+    alert('Counseling session scheduled successfully!');
+    const modal = bootstrap.Modal.getInstance(document.getElementById('counselingModal'));
+    modal.hide();
+}
+
+function viewStudent(id) {
+    alert(`Viewing student: ${id}`);
+}
+
+function editStudent(id) {
+    alert(`Editing student: ${id}`);
+}
+
+function deleteStudent(id) {
+    if (confirm(`Are you sure you want to delete student ${id}?`)) {
+        alert(`Student ${id} deleted successfully!`);
+    }
+}
+
+function exportStudents() {
+    alert('Exporting students to CSV...');
+}
+
+// Initialize dashboard
+document.addEventListener('DOMContentLoaded', function() {
+    console.log('Student Affairs Dashboard loaded');
+    
+    // Animate progress bars
+    const progressBars = document.querySelectorAll('.progress-bar');
+    progressBars.forEach(bar => {
+        const width = bar.style.width;
+        bar.style.width = '0%';
+        setTimeout(() => {
+            bar.style.width = width;
+        }, 500);
+    });
+});
+</script>
+{% endblock %} 

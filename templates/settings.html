@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+
+{% block title %}Settings - Waldorf University{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="row">
+        <div class="col-12">
+            <h1 class="mb-4">System Settings</h1>
+            <p>Welcome, {{ user.full_name }}! Configure system preferences.</p>
+            
+            <div class="row">
+                <div class="col-md-6">
+                    <div class="card">
+                        <div class="card-header">
+                            <h5>Configuration</h5>
+                        </div>
+                        <div class="card-body">
+                            <p>Manage system configuration and user preferences.</p>
+                            <a href="{{ url_for('home') }}" class="btn btn-primary">Back to Main Dashboard</a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %} 

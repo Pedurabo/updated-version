@@ -1,7 +1,7 @@
 import unittest
 from flask import current_app, url_for
 from app import create_app, db
-from auth.sso import login_required
+from flask_login import login_required
 from analytics.ml_engine import MLEngine
 from institutions.multi_tenant import TenantManager, Institution
 import json

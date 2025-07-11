@@ -10,6 +10,18 @@ import json
 import shutil
 import time
 from datetime import datetime
+from flask import Flask
+from flask_sqlalchemy import SQLAlchemy
+
+# Add the current directory to Python path
+sys.path.insert(0, os.path.abspath(os.path.dirname(__file__)))
+
+from database import db, init_app
+from models.user import User
+from models.student import Student
+from models.faculty import Faculty, AcademicFaculty, AcademicDepartment
+from models.course import Course
+from models.library import Book, Member, Loan, LibrarySettings, Semester, StudentEnrollment
 
 def print_header():
     print("="*60)
@@ -268,6 +280,33 @@ print("[READY] Ready for new data entry")
         f.write(restart_script)
     
     print("   [OK] Restart script created")
+
+def reset_database():
+    """Drop all tables and recreate them using the actual models"""
+    print("🗑️  Resetting database...")
+    
+    # Create Flask app with proper configuration
+    app = Flask(__name__)
+    app.config['SQLALCHEMY_DATABASE_URI'] = 'sqlite:///waldorf_university.db'
+    app.config['SQLALCHEMY_TRACK_MODIFICATIONS'] = False
+    
+    # Initialize the database with the app
+    init_app(app)
+    
+    with app.app_context():
+        # Drop all tables
+        print("📋 Dropping all existing tables...")
+        db.drop_all()
+        
+        # Create all tables
+        print("🔨 Creating all tables...")
+        db.create_all()
+        
+        print("✅ Database reset completed successfully!")
+        print("📊 All tables dropped and recreated")
+
+if __name__ == '__main__':
+    reset_database()
 
 def main():
     """Main reset function"""

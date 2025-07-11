@@ -4,85 +4,59 @@ Waldorf University Database Initialization Script
 This script drops all existing data and creates a fresh database with sample data
 """
 
+import sqlite3
 import os
-import sys
-from datetime import datetime
-from database import reset_database_fresh, db
 
-def print_header():
-    """Print initialization header"""
-    print("\n" + "="*70)
-    print("  🎓 WALDORF UNIVERSITY DATABASE INITIALIZATION SYSTEM")
-    print("="*70)
-    print(f"  Initialization started: {datetime.now().strftime('%Y-%m-%d %H:%M:%S')}")
-    print("  This will DROP ALL existing data and create fresh tables")
-    print("="*70)
-
-def print_footer():
-    """Print completion footer"""
-    print("\n" + "="*70)
-    print("  ✅ WALDORF UNIVERSITY DATABASE READY!")
-    print("="*70)
-    print("  🚀 You can now start the Flask application:")
-    print("     python app.py")
-    print("\n  📊 Access the system at:")
-    print("     http://localhost:5000")
-    print("\n  🔑 Demo Login Credentials:")
-    print("     Students: alice123/student123, bob456/student456")
-    print("     Faculty:  prof001/faculty123, prof002/faculty456") 
-    print("     Admin:    admin/admin123, sofia/sofia2025")
-    print("="*70)
-
-def confirm_reset():
-    """Ask user to confirm database reset"""
-    print("\n⚠️  WARNING: This will PERMANENTLY DELETE all existing data!")
-    print("   - All student records will be LOST")
-    print("   - All faculty data will be LOST") 
-    print("   - All course information will be LOST")
-    print("   - All grades and enrollments will be LOST")
-    print("\n   A backup will be created automatically.")
+def init_database():
+    """Initialize the SQLite database with the schema"""
+    db_path = 'waldorf_university.db'
     
-    response = input("\n❓ Are you sure you want to proceed? (type 'YES' to confirm): ")
-    return response.upper() == 'YES'
-
-def main():
-    """Main initialization function"""
-    print_header()
+    # Remove existing database if it exists
+    if os.path.exists(db_path):
+        os.remove(db_path)
     
-    # Check if database exists
-    if os.path.exists('waldorf_university.db'):
-        print(f"\n📁 Existing database found: waldorf_university.db")
-        if not confirm_reset():
-            print("\n❌ Database initialization cancelled.")
-            sys.exit(0)
-    else:
-        print("\n📁 No existing database found. Creating fresh database...")
+    # Create new database and apply schema
+    conn = sqlite3.connect(db_path)
+    cursor = conn.cursor()
     
-    # Perform database reset
-    print("\n🔄 Starting database initialization...")
-    success = reset_database_fresh()
-    
-    if success:
-        print_footer()
+    try:
+        # Read and execute schema file
+        with open('fresh_database_schema.sql', 'r') as f:
+            schema = f.read()
+            cursor.executescript(schema)
         
-        # Test database connection
-        try:
-            stats = db.get_database_stats()
-            print(f"\n🔍 Database Verification:")
-            total_records = sum(v for k, v in stats.items() if k.endswith('_count'))
-            print(f"   Total Records Created: {total_records}")
-            print(f"   Database File: {stats['database_path']}")
-            print(f"   File Size: {stats.get('database_size_mb', 0)} MB")
-            
-        except Exception as e:
-            print(f"\n⚠️  Warning: Could not verify database: {e}")
-        
-        return True
-    else:
-        print("\n❌ DATABASE INITIALIZATION FAILED!")
-        print("   Please check the error messages above and try again.")
-        return False
+        # Insert some sample data
+        cursor.executescript("""
+            -- Sample Students
+            INSERT INTO students (id, first_name, last_name, email, major, academic_year, status)
+            VALUES 
+                ('S001', 'John', 'Doe', 'john.doe@waldorf.edu', 'Computer Science', 3, 'active'),
+                ('S002', 'Jane', 'Smith', 'jane.smith@waldorf.edu', 'Biology', 2, 'active'),
+                ('S003', 'Bob', 'Johnson', 'bob.johnson@waldorf.edu', 'Mathematics', 4, 'active');
 
-if __name__ == "__main__":
-    success = main()
-    sys.exit(0 if success else 1) 
+            -- Sample Faculty
+            INSERT INTO faculty (id, first_name, last_name, email, department, title)
+            VALUES 
+                ('F001', 'Dr. Alice', 'Brown', 'alice.brown@waldorf.edu', 'Computer Science', 'Professor'),
+                ('F002', 'Dr. James', 'Wilson', 'james.wilson@waldorf.edu', 'Biology', 'Associate Professor'),
+                ('F003', 'Dr. Sarah', 'Davis', 'sarah.davis@waldorf.edu', 'Mathematics', 'Assistant Professor');
+
+            -- Sample Courses
+            INSERT INTO courses (id, course_name, course_code, department, credits, instructor_id)
+            VALUES 
+                ('C001', 'Introduction to Programming', 'CS101', 'Computer Science', 3, 'F001'),
+                ('C002', 'Cell Biology', 'BIO201', 'Biology', 4, 'F002'),
+                ('C003', 'Calculus I', 'MATH101', 'Mathematics', 4, 'F003');
+        """)
+        
+        conn.commit()
+        print("Database initialized successfully!")
+        
+    except Exception as e:
+        print(f"Error initializing database: {str(e)}")
+        conn.rollback()
+    finally:
+        conn.close()
+
+if __name__ == '__main__':
+    init_database() 

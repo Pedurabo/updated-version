@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Faculty Dashboard - Waldorf University</title>
+    <link href="/static/css/waldorf-ui-framework.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+</head>
+<body class="waldorf-theme-dark">
+    <div class="waldorf-container">
+        <header class="waldorf-nav">
+            <div class="nav-content">
+                <div class="nav-brand">
+                    <i class="fas fa-chalkboard-teacher nav-logo"></i>
+                    <span class="nav-title">Faculty Dashboard</span>
+                </div>
+                <div class="nav-links">
+                    <a href="{{ url_for('home') }}" class="nav-link">Home</a>
+                    <a href="{{ url_for('logout') }}" class="nav-link">Logout</a>
+                </div>
+            </div>
+        </header>
+
+        <main>
+            {% with messages = get_flashed_messages(with_categories=true) %}
+                {% if messages %}
+                    {% for category, message in messages %}
+                        <div class="waldorf-toast {{ category }} show">
+                            {{ message }}
+                        </div>
+                    {% endfor %}
+                {% endif %}
+            {% endwith %}
+
+            <div class="welcome-container">
+                <h1>Welcome, {{ user.get('name', 'Faculty Member') }}!</h1>
+                <div class="quick-actions">
+                    <a href="#" class="action-card">
+                        <i class="fas fa-book"></i>
+                        <h3>My Courses</h3>
+                    </a>
+                    <a href="#" class="action-card">
+                        <i class="fas fa-users"></i>
+                        <h3>My Students</h3>
+                    </a>
+                    <a href="#" class="action-card">
+                        <i class="fas fa-chart-line"></i>
+                        <h3>Grade Management</h3>
+                    </a>
+                    <a href="#" class="action-card">
+                        <i class="fas fa-calendar-alt"></i>
+                        <h3>Schedule</h3>
+                    </a>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <style>
+        .welcome-container {
+            padding: 2rem;
+            text-align: center;
+        }
+
+        .welcome-container h1 {
+            color: var(--primary);
+            margin-bottom: 2rem;
+        }
+
+        .quick-actions {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 1.5rem;
+            margin-top: 2rem;
+        }
+
+        .action-card {
+            background: var(--surface);
+            border-radius: var(--radius-lg);
+            padding: 2rem;
+            text-align: center;
+            text-decoration: none;
+            color: var(--text-primary);
+            transition: all var(--transition-normal);
+        }
+
+        .action-card:hover {
+            transform: translateY(-5px);
+            box-shadow: var(--shadow-lg);
+        }
+
+        .action-card i {
+            font-size: 2rem;
+            color: var(--primary);
+            margin-bottom: 1rem;
+        }
+
+        .action-card h3 {
+            margin: 0;
+            font-size: 1.1rem;
+        }
+    </style>
+</body>
+</html> 

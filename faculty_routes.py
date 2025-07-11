@@ -1,5 +1,5 @@
 from flask import Blueprint, render_template, request, redirect, url_for, flash, jsonify, session
-from auth.sso import login_required
+from flask_login import login_required
 from analytics.ml_engine import ml_engine
 
 bp = Blueprint('faculty_routes', __name__)

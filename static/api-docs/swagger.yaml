@@ -1,0 +1,163 @@
+components:
+  schemas:
+    Course:
+      properties:
+        code:
+          type: string
+        credits:
+          type: integer
+        department:
+          type: string
+        id:
+          type: integer
+        name:
+          type: string
+      type: object
+    Error:
+      properties:
+        code:
+          type: integer
+        message:
+          type: string
+      type: object
+    Faculty:
+      properties:
+        department:
+          type: string
+        email:
+          type: string
+        id:
+          type: integer
+        name:
+          type: string
+        position:
+          type: string
+      type: object
+    Student:
+      properties:
+        department:
+          type: string
+        email:
+          type: string
+        enrollment_date:
+          format: date
+          type: string
+        id:
+          type: integer
+        name:
+          type: string
+      type: object
+  securitySchemes:
+    bearerAuth:
+      bearerFormat: JWT
+      scheme: bearer
+      type: http
+info:
+  contact:
+    email: api@waldorf.edu
+  description: API for Waldorf University Management System
+  title: Waldorf University API
+  version: 1.0.0
+openapi: 3.0.0
+paths:
+  /api/analytics/student-performance:
+    get:
+      parameters:
+      - description: Student ID
+        in: query
+        name: student_id
+        schema:
+          type: integer
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                properties:
+                  attendance:
+                    type: number
+                  gpa:
+                    type: number
+                  risk_score:
+                    type: number
+                type: object
+          description: Student performance data
+      summary: Get student performance analytics
+      tags:
+      - Analytics
+  /api/courses:
+    get:
+      parameters:
+      - description: Filter by department
+        in: query
+        name: department
+        schema:
+          type: string
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                items:
+                  $ref: '#/components/schemas/Course'
+                type: array
+          description: List of courses
+      summary: Get all courses
+      tags:
+      - Courses
+  /api/faculty:
+    get:
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                items:
+                  $ref: '#/components/schemas/Faculty'
+                type: array
+          description: List of faculty members
+      summary: Get all faculty members
+      tags:
+      - Faculty
+  /api/students:
+    get:
+      parameters:
+      - description: Filter by department
+        in: query
+        name: department
+        schema:
+          type: string
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                items:
+                  $ref: '#/components/schemas/Student'
+                type: array
+          description: List of students
+      summary: Get all students
+      tags:
+      - Students
+    post:
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Student'
+        required: true
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Student'
+          description: Student created
+      summary: Create new student
+      tags:
+      - Students
+security:
+- bearerAuth: []
+servers:
+- description: Development server
+  url: http://localhost:5000
