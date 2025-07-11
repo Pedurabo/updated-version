@@ -43,8 +43,8 @@ A comprehensive web-based management system for educational institutions with mu
 
 1. Clone the repository:
 ```bash
-git clone https://github.com/yourusername/waldorf-universities.git
-cd waldorf-universities
+git clone https://github.com/Pedurabo/updated-version.git
+cd updated-version
 ```
 
 2. Create and activate a virtual environment:
@@ -146,4 +146,4 @@ This project is licensed under the MIT License - see the LICENSE file for detail
 - SQLAlchemy
 - scikit-learn
 - Google OAuth2
-- Swagger UI 
+- Swagger UI
